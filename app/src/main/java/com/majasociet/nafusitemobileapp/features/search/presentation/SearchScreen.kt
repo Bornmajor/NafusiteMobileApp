@@ -85,7 +85,7 @@ fun SearchScreen(
                     value = state.query,
                     onValueChange = viewModel::onQueryChange,
                     modifier = Modifier.weight(1f).focusRequester(focusRequester),
-                    placeholder = { Text("Search rings, necklaces...") },
+                    placeholder = { Text("Search products", maxLines = 1) },
                     singleLine = true,
                     shape = CircleShape,
                     leadingIcon = {
