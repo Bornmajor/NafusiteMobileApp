@@ -1,23 +1,50 @@
 package com.majasociet.nafusitemobileapp.features.products.data.repository
 
-import javax.inject.Inject
 import com.google.firebase.database.FirebaseDatabase
-import com.majasociet.nafusitemobileapp.features.products.domain.models.Category
 import com.majasociet.nafusitemobileapp.features.products.data.models.ProductDto
 import com.majasociet.nafusitemobileapp.features.products.data.models.toDomain
+import com.majasociet.nafusitemobileapp.features.products.domain.models.Category
 import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
+import javax.inject.Inject
 
 /**
- * Products repository implementation
+ * Products repository implementation.
+ * The catalog is small, so the first successful fetch of categories and products is kept in memory.
+ * Failures are never cached, so the next call retries.
  * @param database - firebase database
  */
 class ProductsRepositoryImpl @Inject constructor(
     private val database: FirebaseDatabase,
 ): ProductsRepository {
-    override suspend fun getCategories(): Result<List<Category>> {
-        return try{
+
+    private val categoriesLock = Mutex()
+    private val productsLock = Mutex()
+    private var cachedCategories: List<Category>? = null
+    private var cachedProducts: List<Product>? = null
+
+    override suspend fun getCategories(): Result<List<Category>> = categoriesLock.withLock {
+        cachedCategories?.let { return Result.success(it) }
+        fetchCategories().onSuccess { cachedCategories = it }
+    }
+
+    override suspend fun getProducts(): Result<List<Product>> = productsLock.withLock {
+        cachedProducts?.let { return Result.success(it) }
+        fetchProducts().onSuccess { cachedProducts = it }
+    }
+
+    override suspend fun getProductById(productId: String): Result<Product> {
+        return getProducts().mapCatching { products ->
+            products.firstOrNull { it.id == productId }
+                ?: throw NoSuchElementException("Product not found")
+        }
+    }
+
+    private suspend fun fetchCategories(): Result<List<Category>> {
+        return try {
             // Fetch the snapshot using Coroutine tasks await extension
             val snapshot = database.reference.child("categories").get().await()
             val categoryList = mutableListOf<Category>()
@@ -33,19 +60,18 @@ class ProductsRepositoryImpl @Inject constructor(
             }
 
             Result.success(categoryList)
-
-        }catch (e: Exception){
-            return Result.failure(e)
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
 
-    override suspend fun getProducts(): Result<List<Product>> {
-        return try{
-            val snapshot = database.reference.child("products").get().await();
+    private suspend fun fetchProducts(): Result<List<Product>> {
+        return try {
+            val snapshot = database.reference.child("products").get().await()
             val productList = mutableListOf<Product>()
 
             for (childSnapshot in snapshot.children) {
-                // Parse the JSON directly into our Product class structure
+                // Parse the JSON directly into our database model
                 val dto = childSnapshot.getValue(ProductDto::class.java)
 
                 if (dto != null) {
@@ -53,12 +79,9 @@ class ProductsRepositoryImpl @Inject constructor(
                     productList.add(dto.toDomain(id = childSnapshot.key ?: ""))
                 }
             }
-            Result.success(productList);
-
-        }catch(e: Exception){
-            Result.failure(e);
+            Result.success(productList)
+        } catch (e: Exception) {
+            Result.failure(e)
         }
-
     }
-
 }

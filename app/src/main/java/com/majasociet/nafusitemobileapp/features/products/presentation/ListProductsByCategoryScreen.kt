@@ -1,12 +1,84 @@
 package com.majasociet.nafusitemobileapp.features.products.presentation
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
+import com.majasociet.nafusitemobileapp.features.products.presentation.components.ProductGrid
+import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.CategoryProductsState
+import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.CategoryProductsViewModel
+import com.majasociet.nafusitemobileapp.shared.components.AppButton
+import com.majasociet.nafusitemobileapp.shared.components.AppLoaderUI
+import com.majasociet.nafusitemobileapp.shared.components.BackNavScaffold
+import com.majasociet.nafusitemobileapp.shared.components.ErrorMessage
+import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
+
+/**
+ * Lists the products of one category in a grid.
+ */
+@Composable
+fun ListProductsByCategoryScreen(
+    navigateBack: () -> Unit,
+    navigateToProduct: (Product) -> Unit,
+    viewModel: CategoryProductsViewModel = hiltViewModel(),
+) {
+    val state = viewModel.state.collectAsStateWithLifecycle().value
+
+    BackNavScaffold(
+        title = state.categoryTitle,
+        navigateBack = navigateBack
+    ) {
+        CategoryProductsContent(
+            state = state,
+            onRetry = viewModel::load,
+            onSelectProduct = navigateToProduct
+        )
+    }
+}
 
 @Composable
-fun ListProductsByCategoryScreen(){
-    Column() {
-        Text(text = "List Products By Category Screen")
+fun CategoryProductsContent(
+    state: CategoryProductsState,
+    onRetry: () -> Unit,
+    onSelectProduct: (Product) -> Unit,
+) {
+    when {
+        state.isLoading -> AppLoaderUI(
+            modifier = Modifier.fillMaxSize(),
+            message = "Loading products..."
+        )
+
+        state.error != null -> Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium, Alignment.CenterVertically)
+        ) {
+            ErrorMessage(message = state.error)
+            AppButton(text = "Try again", onClick = onRetry)
+        }
+
+        state.products.isEmpty() -> Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = "No products in this category yet",
+                style = MaterialTheme.typography.bodyLarge
+            )
+        }
+
+        else -> ProductGrid(
+            products = state.products,
+            onSelectProduct = onSelectProduct,
+            modifier = Modifier.fillMaxSize()
+        )
     }
 }

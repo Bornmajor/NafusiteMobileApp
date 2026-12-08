@@ -51,6 +51,9 @@ fun AppNavHost(
             SearchScreen(
                 navigateBack = {
                     navController.popBackStack()
+                },
+                navigateToProduct = { product ->
+                    navController.navigate(Screen.ProductDetailScreen(product.id))
                 }
             )
         }

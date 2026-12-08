@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
@@ -27,9 +28,9 @@ import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
  */
 @Composable
 fun CategoryGroup(
-    onExpandCategory: (Category) -> Unit,
-    title: String,
+    category: Category,
     products: List<Product>,
+    onExpandCategory: (Category) -> Unit,
     onSelectProduct: (Product) -> Unit
     ){
 
@@ -37,8 +38,8 @@ fun CategoryGroup(
         modifier = Modifier.fillMaxWidth()
     ) {
         HeaderGroup(
-            title = title,
-            onExpandCategory = onExpandCategory
+            title = category.title,
+            onExpand = { onExpandCategory(category) }
         )
         if(products.isNotEmpty()){
             ProductsGroup(
@@ -73,6 +74,7 @@ fun ProductsGroup(
         items(products){
             product ->
             ProductCard(
+                modifier = Modifier.width(200.dp),
                 product = product,
                 onSelectProduct = onSelectProduct
             )
@@ -86,7 +88,7 @@ fun ProductsGroup(
 @Composable
 fun HeaderGroup(
     title: String,
-    onExpandCategory: (Category) -> Unit
+    onExpand: () -> Unit
 ){
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -98,9 +100,7 @@ fun HeaderGroup(
             style = MaterialTheme.typography.titleLarge
         )
         IconButton(
-            onClick = {
-
-            }
+            onClick = onExpand
         ) {
             Icon(
                 painter = painterResource(R.drawable.arrow_forward_ios_24px),

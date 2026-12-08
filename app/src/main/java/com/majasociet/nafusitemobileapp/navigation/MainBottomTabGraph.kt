@@ -136,8 +136,19 @@ fun MainBottomTabScreen(
                 navigateToProfile = {
                     navController.navigate(Screen.ProfileMainScreen)
                 },
-                navigateToCategory = {
-                    navController.navigate(Screen.SearchScreen)
+                navigateToCategory = { category ->
+                    navController.navigate(
+                        Screen.ListProductsByCategoryScreen(
+                            categoryId = category.id,
+                            categoryTitle = category.title
+                        )
+                    )
+                },
+                navigateToAllCategories = {
+                    navController.navigate(Screen.CategoryScreen)
+                },
+                navigateToProduct = { product ->
+                    navController.navigate(Screen.ProductDetailScreen(product.id))
                 }
             )
             1 -> {

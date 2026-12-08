@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.majasociet.nafusitemobileapp.R
 import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
+import com.majasociet.nafusitemobileapp.shared.utils.formatPrice
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 
 /**
@@ -36,10 +37,11 @@ import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 fun ProductCard(
     product: Product,
     onSelectProduct: (Product)-> Unit,
+    modifier: Modifier = Modifier,
     isLiked: Boolean = false,
 ) {
     Column(
-        modifier = Modifier.width(200.dp).clickable {
+        modifier = modifier.clickable {
             onSelectProduct(product)
         },
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small),
@@ -48,7 +50,7 @@ fun ProductCard(
         AsyncImage(
             model = product.imageUrl,
             contentDescription = product.name,
-            modifier = Modifier.size(200.dp),
+            modifier = Modifier.fillMaxWidth().aspectRatio(1f),
             contentScale = ContentScale.Crop
         )
         Row(
@@ -64,7 +66,7 @@ fun ProductCard(
                     text = product.name,
                 )
                 Text(
-                    text = product.price.toString()
+                    text = formatPrice(product.price)
                 )
             }
             // Wishlist item
