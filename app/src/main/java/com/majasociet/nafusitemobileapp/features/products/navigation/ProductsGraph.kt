@@ -6,6 +6,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import com.majasociet.nafusitemobileapp.features.products.presentation.CategoryScreen
 import com.majasociet.nafusitemobileapp.features.products.presentation.ListProductsByCategoryScreen
+import com.majasociet.nafusitemobileapp.features.products.presentation.ProductDetailScreen
 import com.majasociet.nafusitemobileapp.navigation.ProductsGraph
 import com.majasociet.nafusitemobileapp.navigation.Screen
 
@@ -32,9 +33,14 @@ fun NavGraphBuilder.productsGraph(
         composable<Screen.ListProductsByCategoryScreen> {
             ListProductsByCategoryScreen(
                 navigateBack = { navController.popBackStack() },
-                navigateToProduct = {
-                    // Wired to the product detail screen in a later commit
+                navigateToProduct = { product ->
+                    navController.navigate(Screen.ProductDetailScreen(product.id))
                 }
+            )
+        }
+        composable<Screen.ProductDetailScreen> {
+            ProductDetailScreen(
+                navigateBack = { navController.popBackStack() }
             )
         }
     }

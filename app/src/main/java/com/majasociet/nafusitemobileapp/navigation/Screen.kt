@@ -76,6 +76,11 @@ sealed class Screen(
     object CategoryScreen
 
     @Serializable
+    data class ProductDetailScreen(
+        val productId: String
+    )
+
+    @Serializable
     data class ListProductsByCategoryScreen(
         val categoryId: String,
         val categoryTitle: String

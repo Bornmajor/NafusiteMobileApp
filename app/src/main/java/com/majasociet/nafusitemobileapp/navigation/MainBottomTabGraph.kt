@@ -147,8 +147,8 @@ fun MainBottomTabScreen(
                 navigateToAllCategories = {
                     navController.navigate(Screen.CategoryScreen)
                 },
-                navigateToProduct = {
-                    // Wired to the product detail screen in a later commit
+                navigateToProduct = { product ->
+                    navController.navigate(Screen.ProductDetailScreen(product.id))
                 }
             )
             1 -> {
