@@ -3,7 +3,11 @@ package com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel
 import app.cash.turbine.test
 import com.majasociet.nafusitemobileapp.features.auth.domain.repository.AuthRepository
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.just
+import io.mockk.Runs
+import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -121,11 +125,15 @@ class AuthViewModelTest {
     }
 
     @Test
-    fun `logoutUser should set isLogin to false`() = runTest {
+    fun `logoutUser signs out and sets isLogin to false`() = runTest {
+        // Given
+        every { authRepository.logout() } just Runs
+
         // When
         viewModel.logoutUser()
 
         // Then
+        verify(exactly = 1) { authRepository.logout() }
         assertEquals(false, viewModel.authState.value.isLogin)
     }
 }

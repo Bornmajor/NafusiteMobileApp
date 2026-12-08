@@ -28,4 +28,9 @@ interface AuthRepository {
         email: String,
         password: String
     ): Result<String>
+
+    /**
+     * Sign out of Firebase, so per-user data stops following the previous account.
+     */
+    fun logout()
 }
