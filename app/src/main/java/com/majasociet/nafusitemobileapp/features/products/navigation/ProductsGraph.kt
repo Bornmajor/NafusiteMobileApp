@@ -40,7 +40,14 @@ fun NavGraphBuilder.productsGraph(
         }
         composable<Screen.ProductDetailScreen> {
             ProductDetailScreen(
-                navigateBack = { navController.popBackStack() }
+                navigateBack = { navController.popBackStack() },
+                navigateToCart = {
+                    navController.navigate(Screen.CartProductsScreen) {
+                        popUpTo(navController.graph.startDestinationId) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
             )
         }
     }

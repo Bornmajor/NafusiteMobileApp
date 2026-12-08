@@ -10,6 +10,8 @@ import com.majasociet.nafusitemobileapp.features.wishlist.data.repository.Wishli
 import com.majasociet.nafusitemobileapp.features.wishlist.domain.repository.WishlistRepository
 import dagger.Binds
 import dagger.Module
+import com.majasociet.nafusitemobileapp.features.carts.data.repository.CartRepositoryImpl
+import com.majasociet.nafusitemobileapp.features.carts.domain.repository.CartRepository
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
@@ -34,4 +36,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindWishlistRepository(impl: WishlistRepositoryImpl): WishlistRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCartRepository(impl: CartRepositoryImpl): CartRepository
 }

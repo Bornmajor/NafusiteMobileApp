@@ -1,0 +1,61 @@
+package com.majasociet.nafusitemobileapp.features.carts.data.repository
+
+import com.google.firebase.database.DatabaseReference
+import com.google.firebase.database.FirebaseDatabase
+import com.majasociet.nafusitemobileapp.features.carts.domain.model.MAX_CART_QUANTITY
+import com.majasociet.nafusitemobileapp.features.carts.domain.repository.CartRepository
+import com.majasociet.nafusitemobileapp.shared.auth.CurrentUserProvider
+import com.majasociet.nafusitemobileapp.shared.auth.NotSignedInException
+import com.majasociet.nafusitemobileapp.shared.firebase.observeSnapshots
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.tasks.await
+import javax.inject.Inject
+
+/**
+ * Stores the cart at users/{uid}/cart/{productId} = quantity in the Realtime Database.
+ */
+class CartRepositoryImpl @Inject constructor(
+    private val database: FirebaseDatabase,
+    private val currentUser: CurrentUserProvider,
+) : CartRepository {
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override fun observeCart(): Flow<Map<String, Int>> =
+        currentUser.observeUserId().flatMapLatest { userId ->
+            if (userId == null) {
+                flowOf(emptyMap())
+            } else {
+                cartRef(userId).observeSnapshots().map { snapshot ->
+                    buildMap {
+                        snapshot.children.forEach { child ->
+                            val id = child.key ?: return@forEach
+                            val quantity = child.getValue(Int::class.java) ?: return@forEach
+                            if (quantity > 0) put(id, quantity.coerceAtMost(MAX_CART_QUANTITY))
+                        }
+                    }
+                }
+            }
+        }
+
+    override suspend fun setQuantity(productId: String, quantity: Int): Result<Unit> {
+        val userId = currentUser.currentUserId() ?: return Result.failure(NotSignedInException())
+        return try {
+            val item = cartRef(userId).child(productId)
+            if (quantity <= 0) {
+                item.removeValue().await()
+            } else {
+                item.setValue(quantity.coerceAtMost(MAX_CART_QUANTITY)).await()
+            }
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    private fun cartRef(userId: String): DatabaseReference =
+        database.reference.child("users").child(userId).child("cart")
+}
