@@ -1,7 +1,7 @@
 package com.majasociet.nafusitemobileapp.features.profile.domain.repository
 
 import android.net.Uri
-import com.majasociet.nafusitemobileapp.features.profile.data.models.User
+import com.majasociet.nafusitemobileapp.features.profile.domain.models.User
 
 /**
  *

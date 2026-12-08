@@ -5,47 +5,17 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.rememberNavController
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.database.FirebaseDatabase
-import com.majasociet.nafusitemobileapp.features.auth.data.repository.AuthRepositoryImpl
-import com.majasociet.nafusitemobileapp.features.auth.ui.viewmodel.AuthViewModel
-import com.majasociet.nafusitemobileapp.features.products.data.repository.ProductsRepositoryImpl
-import com.majasociet.nafusitemobileapp.features.products.ui.viewmodel.ProductsViewModel
-import com.majasociet.nafusitemobileapp.features.profile.data.repository.CloudinaryRepository
-import com.majasociet.nafusitemobileapp.features.profile.data.repository.ProfileRepositoryImpl
-import com.majasociet.nafusitemobileapp.features.profile.ui.viewmodel.ProfileViewModel
+import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthViewModel
+import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductsViewModel
+import com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel.ProfileViewModel
 import com.majasociet.nafusitemobileapp.navigation.AppNavHost
-import com.majasociet.nafusitemobileapp.shared.network.RetrofitClient
 import com.majasociet.nafusitemobileapp.ui.theme.NafusiteMobileAppTheme
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-
-    // Instantiate Core Singletons and Repositories safely OUTSIDE the Compose rendering cycle
-    private val auth by lazy { FirebaseAuth.getInstance() }
-    private val database by lazy { FirebaseDatabase.getInstance() }
-
-    private val authRepository by lazy {
-        AuthRepositoryImpl(auth = auth, database = database)
-    }
-
-    private val cloudinaryRepository by lazy {
-        CloudinaryRepository(
-            cloudinaryApiService = RetrofitClient.instance,
-            context = applicationContext
-        )
-    }
-
-    private val profileRepository by lazy {
-        ProfileRepositoryImpl(database = database, cloudinaryRepository = cloudinaryRepository)
-    }
-
-    private val productsRepository by lazy {
-        ProductsRepositoryImpl(database = database)
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -53,24 +23,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            //   ViewModels are safely attached via Factories referencing the stable class repositories
-            val authViewModel: AuthViewModel = viewModel(
-                factory = viewModelFactory {
-                    initializer { AuthViewModel(authRepository = authRepository) }
-                }
-            )
-
-            val profileViewModel: ProfileViewModel = viewModel(
-                factory = viewModelFactory {
-                    initializer { ProfileViewModel(profileRepository = profileRepository) }
-                }
-            )
-
-            val productsViewModel: ProductsViewModel = viewModel(
-                factory = viewModelFactory {
-                    initializer { ProductsViewModel(productsRepository = productsRepository) }
-                }
-            )
+            // Hilt builds each ViewModel and its dependencies; they are scoped to this activity.
+            val authViewModel: AuthViewModel = hiltViewModel()
+            val profileViewModel: ProfileViewModel = hiltViewModel()
+            val productsViewModel: ProductsViewModel = hiltViewModel()
 
             val navController = rememberNavController()
 

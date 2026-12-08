@@ -16,12 +16,12 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
-import com.majasociet.nafusitemobileapp.features.auth.ui.viewmodel.AuthViewModel
-import com.majasociet.nafusitemobileapp.features.carts.ui.CartProductsScreen
-import com.majasociet.nafusitemobileapp.features.home.ui.HomeScreen
-import com.majasociet.nafusitemobileapp.features.orders.ui.OrdersScreen
-import com.majasociet.nafusitemobileapp.features.products.ui.viewmodel.ProductsViewModel
-import com.majasociet.nafusitemobileapp.features.wishlist.ui.WishListScreen
+import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthViewModel
+import com.majasociet.nafusitemobileapp.features.carts.presentation.CartProductsScreen
+import com.majasociet.nafusitemobileapp.features.home.presentation.HomeScreen
+import com.majasociet.nafusitemobileapp.features.orders.presentation.OrdersScreen
+import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductsViewModel
+import com.majasociet.nafusitemobileapp.features.wishlist.presentation.WishListScreen
 
 
 fun NavGraphBuilder.mainBottomTabGraph(
