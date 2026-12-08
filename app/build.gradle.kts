@@ -52,6 +52,8 @@ android {
 
     buildTypes {
         release {
+            // TODO: replace with a real release keystore before publishing to the Play Store.
+            signingConfig = signingConfigs.getByName("debug")
             optimization {
                 enable = false
             }
