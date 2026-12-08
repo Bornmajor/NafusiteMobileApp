@@ -13,11 +13,13 @@ import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
  * This is a horizontal scrollable list of categories.
  * @param categories The list of categories to display.
  * @param onSelectCategory The callback to be invoked when a category is selected.
+ * @param onSelectAll The callback to be invoked when the "All" chip is selected.
  */
 @Composable
 fun HorizontalScrollableCategory(
     categories: List<Category>,
-    onSelectCategory: (Category) -> Unit
+    onSelectCategory: (Category) -> Unit,
+    onSelectAll: () -> Unit
 ){
     LazyRow (
         modifier = Modifier.fillMaxWidth(),
@@ -25,6 +27,9 @@ fun HorizontalScrollableCategory(
             AppTheme.spacing.small
         )
     ) {
+        item {
+            CategoryTab(name = "All", onClick = onSelectAll)
+        }
         items(categories){ category ->
           CategoryTab(
               name = category.title,

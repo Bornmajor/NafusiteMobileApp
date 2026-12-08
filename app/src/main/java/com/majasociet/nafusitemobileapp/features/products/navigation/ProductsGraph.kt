@@ -17,10 +17,25 @@ fun NavGraphBuilder.productsGraph(
         startDestination = Screen.CategoryScreen
     ){
         composable<Screen.CategoryScreen> {
-            CategoryScreen()
+            CategoryScreen(
+                navigateBack = { navController.popBackStack() },
+                navigateToCategory = { category ->
+                    navController.navigate(
+                        Screen.ListProductsByCategoryScreen(
+                            categoryId = category.id,
+                            categoryTitle = category.title
+                        )
+                    )
+                }
+            )
         }
         composable<Screen.ListProductsByCategoryScreen> {
-            ListProductsByCategoryScreen()
+            ListProductsByCategoryScreen(
+                navigateBack = { navController.popBackStack() },
+                navigateToProduct = {
+                    // Wired to the product detail screen in a later commit
+                }
+            )
         }
     }
 }

@@ -1,11 +1,14 @@
 package com.majasociet.nafusitemobileapp.shared.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 
 @Composable
 fun AppLoaderUI(
@@ -13,7 +16,9 @@ fun AppLoaderUI(
     message: String = "Loading content",
 ){
     Column(
-        modifier = modifier
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small, Alignment.CenterVertically)
     ) {
         CircularProgressIndicator(
          color = MaterialTheme.colorScheme.primary
@@ -23,6 +28,4 @@ fun AppLoaderUI(
             style = MaterialTheme.typography.bodyMedium
         )
     }
-
-
 }

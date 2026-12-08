@@ -12,6 +12,7 @@ import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.Aut
 import com.majasociet.nafusitemobileapp.features.home.presentation.components.CategoryGroup
 import com.majasociet.nafusitemobileapp.features.home.presentation.components.HorizontalScrollableCategory
 import com.majasociet.nafusitemobileapp.features.products.domain.models.Category
+import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductsState
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductsViewModel
 import com.majasociet.nafusitemobileapp.shared.components.AppLoaderUI
@@ -25,6 +26,8 @@ fun HomeScreen(
     navigateToProfile: () -> Unit,
     navigateToSearch: () -> Unit,
     navigateToCategory: (Category) -> Unit,
+    navigateToAllCategories: () -> Unit,
+    navigateToProduct: (Product) -> Unit,
     productsViewModel: ProductsViewModel
 ) {
     val productsState = productsViewModel.productsState.collectAsStateWithLifecycle().value
@@ -35,7 +38,9 @@ fun HomeScreen(
     ) {
         HomeScreenContent(
             state = productsState,
-            navigateToCategory = navigateToCategory
+            navigateToCategory = navigateToCategory,
+            navigateToAllCategories = navigateToAllCategories,
+            navigateToProduct = navigateToProduct
         )
     }
 }
@@ -43,7 +48,9 @@ fun HomeScreen(
 @Composable
 fun HomeScreenContent(
     state: ProductsState,
-    navigateToCategory: (Category) -> Unit
+    navigateToCategory: (Category) -> Unit,
+    navigateToAllCategories: () -> Unit,
+    navigateToProduct: (Product) -> Unit
 ) {
     when {
         state.isLoading -> {
@@ -70,20 +77,17 @@ fun HomeScreenContent(
                 item {
                     HorizontalScrollableCategory(
                         categories = state.categories,
-                        onSelectCategory = navigateToCategory
+                        onSelectCategory = navigateToCategory,
+                        onSelectAll = navigateToAllCategories
                     )
                 }
 
                 items(state.categories) { category ->
                     CategoryGroup(
-                        title = category.title,
+                        category = category,
                         products = state.products.filter { it.category == category.id },
-                        onSelectProduct = {
-                            // Navigate to product detail screen
-                        },
-                        onExpandCategory = {
-                            // Navigate to category screen
-                        }
+                        onSelectProduct = navigateToProduct,
+                        onExpandCategory = navigateToCategory
                     )
                 }
             }
