@@ -20,6 +20,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.unit.dp
 
+/**
+ * Outlined text field with a label, placeholder, optional leading icon and an error message.
+ *
+ * @param modifier modifier for the field
+ * @param label label shown above the field
+ * @param onTap called when the field is tapped, used by read-only fields such as pickers
+ * @param value current text
+ * @param onValueChange called when the text changes
+ * @param readOnly true to block typing
+ * @param leadingIcon optional icon at the start
+ * @param placeholder hint shown when empty
+ * @param maxLines maximum visible lines
+ * @param error validation message, empty when valid
+ */
 @Composable
 fun CustomTextField(
     modifier: Modifier = Modifier,

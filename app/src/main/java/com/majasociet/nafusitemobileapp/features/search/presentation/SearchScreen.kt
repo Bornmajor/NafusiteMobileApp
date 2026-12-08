@@ -122,6 +122,17 @@ fun SearchScreen(
     }
 }
 
+/**
+ * Stateless search layout: a loader, an error, a prompt, "no results" or the result grid.
+ *
+ * @param state search state to display
+ * @param onRetry called when the user taps "Try again"
+ * @param onSelectProduct called when a product is tapped
+ * @param likedIds ids of wishlisted products
+ * @param onToggleLike called when a heart is tapped
+ * @param onAddToCart called when a cart icon is tapped
+ * @param modifier modifier for the content
+ */
 @Composable
 fun SearchContent(
     state: SearchState,
@@ -168,6 +179,12 @@ fun SearchContent(
     }
 }
 
+/**
+ * Centred message for empty and no-result states.
+ *
+ * @param text message to show
+ * @param modifier modifier for the message
+ */
 @Composable
 private fun SearchMessage(text: String, modifier: Modifier = Modifier) {
     Column(

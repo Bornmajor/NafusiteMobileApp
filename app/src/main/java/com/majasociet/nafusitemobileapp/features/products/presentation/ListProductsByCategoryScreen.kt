@@ -55,6 +55,16 @@ fun ListProductsByCategoryScreen(
     }
 }
 
+/**
+ * Stateless layout: a loader, an error with retry, an empty message or the product grid.
+ *
+ * @param state products state to display
+ * @param onRetry called when the user taps "Try again"
+ * @param onSelectProduct called when a product is tapped
+ * @param likedIds ids of wishlisted products
+ * @param onToggleLike called when a heart is tapped
+ * @param onAddToCart called when a cart icon is tapped
+ */
 @Composable
 fun CategoryProductsContent(
     state: CategoryProductsState,

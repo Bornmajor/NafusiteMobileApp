@@ -21,22 +21,37 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
 
+    /**
+     * Binds [AuthRepositoryImpl] as the [AuthRepository] implementation.
+     */
     @Binds
     @Singleton
     abstract fun bindAuthRepository(impl: AuthRepositoryImpl): AuthRepository
 
+    /**
+     * Binds [ProductsRepositoryImpl] as the [ProductsRepository] implementation.
+     */
     @Binds
     @Singleton
     abstract fun bindProductsRepository(impl: ProductsRepositoryImpl): ProductsRepository
 
+    /**
+     * Binds [ProfileRepositoryImpl] as the [ProfileRepository] implementation.
+     */
     @Binds
     @Singleton
     abstract fun bindProfileRepository(impl: ProfileRepositoryImpl): ProfileRepository
 
+    /**
+     * Binds [WishlistRepositoryImpl] as the [WishlistRepository] implementation.
+     */
     @Binds
     @Singleton
     abstract fun bindWishlistRepository(impl: WishlistRepositoryImpl): WishlistRepository
 
+    /**
+     * Binds [CartRepositoryImpl] as the [CartRepository] implementation.
+     */
     @Binds
     @Singleton
     abstract fun bindCartRepository(impl: CartRepositoryImpl): CartRepository

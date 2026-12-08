@@ -7,6 +7,9 @@ import com.majasociet.nafusitemobileapp.features.auth.domain.models.BasicRegistr
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
+/**
+ * Navigation argument types for objects and lists that Navigation Compose cannot pass natively. Values travel as JSON strings.
+ */
 object CustomNavTypes {
     val BasicRegistrationInfoType = object : NavType<BasicRegistrationInfo>(isNullableAllowed = false) {
 

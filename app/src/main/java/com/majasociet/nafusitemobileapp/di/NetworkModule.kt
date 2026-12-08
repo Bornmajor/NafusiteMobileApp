@@ -21,6 +21,11 @@ object NetworkModule {
 
     private const val CLOUDINARY_BASE_URL = "https://api.cloudinary.com/v1_1/yaal5uun/"
 
+    /**
+     * Builds the [OkHttpClient] for Cloudinary: adds basic-auth credentials from BuildConfig, and body logging in debug builds only.
+     *
+     * @return the singleton HTTP client
+     */
     @Provides
     @Singleton
     fun provideOkHttpClient(): OkHttpClient {
@@ -45,6 +50,12 @@ object NetworkModule {
             .build()
     }
 
+    /**
+     * Builds the Retrofit [CloudinaryApiService] for image uploads.
+     *
+     * @param okHttpClient the HTTP client to send requests with
+     * @return the singleton Cloudinary API service
+     */
     @Provides
     @Singleton
     fun provideCloudinaryApiService(okHttpClient: OkHttpClient): CloudinaryApiService =

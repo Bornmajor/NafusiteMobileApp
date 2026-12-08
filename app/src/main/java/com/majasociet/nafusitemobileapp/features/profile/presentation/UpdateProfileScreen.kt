@@ -31,6 +31,20 @@ import com.majasociet.nafusitemobileapp.shared.utils.ToastUtils
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 import kotlinx.coroutines.flow.collectLatest
 
+/**
+ * Data and callbacks for the stateless edit-profile layout.
+ *
+ * @param profileImageUrl url of the current avatar
+ * @param imagePreviewUrl locally picked image to preview before saving, or null
+ * @param firstName entered first name
+ * @param lastName entered last name
+ * @param isFormValid true when Save should be enabled
+ * @param isLoading true while the update is running
+ * @param onChangeAvatar called when the avatar is tapped
+ * @param onFirstNameChange called when the first name changes
+ * @param onLastNameChange called when the last name changes
+ * @param onSave called when Save is tapped
+ */
 @Immutable
 data class UpdateProfileContentState(
     val profileImageUrl: String,
@@ -90,6 +104,9 @@ fun UpdateProfileScreen(
         }
     }
 
+    /**
+     * Validates the names and saves the profile when they are valid.
+     */
     fun submit() {
         val user = User(
             id = profileState.user?.id ?: "",

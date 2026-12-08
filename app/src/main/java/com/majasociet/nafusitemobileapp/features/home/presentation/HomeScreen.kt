@@ -24,6 +24,20 @@ import com.majasociet.nafusitemobileapp.shared.components.MessageToasts
 import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel.WishlistViewModel
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 
+/**
+ * Home tab: categories as chips and a row of products for each category.
+ *
+ * @param authViewModel auth state shared across the app
+ * @param navigateToProfile opens the profile screen
+ * @param navigateToSearch opens search
+ * @param navigateToCategory opens the products of a category
+ * @param navigateToAllCategories opens the all-categories screen
+ * @param navigateToProduct opens a product's detail screen
+ * @param productsViewModel supplies the catalog
+ * @param wishlistViewModel supplies and toggles hearts
+ * @param cartViewModel adds items to the cart and shows the badge count
+ * @param navigateToCart opens the cart tab
+ */
 @Composable
 fun HomeScreen(
     authViewModel: AuthViewModel,
@@ -61,6 +75,17 @@ fun HomeScreen(
     }
 }
 
+/**
+ * Stateless home layout: loader, error, or the category chips and per-category product rows.
+ *
+ * @param state catalog state to display
+ * @param navigateToCategory called when a category is chosen
+ * @param navigateToAllCategories called when "All" is chosen
+ * @param navigateToProduct called when a product is tapped
+ * @param likedIds ids of wishlisted products, used to fill hearts
+ * @param onToggleLike called when a heart is tapped
+ * @param onAddToCart called when a cart icon is tapped
+ */
 @Composable
 fun HomeScreenContent(
     state: ProductsState,

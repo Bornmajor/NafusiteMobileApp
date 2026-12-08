@@ -8,6 +8,9 @@ import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
 
+/**
+ * Retrofit definition of the Cloudinary upload endpoint.
+ */
 interface CloudinaryApiService {
     @Multipart
     @POST("image/upload")

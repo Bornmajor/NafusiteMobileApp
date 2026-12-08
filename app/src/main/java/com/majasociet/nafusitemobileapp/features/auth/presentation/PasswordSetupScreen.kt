@@ -26,6 +26,16 @@ import com.majasociet.nafusitemobileapp.shared.utils.ValidationUtils
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 import kotlinx.coroutines.flow.collectLatest
 
+/**
+ * Data and callbacks for the stateless password setup layout.
+ *
+ * @param password entered password
+ * @param confirmPassword entered confirmation
+ * @param passwordError password validation message, empty when valid
+ * @param confirmPasswordError confirmation message, empty when it matches
+ * @param onPasswordChange called when the password changes
+ * @param onConfirmPasswordChange called when the confirmation changes
+ */
 @Immutable
 data class PasswordSetupContentState(
     val password: String,
@@ -64,6 +74,9 @@ fun PasswordSetupScreen(
     val authState = authViewModel.authState.collectAsStateWithLifecycle().value
     val context = LocalContext.current
 
+    /**
+     * Validates the password and confirmation and, when valid, submits the registration.
+     */
     fun submitPassword() {
         authViewModel.registerUser(
             email = basicInfo.email,

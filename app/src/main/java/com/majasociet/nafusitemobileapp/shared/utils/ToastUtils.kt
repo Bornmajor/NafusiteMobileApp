@@ -3,6 +3,9 @@ package com.majasociet.nafusitemobileapp.shared.utils
 import android.content.Context
 import android.widget.Toast
 
+/**
+ * Helper for showing toast messages.
+ */
 object ToastUtils {
     /**
      * Show a toast message

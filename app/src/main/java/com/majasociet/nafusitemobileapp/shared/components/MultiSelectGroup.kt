@@ -18,6 +18,16 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 
+/**
+ * Wrapping group of pill chips where several can be selected.
+ *
+ * @param items labels to show
+ * @param selectedItems labels currently selected
+ * @param onSelectionChanged called with the new selection when a pill is tapped
+ * @param modifier modifier for the group
+ * @param horizontalSpacing space between pills in a row
+ * @param verticalSpacing space between rows
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MultiSelectPillGroup(

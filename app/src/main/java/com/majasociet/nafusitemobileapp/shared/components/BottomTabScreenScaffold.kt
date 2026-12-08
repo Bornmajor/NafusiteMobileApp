@@ -84,6 +84,12 @@ fun BottomTabScreenScaffold(
     )
 }
 
+/**
+ * Cart icon with a badge showing the number of items in the cart.
+ *
+ * @param onClick called when tapped
+ * @param viewModel supplies the item count
+ */
 @Composable
 private fun CartButton(
     onClick: () -> Unit,

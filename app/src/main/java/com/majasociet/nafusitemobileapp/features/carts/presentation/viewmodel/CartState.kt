@@ -5,6 +5,8 @@ import com.majasociet.nafusitemobileapp.features.carts.domain.model.CartLine
 /**
  * UI State for the cart.
  * @param lines - cart products that exist in the catalog, in catalog order
+ * @param isLoading true while the catalog is loading
+ * @param error message to show when loading failed, null otherwise
  */
 data class CartState(
     val isLoading: Boolean = true,

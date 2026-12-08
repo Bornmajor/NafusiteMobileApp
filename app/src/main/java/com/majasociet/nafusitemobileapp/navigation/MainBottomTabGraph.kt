@@ -24,6 +24,13 @@ import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel
 import com.majasociet.nafusitemobileapp.features.wishlist.presentation.WishListScreen
 
 
+/**
+ * Adds the four bottom-tab destinations (Home, Wishlist, Cart, Orders) to the nav graph.
+ *
+ * @param navController controller used for navigation
+ * @param authViewModel auth state shared across the app
+ * @param productsViewModel supplies the catalog to the home tab
+ */
 fun NavGraphBuilder.mainBottomTabGraph(
     navController: NavHostController,
     authViewModel: AuthViewModel,
@@ -68,6 +75,14 @@ fun NavGraphBuilder.mainBottomTabGraph(
 }
 
 // This is the actual composable screen with the scaffold
+/**
+ * Shared scaffold with the bottom navigation bar that shows the content of the selected tab.
+ *
+ * @param navController controller used to switch tabs and open other screens
+ * @param authViewModel auth state shared across the app
+ * @param productsViewModel supplies the catalog to the home tab
+ * @param selectedIndex 0 Home, 1 Wishlist, 2 Cart, 3 Orders
+ */
 @Composable
 fun MainBottomTabScreen(
     navController: NavHostController,

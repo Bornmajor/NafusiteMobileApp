@@ -35,6 +35,9 @@ class CategoryProductsViewModel @Inject constructor(
         load()
     }
 
+    /**
+     * Loads the products of this screen's category; called again by the retry button.
+     */
     fun load() {
         _state.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {

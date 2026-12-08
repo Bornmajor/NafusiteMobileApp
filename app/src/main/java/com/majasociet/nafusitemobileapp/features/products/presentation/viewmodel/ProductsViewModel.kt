@@ -34,6 +34,9 @@ class ProductsViewModel @Inject constructor(
         loadShopContent()
     }
 
+    /**
+     * Loads categories and products at the same time and updates the state once with both results.
+     */
     private fun loadShopContent() {
         // Set loading to true once at the start
         _productsState.update { it.copy(isLoading = true, error = null) }
@@ -89,6 +92,9 @@ class ProductsViewModel @Inject constructor(
     // You can safely delete the standalone fetchCategories() and fetchProducts() functions now!
 }
 
+/**
+ * One-off events from catalog loading, used to show an error message.
+ */
 sealed interface ProductsEvent{
     data class FailureFetchCategories(val message: String): ProductsEvent
     data class FailureFetchProducts(val message: String): ProductsEvent

@@ -2,6 +2,9 @@ package com.majasociet.nafusitemobileapp.features.carts.domain.repository
 
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * Reads and updates the signed-in user's cart. Failures are returned as [Result.failure] rather than thrown.
+ */
 interface CartRepository {
 
     /** Emits product id to quantity for the signed-in user; empty when signed out. */

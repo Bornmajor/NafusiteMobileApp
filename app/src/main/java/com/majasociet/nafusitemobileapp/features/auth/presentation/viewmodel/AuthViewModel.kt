@@ -125,6 +125,9 @@ class AuthViewModel @Inject constructor(
 
     }
 
+    /**
+     * Signs out of Firebase and clears the logged-in flag in the UI state.
+     */
     fun logoutUser(){
         authRepository.logout()
         _authState.update {
@@ -137,6 +140,9 @@ class AuthViewModel @Inject constructor(
 }
 
 // Declare all possible UI events
+/**
+ * One-off events the auth screens react to, such as navigating after success or showing an error toast.
+ */
 sealed interface UIEvent{
     object SubmitRegistrationSuccess: UIEvent
     data class SubmitRegistrationFailure(val message: String): UIEvent

@@ -10,6 +10,12 @@ import com.majasociet.nafusitemobileapp.features.profile.domain.models.User
 import com.majasociet.nafusitemobileapp.features.profile.domain.repository.ProfileRepository
 import kotlinx.coroutines.tasks.await
 
+/**
+ * Firebase implementation of [ProfileRepository]; profile data is stored under users/{uid} and images are uploaded through Cloudinary.
+ *
+ * @param database Firebase Realtime Database client
+ * @param cloudinaryRepository used to upload profile pictures
+ */
 class ProfileRepositoryImpl @Inject constructor(
     private val database: FirebaseDatabase,
     private val cloudinaryRepository: CloudinaryRepository

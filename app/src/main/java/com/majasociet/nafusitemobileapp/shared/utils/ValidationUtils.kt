@@ -6,6 +6,9 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
+/**
+ * Input validation rules used by the registration and profile forms.
+ */
 object ValidationUtils {
 
     /**

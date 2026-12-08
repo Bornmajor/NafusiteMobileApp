@@ -38,6 +38,21 @@ import com.majasociet.nafusitemobileapp.shared.utils.ValidationUtils
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 import kotlinx.coroutines.flow.collectLatest
 
+/**
+ * Everything [LoginScreenContent] needs to render, so the layout stays stateless.
+ *
+ * @param email entered email
+ * @param password entered password
+ * @param emailError email validation message, empty when valid
+ * @param passwordError password validation message, empty when valid
+ * @param isLoading true while the login request is running
+ * @param isLogin true once login succeeded
+ * @param isFormValid true when the submit button should be enabled
+ * @param onEmailChange called when the email text changes
+ * @param onPasswordChange called when the password text changes
+ * @param onSubmit called when the user taps Login
+ * @param onNavigateRegistration called when the user chooses to register instead
+ */
 @Stable
 data class LoginScreenContentState(
     val email: String,
@@ -90,6 +105,9 @@ fun LoginScreen(
         }
     }
 
+    /**
+     * Validates the fields and sends the login request when they are valid.
+     */
     fun submitForm() {
         emailError = ""
         passwordError = ""
@@ -131,6 +149,11 @@ fun LoginScreen(
     LoginScreenContent(state = contentState)
 }
 
+/**
+ * Stateless login layout: email and password fields, a login button and a link to registration.
+ *
+ * @param state data to display and callbacks for user actions
+ */
 @Composable
 fun LoginScreenContent(state: LoginScreenContentState) {
     val scrollState = rememberScrollState()

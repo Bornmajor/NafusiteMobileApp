@@ -10,6 +10,11 @@ import com.majasociet.nafusitemobileapp.features.products.presentation.ProductDe
 import com.majasociet.nafusitemobileapp.navigation.ProductsGraph
 import com.majasociet.nafusitemobileapp.navigation.Screen
 
+/**
+ * Adds the category, products-by-category and product detail screens to the nav graph.
+ *
+ * @param navController controller used for back navigation and for opening the cart tab
+ */
 fun NavGraphBuilder.productsGraph(
     navController: NavHostController
 ) {

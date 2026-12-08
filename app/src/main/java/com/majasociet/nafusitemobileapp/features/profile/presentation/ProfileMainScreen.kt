@@ -34,6 +34,15 @@ import com.majasociet.nafusitemobileapp.features.profile.presentation.components
 import com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel.ProfileViewModel
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 
+/**
+ * Data and callbacks for the stateless profile layout.
+ *
+ * @param profileImageUrl url of the avatar
+ * @param firstName user's first name
+ * @param email user's email
+ * @param onEditProfile called when "Edit profile" is tapped
+ * @param onLogout called when "Logout" is tapped
+ */
 @Immutable
 data class ProfileMainScreenContentState(
     val profileImageUrl: String,

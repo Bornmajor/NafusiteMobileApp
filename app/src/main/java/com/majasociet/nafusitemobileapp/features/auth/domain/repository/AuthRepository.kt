@@ -1,5 +1,8 @@
 package com.majasociet.nafusitemobileapp.features.auth.domain.repository
 
+/**
+ * Account operations: registration, login and logout. Failures are returned as [Result.failure] rather than thrown.
+ */
 interface AuthRepository {
     /**
      * Register new user

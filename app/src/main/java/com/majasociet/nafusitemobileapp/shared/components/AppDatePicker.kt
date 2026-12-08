@@ -28,6 +28,15 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/**
+ * Read-only text field that opens a date picker dialog and returns the date as dd/MM/yyyy.
+ *
+ * @param label field label
+ * @param selectedValue currently selected date text
+ * @param onDateSelected called with the chosen date
+ * @param modifier modifier for the field
+ * @param errorMessage validation message, shown when not null or empty
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppDatePicker(
