@@ -43,6 +43,11 @@ class ProductsRepositoryImpl @Inject constructor(
         }
     }
 
+    /**
+     * Reads all categories from the Realtime Database.
+     *
+     * @return the categories, or a failure
+     */
     private suspend fun fetchCategories(): Result<List<Category>> {
         return try {
             // Fetch the snapshot using Coroutine tasks await extension
@@ -65,6 +70,11 @@ class ProductsRepositoryImpl @Inject constructor(
         }
     }
 
+    /**
+     * Reads all products from the Realtime Database.
+     *
+     * @return the products, or a failure
+     */
     private suspend fun fetchProducts(): Result<List<Product>> {
         return try {
             val snapshot = database.reference.child("products").get().await()

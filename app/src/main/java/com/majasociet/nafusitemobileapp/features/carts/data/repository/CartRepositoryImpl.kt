@@ -56,6 +56,11 @@ class CartRepositoryImpl @Inject constructor(
         }
     }
 
+    /**
+     * Database location of a user's cart.
+     *
+     * @param userId id of the signed-in user
+     */
     private fun cartRef(userId: String): DatabaseReference =
         database.reference.child("users").child(userId).child("cart")
 }

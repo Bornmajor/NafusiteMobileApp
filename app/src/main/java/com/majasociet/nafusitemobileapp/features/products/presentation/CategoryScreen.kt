@@ -60,6 +60,13 @@ fun CategoryScreen(
     }
 }
 
+/**
+ * Stateless layout: a loader, an error with retry, an empty message or a two-column grid of category tiles.
+ *
+ * @param state categories state to display
+ * @param onRetry called when the user taps "Try again"
+ * @param onSelectCategory called when a category tile is tapped
+ */
 @Composable
 fun CategoriesContent(
     state: CategoriesState,

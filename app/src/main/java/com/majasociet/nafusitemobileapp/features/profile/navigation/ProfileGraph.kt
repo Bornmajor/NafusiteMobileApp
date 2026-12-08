@@ -14,6 +14,13 @@ import com.majasociet.nafusitemobileapp.features.profile.presentation.UpdateProf
 import com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel.ProfileViewModel
 
 
+/**
+ * Adds the profile and edit-profile screens to the nav graph.
+ *
+ * @param navController controller used for navigation and logout
+ * @param profileViewModel supplies and updates the profile
+ * @param authViewModel used to log out
+ */
 fun NavGraphBuilder.profileGraph(
     navController: NavHostController,
     profileViewModel: ProfileViewModel,

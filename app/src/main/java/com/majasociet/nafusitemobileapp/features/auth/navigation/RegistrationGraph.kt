@@ -20,6 +20,13 @@ import com.majasociet.nafusitemobileapp.navigation.Screen
 import com.majasociet.nafusitemobileapp.navigation.CustomNavTypes
 import kotlin.reflect.typeOf
 
+/**
+ * Adds the registration flow to the nav graph: welcome, basic info, preference selection, password setup and login.
+ *
+ * @param navController controller used to move between registration steps and into the app after login
+ * @param authViewModel handles registration and login requests
+ * @param profileViewModel loads the user's profile after a successful login
+ */
 fun NavGraphBuilder.registrationNavGraph(
     navController: NavHostController,
     authViewModel: AuthViewModel,

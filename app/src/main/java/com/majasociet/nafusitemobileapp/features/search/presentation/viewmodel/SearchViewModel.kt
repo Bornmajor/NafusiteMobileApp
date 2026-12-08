@@ -39,11 +39,19 @@ class SearchViewModel @Inject constructor(
         observeQuery()
     }
 
+    /**
+     * Updates the text field immediately and queues the debounced search.
+     *
+     * @param query text typed by the user
+     */
     fun onQueryChange(query: String) {
         _state.update { it.copy(query = query) }
         queryInput.value = query
     }
 
+    /**
+     * Loads products and categories to search in; called again by the retry button.
+     */
     fun loadCatalog() {
         _state.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
@@ -65,6 +73,9 @@ class SearchViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Waits 300 ms after typing stops, then updates the searched query and results.
+     */
     @OptIn(FlowPreview::class)
     private fun observeQuery() {
         viewModelScope.launch {
@@ -78,6 +89,9 @@ class SearchViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Filters the catalog for the current query.
+     */
     private fun updateResults() {
         _state.update { it.copy(results = searchProducts(products, categories, it.searchedQuery)) }
     }

@@ -26,6 +26,9 @@ class CategoriesViewModel @Inject constructor(
         load()
     }
 
+    /**
+     * Loads the categories; called again by the retry button.
+     */
     fun load() {
         _state.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {

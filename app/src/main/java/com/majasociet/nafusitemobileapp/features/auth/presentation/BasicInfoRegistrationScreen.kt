@@ -42,6 +42,9 @@ fun BasicInfoRegistrationScreen(
     var firstNameError by remember { mutableStateOf("") }
     var lastNameError by remember { mutableStateOf("") }
 
+    /**
+     * Validates the form and, when it passes, moves to the preference step; otherwise shows the field errors.
+     */
     fun submitForm() {
         // 1. Reset error states before evaluating the inputs
         emailError = ""

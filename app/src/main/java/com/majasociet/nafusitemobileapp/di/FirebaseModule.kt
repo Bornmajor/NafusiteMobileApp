@@ -13,10 +13,16 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object FirebaseModule {
 
+    /**
+     * Provides the shared [FirebaseAuth] instance used for sign-in, sign-up and sign-out.
+     */
     @Provides
     @Singleton
     fun provideFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance()
 
+    /**
+     * Provides the shared [FirebaseDatabase] instance used for the catalog and per-user data.
+     */
     @Provides
     @Singleton
     fun provideFirebaseDatabase(): FirebaseDatabase = FirebaseDatabase.getInstance()

@@ -48,6 +48,13 @@ object AppTheme {
         @ReadOnlyComposable
         get() = LocalSpacing.current
 }
+/**
+ * Applies the app's Material 3 colours, typography and spacing to its content.
+ *
+ * @param darkTheme true for the dark colour scheme
+ * @param dynamicColor true to use Android 12+ dynamic colours
+ * @param content the UI to theme
+ */
 @Composable
 fun NafusiteMobileAppTheme(
     darkTheme: Boolean =  false,//isSystemInDarkTheme(),

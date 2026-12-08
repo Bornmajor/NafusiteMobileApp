@@ -6,6 +6,12 @@ import com.google.firebase.database.FirebaseDatabase
 import com.majasociet.nafusitemobileapp.features.auth.domain.repository.AuthRepository
 import kotlinx.coroutines.tasks.await
 
+/**
+ * Firebase implementation of [AuthRepository]: accounts live in Firebase Authentication and the profile is stored under users/{uid} in the Realtime Database.
+ *
+ * @param auth Firebase Authentication client
+ * @param database Firebase Realtime Database client
+ */
 class AuthRepositoryImpl @Inject constructor(
     private val auth: FirebaseAuth,
     private val database: FirebaseDatabase

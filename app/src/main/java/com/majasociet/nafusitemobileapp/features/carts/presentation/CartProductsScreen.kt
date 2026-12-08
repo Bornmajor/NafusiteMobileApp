@@ -67,6 +67,15 @@ fun CartProductsScreen(
     )
 }
 
+/**
+ * Stateless cart layout: a loader, an error with retry, an empty message or the list of lines with a total.
+ *
+ * @param state cart state to display
+ * @param onRetry called when the user taps "Try again"
+ * @param onSelectProduct called when a line's image is tapped
+ * @param onChangeQuantity called with the product id and +1 or -1 from the stepper
+ * @param onRemove called with the product id when Remove is tapped
+ */
 @Composable
 fun CartContent(
     state: CartState,
@@ -124,6 +133,14 @@ fun CartContent(
     }
 }
 
+/**
+ * One cart row: image, name, price, quantity stepper and remove button.
+ *
+ * @param line product and quantity to show
+ * @param onClick called when the image is tapped
+ * @param onChangeQuantity called with +1 or -1
+ * @param onRemove called when Remove is tapped
+ */
 @Composable
 private fun CartLineRow(
     line: CartLine,
@@ -165,6 +182,11 @@ private fun CartLineRow(
     }
 }
 
+/**
+ * Footer with the item count, the total price and a disabled checkout button.
+ *
+ * @param state cart state providing the total and item count
+ */
 @Composable
 private fun CartSummary(state: CartState) {
     Column(

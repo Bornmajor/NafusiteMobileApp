@@ -45,6 +45,11 @@ class WishlistRepositoryImpl @Inject constructor(
         }
     }
 
+    /**
+     * Database location of a user's wishlist.
+     *
+     * @param userId id of the signed-in user
+     */
     private fun wishlistRef(userId: String): DatabaseReference =
         database.reference.child("users").child(userId).child("wishlist")
 }

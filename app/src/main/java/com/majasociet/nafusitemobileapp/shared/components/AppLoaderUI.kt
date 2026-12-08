@@ -10,6 +10,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 
+/**
+ * Centred progress indicator with a message.
+ *
+ * @param modifier modifier for the layout
+ * @param message text shown under the indicator
+ */
 @Composable
 fun AppLoaderUI(
     modifier: Modifier = Modifier,

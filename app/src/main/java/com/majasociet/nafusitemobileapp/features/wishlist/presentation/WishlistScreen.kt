@@ -58,6 +58,15 @@ fun WishListScreen(
     )
 }
 
+/**
+ * Stateless wishlist layout: a loader, an error with retry, an empty message or the product grid.
+ *
+ * @param state wishlist state to display
+ * @param onRetry called when the user taps "Try again"
+ * @param onSelectProduct called when a product is tapped
+ * @param onToggleLike called when a heart is tapped
+ * @param onAddToCart called when a cart icon is tapped
+ */
 @Composable
 fun WishlistContent(
     state: WishlistState,

@@ -123,6 +123,14 @@ fun ProductCard(
     }
 }
 
+/**
+ * Heart button that shows whether an item is wishlisted.
+ *
+ * @param modifier modifier for the button
+ * @param isLiked true to show a filled heart
+ * @param iconSize size of the heart icon
+ * @param onLike called when the button is tapped
+ */
 @Composable
 fun LikeButton(
     modifier: Modifier = Modifier,

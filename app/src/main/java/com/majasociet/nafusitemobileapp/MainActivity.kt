@@ -14,6 +14,9 @@ import com.majasociet.nafusitemobileapp.navigation.AppNavHost
 import com.majasociet.nafusitemobileapp.ui.theme.NafusiteMobileAppTheme
 import dagger.hilt.android.AndroidEntryPoint
 
+/**
+ * Single activity of the app: installs the splash screen, enables edge-to-edge and hosts the Compose navigation graph. Activity-scoped ViewModels are created here and shared with the screens.
+ */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 

@@ -27,6 +27,12 @@ class CloudinaryRepository @Inject constructor(
         private const val UPLOAD_PRESET = "ml_default"
     }
 
+    /**
+     * Uploads a picked image to Cloudinary.
+     *
+     * @param imageUri content:// URI of the image
+     * @return the secure URL of the uploaded image, or a failure
+     */
     suspend fun uploadImage(imageUri: Uri): Result<String> {
         return try {
             // 1. Convert content:// URI to a temp File

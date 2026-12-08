@@ -111,6 +111,12 @@ fun ProductDetailScreen(
     }
 }
 
+/**
+ * Round white button used for the back and heart buttons over the product image.
+ *
+ * @param onClick called when tapped
+ * @param content icon shown inside the button
+ */
 @Composable
 private fun RoundButton(onClick: () -> Unit, content: @Composable () -> Unit) {
     Surface(
@@ -122,6 +128,14 @@ private fun RoundButton(onClick: () -> Unit, content: @Composable () -> Unit) {
     }
 }
 
+/**
+ * Stateless detail layout: a loader, an error with retry, or the product.
+ *
+ * @param state product state to display
+ * @param onRetry called when the user taps "Try again"
+ * @param onAddToCart called with the chosen quantity
+ * @param onViewCart called when "View cart" is tapped
+ */
 @Composable
 fun ProductDetailContent(
     state: ProductDetailState,
@@ -153,6 +167,14 @@ fun ProductDetailContent(
     }
 }
 
+/**
+ * Scrollable product page with the image, name, price, description and the bottom add-to-cart bar.
+ *
+ * @param product product to show
+ * @param quantityInCart how many are already in the cart
+ * @param onAddToCart called with the quantity chosen on the stepper
+ * @param onViewCart called when "View cart" is tapped
+ */
 @Composable
 private fun ProductDetails(
     product: Product,

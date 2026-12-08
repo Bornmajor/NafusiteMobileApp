@@ -51,8 +51,16 @@ class CartViewModel @Inject constructor(
         setQuantity(productId, target)
     }
 
+    /**
+     * Removes a product from the cart.
+     *
+     * @param productId id of the product to remove
+     */
     fun remove(productId: String) = setQuantity(productId, 0)
 
+    /**
+     * Loads the catalog needed to turn cart ids into products; called again by the retry button.
+     */
     fun loadCatalog() {
         _state.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
@@ -68,6 +76,12 @@ class CartViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Writes a quantity to the repository and reports a failure as a message.
+     *
+     * @param productId id of the product
+     * @param quantity new quantity, 0 removes the product
+     */
     private fun setQuantity(productId: String, quantity: Int) {
         viewModelScope.launch {
             cartRepository.setQuantity(productId, quantity)
@@ -78,6 +92,9 @@ class CartViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Listens to the cart and rebuilds the lines whenever it changes.
+     */
     private fun observeCart() {
         viewModelScope.launch {
             cartRepository.observeCart()
@@ -92,6 +109,11 @@ class CartViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Joins the cart quantities with the catalog, skipping products that no longer exist.
+     *
+     * @return cart lines in catalog order
+     */
     private fun buildLines(): List<CartLine> =
         catalog.mapNotNull { product ->
             quantities[product.id]?.let { CartLine(product, it) }

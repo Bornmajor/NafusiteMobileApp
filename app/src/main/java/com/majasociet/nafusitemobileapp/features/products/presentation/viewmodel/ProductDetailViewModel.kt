@@ -62,6 +62,9 @@ class ProductDetailViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Keeps [ProductDetailState.quantityInCart] in step with the cart.
+     */
     private fun observeCart() {
         viewModelScope.launch {
             cartRepository.observeCart()
@@ -72,6 +75,9 @@ class ProductDetailViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Loads the product from navigation; called again by the retry button.
+     */
     fun load() {
         _state.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {

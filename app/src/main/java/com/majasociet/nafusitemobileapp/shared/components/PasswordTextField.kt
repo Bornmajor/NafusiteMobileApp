@@ -31,6 +31,16 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.majasociet.nafusitemobileapp.R
 
+/**
+ * Password field with a show or hide toggle and an error message.
+ *
+ * @param modifier modifier for the field
+ * @param value current text
+ * @param onValueChange called when the text changes
+ * @param readOnly true to block typing
+ * @param placeholder hint shown when empty
+ * @param error validation message, empty when valid
+ */
 @Composable
 fun PasswordTextField(
     modifier: Modifier = Modifier,

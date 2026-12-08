@@ -116,6 +116,9 @@ class ProfileViewModel @Inject constructor(
 
 }
 
+/**
+ * One-off events from profile loading and updating, used for toasts and navigation.
+ */
 sealed interface ProfileEvent{
     object SuccessProfileUpdate: ProfileEvent
     data class FailureProfileUpdate(val message: String): ProfileEvent

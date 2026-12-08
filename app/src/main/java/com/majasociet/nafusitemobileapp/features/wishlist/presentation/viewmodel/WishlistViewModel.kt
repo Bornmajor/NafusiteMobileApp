@@ -41,6 +41,11 @@ class WishlistViewModel @Inject constructor(
         loadCatalog()
     }
 
+    /**
+     * Saves the product when it is not wishlisted, or removes it when it is.
+     *
+     * @param productId id of the product whose heart was tapped
+     */
     fun toggle(productId: String) {
         val wishlisted = productId !in _state.value.likedIds
         viewModelScope.launch {
@@ -52,6 +57,9 @@ class WishlistViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Loads the catalog used to turn saved ids into products; called again by the retry button.
+     */
     fun loadCatalog() {
         _state.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
@@ -67,6 +75,9 @@ class WishlistViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Listens to the wishlist and updates the saved ids and products when it changes.
+     */
     private fun observeWishlist() {
         viewModelScope.launch {
             wishlistRepository.observeWishlist()

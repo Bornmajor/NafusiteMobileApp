@@ -24,6 +24,15 @@ import com.majasociet.nafusitemobileapp.shared.components.AppButton
 import com.majasociet.nafusitemobileapp.shared.components.SegmentedStepper
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 
+/**
+ * Scaffold for the profile screens: back and search buttons on top and an optional bottom action.
+ *
+ * @param modifier modifier for the scaffold
+ * @param bottomAction optional content pinned to the bottom, such as a Save button
+ * @param content screen content
+ * @param navigateBack called when the back button is tapped
+ * @param navigateToSearch called when the search button is tapped
+ */
 @Composable
 fun ProfileScaffold(
     modifier: Modifier = Modifier,
