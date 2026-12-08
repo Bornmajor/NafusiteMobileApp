@@ -74,10 +74,9 @@ com.majasociet.nafusitemobileapp
 ├── navigation        # Type-safe navigation graphs and screen definitions
 └── ui.theme          # Material3 Theme, Typography, and Design tokens
 ```
-
-## 💳 Payments in Kenya
-The app is optimized for the Kenyan financial ecosystem:
-- **M-PESA Integration**: Direct STK Push for seamless transactions.
+## 💳 Payments in Kenya (planned)
+The app is being designed for the Kenyan financial ecosystem. Planned next:
+- **M-PESA Integration**: STK Push checkout, handled through a backend so no payment credentials live in the app.
 - **Local Pickup/Delivery**: Options tailored for major Kenyan cities (Nairobi, Mombasa, Kisumu, etc.).
 
 ## 🤝 Contributing
