@@ -144,6 +144,7 @@ fun MainBottomTabScreen(
                         )
                     )
                 },
+                navigateToCart = { navController.navigate(Screen.CartProductsScreen) { popUpTo(navController.graph.startDestinationId) { saveState = true }; launchSingleTop = true; restoreState = true } },
                 navigateToAllCategories = {
                     navController.navigate(Screen.CategoryScreen)
                 },
@@ -153,6 +154,7 @@ fun MainBottomTabScreen(
             )
             1 -> {
                 WishListScreen(
+                    navigateToCart = { navController.navigate(Screen.CartProductsScreen) { popUpTo(navController.graph.startDestinationId) { saveState = true }; launchSingleTop = true; restoreState = true } },
                     navigateToSearch = {
                         navController.navigate(Screen.SearchScreen)
                     },

@@ -44,15 +44,16 @@ class ProductDetailViewModel @Inject constructor(
         observeCart()
     }
 
-    /** Adds one more of this product to the cart, up to the maximum. */
-    fun addToCart() {
+    /** Adds [quantity] more of this product to the cart, up to the maximum. */
+    fun addToCart(quantity: Int = 1) {
         val current = _state.value.quantityInCart
         if (current >= MAX_CART_QUANTITY) {
             _messages.tryEmit("You've reached the limit for this item.")
             return
         }
+        val target = (current + quantity.coerceAtLeast(1)).coerceAtMost(MAX_CART_QUANTITY)
         viewModelScope.launch {
-            cartRepository.setQuantity(productId, current + 1)
+            cartRepository.setQuantity(productId, target)
                 .onSuccess { _messages.emit("Added to cart") }
                 .onFailure { exception ->
                     Timber.e(exception, "Failed to add $productId to the cart")

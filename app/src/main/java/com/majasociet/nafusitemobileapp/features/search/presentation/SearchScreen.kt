@@ -32,6 +32,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.majasociet.nafusitemobileapp.R
 import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
+import com.majasociet.nafusitemobileapp.features.carts.presentation.viewmodel.CartQuickViewModel
 import com.majasociet.nafusitemobileapp.features.products.presentation.components.ProductGrid
 import com.majasociet.nafusitemobileapp.features.search.presentation.viewmodel.SearchState
 import com.majasociet.nafusitemobileapp.features.search.presentation.viewmodel.SearchViewModel
@@ -51,6 +52,7 @@ fun SearchScreen(
     navigateToProduct: (Product) -> Unit,
     viewModel: SearchViewModel = hiltViewModel(),
     wishlistViewModel: WishlistViewModel = hiltViewModel(),
+    cartViewModel: CartQuickViewModel = hiltViewModel(),
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle().value
     val wishlistState = wishlistViewModel.state.collectAsStateWithLifecycle().value
@@ -58,6 +60,7 @@ fun SearchScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
 
     MessageToasts(wishlistViewModel.messages)
+    MessageToasts(cartViewModel.messages)
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
@@ -95,6 +98,7 @@ fun SearchScreen(
             onSelectProduct = navigateToProduct,
             likedIds = wishlistState.likedIds,
             onToggleLike = { product -> wishlistViewModel.toggle(product.id) },
+            onAddToCart = { product -> cartViewModel.add(product.id) },
             modifier = Modifier.padding(innerPadding).fillMaxSize()
         )
     }
@@ -107,6 +111,7 @@ fun SearchContent(
     onSelectProduct: (Product) -> Unit,
     likedIds: Set<String> = emptySet(),
     onToggleLike: (Product) -> Unit = {},
+    onAddToCart: (Product) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     when {
@@ -139,6 +144,7 @@ fun SearchContent(
             onSelectProduct = onSelectProduct,
             likedIds = likedIds,
             onToggleLike = onToggleLike,
+            onAddToCart = onAddToCart,
             modifier = modifier
         )
     }

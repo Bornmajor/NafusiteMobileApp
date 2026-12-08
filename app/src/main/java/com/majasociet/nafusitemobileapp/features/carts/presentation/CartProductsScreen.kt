@@ -54,6 +54,7 @@ fun CartProductsScreen(
     BottomTabScreenScaffold(
         navigateToProfile = navigateToProfile,
         navigateToSearch = navigateToSearch,
+        title = "Cart",
         content = {
             CartContent(
                 state = state,

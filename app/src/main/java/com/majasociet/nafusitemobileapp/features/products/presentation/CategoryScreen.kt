@@ -8,9 +8,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -83,24 +89,43 @@ fun CategoriesContent(
             Text(text = "No categories yet", style = MaterialTheme.typography.bodyLarge)
         }
 
-        else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
+        else -> LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(AppTheme.spacing.medium),
+            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium)
+        ) {
             items(state.categories, key = { it.id }) { category ->
-                Row(
+                Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onSelectCategory(category) }
-                        .padding(AppTheme.spacing.medium),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(text = category.title, style = MaterialTheme.typography.titleMedium)
-                    Icon(
-                        modifier = Modifier.size(20.dp),
-                        painter = painterResource(R.drawable.arrow_forward_ios_24px),
-                        contentDescription = null
+                        .height(96.dp)
+                        .clickable { onSelectCategory(category) },
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
                     )
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxSize().padding(AppTheme.spacing.medium),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = category.title,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Icon(
+                            modifier = Modifier.size(18.dp),
+                            painter = painterResource(R.drawable.arrow_forward_ios_24px),
+                            contentDescription = null
+                        )
+                    }
                 }
-                HorizontalDivider()
             }
         }
     }

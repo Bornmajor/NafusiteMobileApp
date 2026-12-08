@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthViewModel
+import com.majasociet.nafusitemobileapp.features.carts.presentation.viewmodel.CartQuickViewModel
 import com.majasociet.nafusitemobileapp.features.home.presentation.components.CategoryGroup
 import com.majasociet.nafusitemobileapp.features.home.presentation.components.HorizontalScrollableCategory
 import com.majasociet.nafusitemobileapp.features.products.domain.models.Category
@@ -32,16 +33,21 @@ fun HomeScreen(
     navigateToAllCategories: () -> Unit,
     navigateToProduct: (Product) -> Unit,
     productsViewModel: ProductsViewModel,
-    wishlistViewModel: WishlistViewModel = hiltViewModel()
+    wishlistViewModel: WishlistViewModel = hiltViewModel(),
+    cartViewModel: CartQuickViewModel = hiltViewModel(),
+    navigateToCart: () -> Unit = {}
 ) {
     val productsState = productsViewModel.productsState.collectAsStateWithLifecycle().value
     val wishlistState = wishlistViewModel.state.collectAsStateWithLifecycle().value
 
     MessageToasts(wishlistViewModel.messages)
+    MessageToasts(cartViewModel.messages)
 
     BottomTabScreenScaffold(
         navigateToProfile = navigateToProfile,
-        navigateToSearch = navigateToSearch
+        navigateToSearch = navigateToSearch,
+        title = "Shop",
+        navigateToCart = navigateToCart
     ) {
         HomeScreenContent(
             state = productsState,
@@ -49,7 +55,8 @@ fun HomeScreen(
             navigateToAllCategories = navigateToAllCategories,
             navigateToProduct = navigateToProduct,
             likedIds = wishlistState.likedIds,
-            onToggleLike = { product -> wishlistViewModel.toggle(product.id) }
+            onToggleLike = { product -> wishlistViewModel.toggle(product.id) },
+            onAddToCart = { product -> cartViewModel.add(product.id) }
         )
     }
 }
@@ -61,7 +68,8 @@ fun HomeScreenContent(
     navigateToAllCategories: () -> Unit,
     navigateToProduct: (Product) -> Unit,
     likedIds: Set<String> = emptySet(),
-    onToggleLike: (Product) -> Unit = {}
+    onToggleLike: (Product) -> Unit = {},
+    onAddToCart: (Product) -> Unit = {}
 ) {
     when {
         state.isLoading -> {
@@ -100,6 +108,7 @@ fun HomeScreenContent(
                         onSelectProduct = navigateToProduct,
                         likedIds = likedIds,
                         onToggleLike = onToggleLike,
+                        onAddToCart = onAddToCart,
                         onExpandCategory = navigateToCategory
                     )
                 }

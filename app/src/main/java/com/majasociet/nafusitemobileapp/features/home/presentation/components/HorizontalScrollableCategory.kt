@@ -28,7 +28,7 @@ fun HorizontalScrollableCategory(
         )
     ) {
         item {
-            CategoryTab(name = "All", onClick = onSelectAll)
+            CategoryTab(name = "All", onClick = onSelectAll, selected = true)
         }
         items(categories){ category ->
           CategoryTab(

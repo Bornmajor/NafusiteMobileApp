@@ -1,42 +1,63 @@
 package com.majasociet.nafusitemobileapp.features.products.presentation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.majasociet.nafusitemobileapp.R
+import com.majasociet.nafusitemobileapp.features.carts.domain.model.MAX_CART_QUANTITY
 import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
 import com.majasociet.nafusitemobileapp.features.products.presentation.components.LikeButton
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductDetailState
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductDetailViewModel
 import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel.WishlistViewModel
 import com.majasociet.nafusitemobileapp.shared.components.AppButton
-import com.majasociet.nafusitemobileapp.shared.components.MessageToasts
 import com.majasociet.nafusitemobileapp.shared.components.AppLoaderUI
-import com.majasociet.nafusitemobileapp.shared.components.BackNavScaffold
 import com.majasociet.nafusitemobileapp.shared.components.ErrorMessage
+import com.majasociet.nafusitemobileapp.shared.components.MessageToasts
 import com.majasociet.nafusitemobileapp.shared.utils.formatPrice
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 
 /**
- * Shows one product with a large image, price and description.
+ * Shows one product: a large image with round back and heart buttons over it, a sheet with the
+ * name, price and description, and a bottom bar with a quantity stepper and the add-to-cart button.
  */
 @Composable
 fun ProductDetailScreen(
@@ -51,24 +72,53 @@ fun ProductDetailScreen(
     MessageToasts(wishlistViewModel.messages)
     MessageToasts(viewModel.messages)
 
-    BackNavScaffold(
-        title = state.product?.name ?: "Product",
-        navigateBack = navigateBack,
-        actions = {
-            state.product?.let { product ->
-                LikeButton(
-                    isLiked = product.id in wishlistState.likedIds,
-                    onLike = { wishlistViewModel.toggle(product.id) }
-                )
-            }
-        }
-    ) {
+    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         ProductDetailContent(
             state = state,
             onRetry = viewModel::load,
             onAddToCart = viewModel::addToCart,
             onViewCart = navigateToCart
         )
+
+        // Round buttons floating over the image
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .padding(horizontal = AppTheme.spacing.medium, vertical = AppTheme.spacing.small),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            RoundButton(onClick = navigateBack) {
+                Icon(
+                    painter = painterResource(R.drawable.arrow_back_24px),
+                    contentDescription = "Go back",
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+            state.product?.let { product ->
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surface,
+                    shadowElevation = 2.dp
+                ) {
+                    LikeButton(
+                        isLiked = product.id in wishlistState.likedIds,
+                        onLike = { wishlistViewModel.toggle(product.id) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RoundButton(onClick: () -> Unit, content: @Composable () -> Unit) {
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 2.dp
+    ) {
+        IconButton(onClick = onClick) { content() }
     }
 }
 
@@ -76,7 +126,7 @@ fun ProductDetailScreen(
 fun ProductDetailContent(
     state: ProductDetailState,
     onRetry: () -> Unit,
-    onAddToCart: () -> Unit = {},
+    onAddToCart: (quantity: Int) -> Unit = {},
     onViewCart: () -> Unit = {},
 ) {
     when {
@@ -107,17 +157,16 @@ fun ProductDetailContent(
 private fun ProductDetails(
     product: Product,
     quantityInCart: Int,
-    onAddToCart: () -> Unit,
+    onAddToCart: (quantity: Int) -> Unit,
     onViewCart: () -> Unit,
 ) {
-    Box(modifier = Modifier.fillMaxSize()) {
+    var quantity by rememberSaveable { mutableIntStateOf(1) }
+
+    Column(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .weight(1f)
                 .verticalScroll(rememberScrollState())
-                // Leave room for the bottom button
-                .padding(bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium)
         ) {
             AsyncImage(
                 model = product.imageUrl,
@@ -125,42 +174,97 @@ private fun ProductDetails(
                 modifier = Modifier.fillMaxWidth().aspectRatio(1f),
                 contentScale = ContentScale.Crop
             )
-            Column(
-                modifier = Modifier.padding(horizontal = AppTheme.spacing.medium),
-                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)
+            // Sheet with rounded top corners overlapping the image
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(top = 0.dp),
+                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                color = MaterialTheme.colorScheme.surface,
             ) {
-                Text(text = product.name, style = MaterialTheme.typography.headlineSmall)
-                Text(
-                    text = formatPrice(product.price),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                if (product.description.isNotBlank()) {
-                    Text(text = product.description, style = MaterialTheme.typography.bodyLarge)
+                Column(
+                    modifier = Modifier.padding(AppTheme.spacing.medium),
+                    verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = product.name,
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            if (product.category.isNotBlank()) {
+                                Text(
+                                    text = product.category.replaceFirstChar { it.uppercase() },
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Text(
+                            text = formatPrice(product.price),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(start = AppTheme.spacing.medium)
+                        )
+                    }
+                    if (quantityInCart > 0) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "$quantityInCart already in your cart",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            OutlinedButton(onClick = onViewCart) { Text("View cart") }
+                        }
+                    }
+                    HorizontalDivider()
+                    if (product.description.isNotBlank()) {
+                        Text(
+                            text = "Description",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(text = product.description, style = MaterialTheme.typography.bodyLarge)
+                    }
                 }
             }
         }
 
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(AppTheme.spacing.medium)
-                .fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)
-        ) {
-            AppButton(
-                text = if (quantityInCart > 0) "Add another (in cart: $quantityInCart)" else "Add to cart",
-                onClick = onAddToCart,
-                modifier = Modifier.fillMaxWidth()
-            )
-            if (quantityInCart > 0) {
-                AppButton(
-                    text = "View cart",
-                    onClick = onViewCart,
-                    isOutlined = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
+        // Bottom bar: quantity stepper and the main action
+        Surface(shadowElevation = 8.dp, color = MaterialTheme.colorScheme.surface) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(AppTheme.spacing.medium),
+                horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = { quantity = (quantity - 1).coerceAtLeast(1) },
+                        enabled = quantity > 1
+                    ) { Text("-", style = MaterialTheme.typography.titleLarge) }
+                    Text(text = quantity.toString(), style = MaterialTheme.typography.titleMedium)
+                    IconButton(
+                        onClick = { quantity = (quantity + 1).coerceAtMost(MAX_CART_QUANTITY) },
+                        enabled = quantity < MAX_CART_QUANTITY
+                    ) { Text("+", style = MaterialTheme.typography.titleLarge) }
+                }
+                Button(
+                    onClick = { onAddToCart(quantity) },
+                    modifier = Modifier.weight(1f).height(52.dp),
+                    shape = CircleShape
+                ) {
+                    Text("Add to cart", style = MaterialTheme.typography.titleMedium)
+                }
             }
         }
     }
