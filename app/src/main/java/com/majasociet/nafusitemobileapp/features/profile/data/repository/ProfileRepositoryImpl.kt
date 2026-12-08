@@ -2,7 +2,10 @@ package com.majasociet.nafusitemobileapp.features.profile.data.repository
 
 import android.net.Uri
 import com.google.firebase.database.FirebaseDatabase
-import com.majasociet.nafusitemobileapp.features.profile.data.models.User
+import com.majasociet.nafusitemobileapp.features.profile.data.models.UserDto
+import com.majasociet.nafusitemobileapp.features.profile.data.models.toDomain
+import com.majasociet.nafusitemobileapp.features.profile.data.models.toDto
+import com.majasociet.nafusitemobileapp.features.profile.domain.models.User
 import com.majasociet.nafusitemobileapp.features.profile.domain.repository.ProfileRepository
 import kotlinx.coroutines.tasks.await
 
@@ -13,11 +16,9 @@ class ProfileRepositoryImpl(
     override suspend fun getUserProfile(userId: String): Result<User> {
         return try {
             val snapshot = database.reference.child("users").child(userId).get().await()
-            val user = snapshot.getValue(User::class.java)
-            if (user != null) {
-                user.id = snapshot.key ?: userId
-                Result.success(user)
-                Result.success(user)
+            val dto = snapshot.getValue(UserDto::class.java)
+            if (dto != null) {
+                Result.success(dto.toDomain(id = snapshot.key ?: userId))
             } else {
                 Result.failure(Exception("User not found"))
             }
@@ -38,8 +39,8 @@ class ProfileRepositoryImpl(
             database.reference
                 .child("users")
                 .child(user.id)
-                // 3. Set the new values. Firebase reads your @get:PropertyName annotations to match keys!
-                .setValue(user)
+                // 3. Write the database model; its property names are the keys stored in Firebase
+                .setValue(user.toDto())
                 .await()
 
             Result.success(Unit)

@@ -4,7 +4,7 @@ import com.google.android.gms.tasks.Task
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
-import com.majasociet.nafusitemobileapp.features.products.data.models.Product
+import com.majasociet.nafusitemobileapp.features.products.data.models.ProductDto
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -72,7 +72,7 @@ class ProductsRepositoryImplTest {
         val task: Task<DataSnapshot> = mockk()
         val snapshot: DataSnapshot = mockk()
         val childSnapshot: DataSnapshot = mockk()
-        val product = Product(name = "Product 1")
+        val product = ProductDto(name = "Product 1")
 
         every { databaseReference.child("products") } returns databaseReference
         every { databaseReference.get() } returns task
@@ -80,7 +80,7 @@ class ProductsRepositoryImplTest {
 
         every { snapshot.children } returns listOf(childSnapshot)
         every { childSnapshot.key } returns "prod1"
-        every { childSnapshot.getValue(Product::class.java) } returns product
+        every { childSnapshot.getValue(ProductDto::class.java) } returns product
 
         // When
         val result = repository.getProducts()

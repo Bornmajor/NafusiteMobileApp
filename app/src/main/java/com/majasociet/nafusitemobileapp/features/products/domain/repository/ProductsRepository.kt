@@ -1,7 +1,7 @@
 package com.majasociet.nafusitemobileapp.features.products.domain.repository
 
-import com.majasociet.nafusitemobileapp.features.products.data.models.Category
-import com.majasociet.nafusitemobileapp.features.products.data.models.Product
+import com.majasociet.nafusitemobileapp.features.products.domain.models.Category
+import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
 
 /**
  * Products repository interface

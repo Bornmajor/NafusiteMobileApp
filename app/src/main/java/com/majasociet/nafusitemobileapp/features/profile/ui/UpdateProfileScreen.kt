@@ -20,7 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.majasociet.nafusitemobileapp.features.profile.data.models.User
+import com.majasociet.nafusitemobileapp.features.profile.domain.models.User
 import com.majasociet.nafusitemobileapp.features.profile.ui.components.ProfileAvatar
 import com.majasociet.nafusitemobileapp.features.profile.ui.components.ProfileScaffold
 import com.majasociet.nafusitemobileapp.features.profile.ui.viewmodel.ProfileEvent

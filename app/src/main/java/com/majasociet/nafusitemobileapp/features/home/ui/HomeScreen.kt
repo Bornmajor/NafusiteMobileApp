@@ -11,7 +11,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.majasociet.nafusitemobileapp.features.auth.ui.viewmodel.AuthViewModel
 import com.majasociet.nafusitemobileapp.features.home.ui.components.CategoryGroup
 import com.majasociet.nafusitemobileapp.features.home.ui.components.HorizontalScrollableCategory
-import com.majasociet.nafusitemobileapp.features.products.data.models.Category
+import com.majasociet.nafusitemobileapp.features.products.domain.models.Category
 import com.majasociet.nafusitemobileapp.features.products.ui.viewmodel.ProductsState
 import com.majasociet.nafusitemobileapp.features.products.ui.viewmodel.ProductsViewModel
 import com.majasociet.nafusitemobileapp.shared.components.AppLoaderUI

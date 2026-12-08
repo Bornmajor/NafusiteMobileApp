@@ -1,8 +1,8 @@
 package com.majasociet.nafusitemobileapp.features.products.ui.viewmodel
 
 import app.cash.turbine.test
-import com.majasociet.nafusitemobileapp.features.products.data.models.Category
-import com.majasociet.nafusitemobileapp.features.products.data.models.Product
+import com.majasociet.nafusitemobileapp.features.products.domain.models.Category
+import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import io.mockk.coEvery
 import io.mockk.mockk

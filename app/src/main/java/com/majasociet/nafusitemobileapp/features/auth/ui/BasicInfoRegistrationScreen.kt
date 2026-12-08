@@ -11,7 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.majasociet.nafusitemobileapp.features.auth.data.models.BasicRegistrationInfo
+import com.majasociet.nafusitemobileapp.features.auth.domain.models.BasicRegistrationInfo
 import com.majasociet.nafusitemobileapp.features.auth.ui.components.AuthOnboardingScaffold
 import com.majasociet.nafusitemobileapp.shared.components.AppDatePicker
 import com.majasociet.nafusitemobileapp.shared.components.CustomTextField

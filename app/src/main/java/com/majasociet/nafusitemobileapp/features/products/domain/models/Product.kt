@@ -1,4 +1,4 @@
-package com.majasociet.nafusitemobileapp.features.products.data.models
+package com.majasociet.nafusitemobileapp.features.products.domain.models
 
 /**
  * This is the data class for a product.

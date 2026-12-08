@@ -6,7 +6,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.majasociet.nafusitemobileapp.features.products.data.models.Category
+import com.majasociet.nafusitemobileapp.features.products.domain.models.Category
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 
 /**

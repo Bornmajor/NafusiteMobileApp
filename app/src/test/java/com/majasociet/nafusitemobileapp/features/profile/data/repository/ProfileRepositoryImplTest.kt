@@ -5,7 +5,9 @@ import com.google.android.gms.tasks.Task
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
-import com.majasociet.nafusitemobileapp.features.profile.data.models.User
+import com.majasociet.nafusitemobileapp.features.profile.data.models.UserDto
+import com.majasociet.nafusitemobileapp.features.profile.data.models.toDto
+import com.majasociet.nafusitemobileapp.features.profile.domain.models.User
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -53,7 +55,7 @@ class ProfileRepositoryImplTest {
         every { databaseReference.child(userId) } returns userChild
         every { userChild.get() } returns task
         coEvery { task.await() } returns snapshot
-        every { snapshot.getValue(User::class.java) } returns user
+        every { snapshot.getValue(UserDto::class.java) } returns user.toDto()
         every { snapshot.key } returns userId
 
         // When
@@ -75,7 +77,7 @@ class ProfileRepositoryImplTest {
         every { databaseReference.child(userId) } returns databaseReference
         every { databaseReference.get() } returns task
         coEvery { task.await() } returns snapshot
-        every { snapshot.getValue(User::class.java) } returns null
+        every { snapshot.getValue(UserDto::class.java) } returns null
 
         // When
         val result = repository.getUserProfile(userId)
@@ -94,7 +96,7 @@ class ProfileRepositoryImplTest {
 
         every { databaseReference.child("users") } returns databaseReference
         every { databaseReference.child(user.id) } returns userChild
-        every { userChild.setValue(user) } returns task
+        every { userChild.setValue(user.toDto()) } returns task
         coEvery { task.await() } returns mockk()
 
         // When

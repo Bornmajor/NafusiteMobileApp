@@ -1,8 +1,10 @@
 package com.majasociet.nafusitemobileapp.features.products.data.repository
 
 import com.google.firebase.database.FirebaseDatabase
-import com.majasociet.nafusitemobileapp.features.products.data.models.Category
-import com.majasociet.nafusitemobileapp.features.products.data.models.Product
+import com.majasociet.nafusitemobileapp.features.products.domain.models.Category
+import com.majasociet.nafusitemobileapp.features.products.data.models.ProductDto
+import com.majasociet.nafusitemobileapp.features.products.data.models.toDomain
+import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import kotlinx.coroutines.tasks.await
 
@@ -43,14 +45,11 @@ class ProductsRepositoryImpl(
 
             for (childSnapshot in snapshot.children) {
                 // Parse the JSON directly into our Product class structure
-                val product = childSnapshot.getValue(Product::class.java)
+                val dto = childSnapshot.getValue(ProductDto::class.java)
 
-                if (product != null) {
-                    // Grab the key slug (e.g., "prod_212e61...") and attach it as the ID
-                    val productId = childSnapshot.key ?: ""
-                    val finalizedProduct = product.copy(id = productId)
-
-                    productList.add(finalizedProduct)
+                if (dto != null) {
+                    // Attach the node key (e.g. "prod_212e61...") as the product id
+                    productList.add(dto.toDomain(id = childSnapshot.key ?: ""))
                 }
             }
             Result.success(productList);

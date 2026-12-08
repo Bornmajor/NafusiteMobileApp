@@ -2,7 +2,7 @@ package com.majasociet.nafusitemobileapp.features.profile.ui.viewmodel
 
 import android.net.Uri
 import app.cash.turbine.test
-import com.majasociet.nafusitemobileapp.features.profile.data.models.User
+import com.majasociet.nafusitemobileapp.features.profile.domain.models.User
 import com.majasociet.nafusitemobileapp.features.profile.domain.repository.ProfileRepository
 import io.mockk.coEvery
 import io.mockk.mockk

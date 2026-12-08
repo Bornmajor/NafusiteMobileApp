@@ -6,7 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import com.majasociet.nafusitemobileapp.features.auth.data.models.BasicRegistrationInfo
+import com.majasociet.nafusitemobileapp.features.auth.domain.models.BasicRegistrationInfo
 import io.mockk.confirmVerified
 import io.mockk.mockk
 import io.mockk.verify

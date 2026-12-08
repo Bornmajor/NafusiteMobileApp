@@ -3,7 +3,7 @@ package com.majasociet.nafusitemobileapp.navigation
 import android.net.Uri
 import android.os.Bundle
 import androidx.navigation.NavType
-import com.majasociet.nafusitemobileapp.features.auth.data.models.BasicRegistrationInfo
+import com.majasociet.nafusitemobileapp.features.auth.domain.models.BasicRegistrationInfo
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 

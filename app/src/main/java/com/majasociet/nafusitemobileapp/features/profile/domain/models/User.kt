@@ -1,7 +1,7 @@
-package com.majasociet.nafusitemobileapp.features.profile.data.models
+package com.majasociet.nafusitemobileapp.features.profile.domain.models
 
 data class User(
-    var id: String = "",
+    val id: String = "",
     val email: String = "",
     val firstName: String = "",
     val lastName: String = "",

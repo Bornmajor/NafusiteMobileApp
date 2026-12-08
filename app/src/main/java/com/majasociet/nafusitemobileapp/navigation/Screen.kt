@@ -4,7 +4,7 @@ package com.majasociet.nafusitemobileapp.navigation
 
 import androidx.annotation.DrawableRes
 import com.majasociet.nafusitemobileapp.R
-import com.majasociet.nafusitemobileapp.features.auth.data.models.BasicRegistrationInfo
+import com.majasociet.nafusitemobileapp.features.auth.domain.models.BasicRegistrationInfo
 import kotlinx.serialization.Serializable
 
 // Sub-graphs are now represented as simple serializable data structures
