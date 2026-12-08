@@ -14,13 +14,15 @@ import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 private val MIN_CARD_WIDTH = 160.dp
 
 /**
- * Adaptive grid of product cards, used by the category and search screens.
+ * Adaptive grid of product cards, used by the category, search and wishlist screens.
  */
 @Composable
 fun ProductGrid(
     products: List<Product>,
     onSelectProduct: (Product) -> Unit,
     modifier: Modifier = Modifier,
+    likedIds: Set<String> = emptySet(),
+    onToggleLike: (Product) -> Unit = {},
 ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = MIN_CARD_WIDTH),
@@ -33,6 +35,8 @@ fun ProductGrid(
             ProductCard(
                 product = product,
                 onSelectProduct = onSelectProduct,
+                isLiked = product.id in likedIds,
+                onToggleLike = onToggleLike,
             )
         }
     }

@@ -35,6 +35,8 @@ import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
 import com.majasociet.nafusitemobileapp.features.products.presentation.components.ProductGrid
 import com.majasociet.nafusitemobileapp.features.search.presentation.viewmodel.SearchState
 import com.majasociet.nafusitemobileapp.features.search.presentation.viewmodel.SearchViewModel
+import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel.WishlistViewModel
+import com.majasociet.nafusitemobileapp.shared.components.MessageToasts
 import com.majasociet.nafusitemobileapp.shared.components.AppButton
 import com.majasociet.nafusitemobileapp.shared.components.AppLoaderUI
 import com.majasociet.nafusitemobileapp.shared.components.ErrorMessage
@@ -48,10 +50,14 @@ fun SearchScreen(
     navigateBack: () -> Unit,
     navigateToProduct: (Product) -> Unit,
     viewModel: SearchViewModel = hiltViewModel(),
+    wishlistViewModel: WishlistViewModel = hiltViewModel(),
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle().value
+    val wishlistState = wishlistViewModel.state.collectAsStateWithLifecycle().value
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+
+    MessageToasts(wishlistViewModel.messages)
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
@@ -87,6 +93,8 @@ fun SearchScreen(
             state = state,
             onRetry = viewModel::loadCatalog,
             onSelectProduct = navigateToProduct,
+            likedIds = wishlistState.likedIds,
+            onToggleLike = { product -> wishlistViewModel.toggle(product.id) },
             modifier = Modifier.padding(innerPadding).fillMaxSize()
         )
     }
@@ -97,6 +105,8 @@ fun SearchContent(
     state: SearchState,
     onRetry: () -> Unit,
     onSelectProduct: (Product) -> Unit,
+    likedIds: Set<String> = emptySet(),
+    onToggleLike: (Product) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     when {
@@ -127,6 +137,8 @@ fun SearchContent(
         else -> ProductGrid(
             products = state.results,
             onSelectProduct = onSelectProduct,
+            likedIds = likedIds,
+            onToggleLike = onToggleLike,
             modifier = modifier
         )
     }

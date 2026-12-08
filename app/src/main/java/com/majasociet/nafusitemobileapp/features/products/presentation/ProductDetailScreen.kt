@@ -26,7 +26,9 @@ import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
 import com.majasociet.nafusitemobileapp.features.products.presentation.components.LikeButton
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductDetailState
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductDetailViewModel
+import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel.WishlistViewModel
 import com.majasociet.nafusitemobileapp.shared.components.AppButton
+import com.majasociet.nafusitemobileapp.shared.components.MessageToasts
 import com.majasociet.nafusitemobileapp.shared.components.AppLoaderUI
 import com.majasociet.nafusitemobileapp.shared.components.BackNavScaffold
 import com.majasociet.nafusitemobileapp.shared.components.ErrorMessage
@@ -39,23 +41,33 @@ import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 @Composable
 fun ProductDetailScreen(
     navigateBack: () -> Unit,
+    navigateToCart: () -> Unit,
     viewModel: ProductDetailViewModel = hiltViewModel(),
+    wishlistViewModel: WishlistViewModel = hiltViewModel(),
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle().value
+    val wishlistState = wishlistViewModel.state.collectAsStateWithLifecycle().value
+
+    MessageToasts(wishlistViewModel.messages)
+    MessageToasts(viewModel.messages)
 
     BackNavScaffold(
         title = state.product?.name ?: "Product",
         navigateBack = navigateBack,
         actions = {
-            // Local only for now; the wishlist is not built yet
-            if (state.product != null) {
-                LikeButton(onLike = {})
+            state.product?.let { product ->
+                LikeButton(
+                    isLiked = product.id in wishlistState.likedIds,
+                    onLike = { wishlistViewModel.toggle(product.id) }
+                )
             }
         }
     ) {
         ProductDetailContent(
             state = state,
-            onRetry = viewModel::load
+            onRetry = viewModel::load,
+            onAddToCart = viewModel::addToCart,
+            onViewCart = navigateToCart
         )
     }
 }
@@ -64,6 +76,8 @@ fun ProductDetailScreen(
 fun ProductDetailContent(
     state: ProductDetailState,
     onRetry: () -> Unit,
+    onAddToCart: () -> Unit = {},
+    onViewCart: () -> Unit = {},
 ) {
     when {
         state.isLoading -> AppLoaderUI(
@@ -80,12 +94,22 @@ fun ProductDetailContent(
             AppButton(text = "Try again", onClick = onRetry)
         }
 
-        state.product != null -> ProductDetails(product = state.product)
+        state.product != null -> ProductDetails(
+            product = state.product,
+            quantityInCart = state.quantityInCart,
+            onAddToCart = onAddToCart,
+            onViewCart = onViewCart
+        )
     }
 }
 
 @Composable
-private fun ProductDetails(product: Product) {
+private fun ProductDetails(
+    product: Product,
+    quantityInCart: Int,
+    onAddToCart: () -> Unit,
+    onViewCart: () -> Unit,
+) {
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -117,16 +141,27 @@ private fun ProductDetails(product: Product) {
             }
         }
 
-        // Disabled until the cart feature exists
-        AppButton(
-            text = "Add to cart (coming soon)",
-            onClick = {},
-            disabled = true,
+        Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .windowInsetsPadding(WindowInsets.navigationBars)
                 .padding(AppTheme.spacing.medium)
-                .fillMaxWidth()
-        )
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)
+        ) {
+            AppButton(
+                text = if (quantityInCart > 0) "Add another (in cart: $quantityInCart)" else "Add to cart",
+                onClick = onAddToCart,
+                modifier = Modifier.fillMaxWidth()
+            )
+            if (quantityInCart > 0) {
+                AppButton(
+                    text = "View cart",
+                    onClick = onViewCart,
+                    isOutlined = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
     }
 }

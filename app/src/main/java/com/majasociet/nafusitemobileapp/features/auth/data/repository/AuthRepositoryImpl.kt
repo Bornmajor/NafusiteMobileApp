@@ -84,4 +84,8 @@ class AuthRepositoryImpl @Inject constructor(
             Result.failure(e)
         }
     }
+
+    override fun logout() {
+        auth.signOut()
+    }
 }

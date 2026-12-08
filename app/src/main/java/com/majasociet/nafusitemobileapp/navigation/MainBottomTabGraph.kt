@@ -158,6 +158,9 @@ fun MainBottomTabScreen(
                     },
                     navigateToProfile = {
                         navController.navigate(Screen.ProfileMainScreen)
+                    },
+                    navigateToProduct = { product ->
+                        navController.navigate(Screen.ProductDetailScreen(product.id))
                     }
                 )
             }
@@ -168,6 +171,9 @@ fun MainBottomTabScreen(
                     },
                     navigateToProfile = {
                         navController.navigate(Screen.ProfileMainScreen)
+                    },
+                    navigateToProduct = { product ->
+                        navController.navigate(Screen.ProductDetailScreen(product.id))
                     }
                 )
             }

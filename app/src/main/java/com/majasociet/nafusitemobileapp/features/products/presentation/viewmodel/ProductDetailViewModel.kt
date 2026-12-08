@@ -3,11 +3,17 @@ package com.majasociet.nafusitemobileapp.features.products.presentation.viewmode
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.majasociet.nafusitemobileapp.features.carts.domain.model.MAX_CART_QUANTITY
+import com.majasociet.nafusitemobileapp.features.carts.domain.repository.CartRepository
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import com.majasociet.nafusitemobileapp.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -19,7 +25,8 @@ import javax.inject.Inject
 @HiltViewModel
 class ProductDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val productsRepository: ProductsRepository
+    private val productsRepository: ProductsRepository,
+    private val cartRepository: CartRepository
 ) : ViewModel() {
 
     private val productId: String =
@@ -28,8 +35,40 @@ class ProductDetailViewModel @Inject constructor(
     private val _state = MutableStateFlow(ProductDetailState())
     val state = _state.asStateFlow()
 
+    // Short messages for the UI to show as toasts
+    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    val messages: SharedFlow<String> = _messages.asSharedFlow()
+
     init {
         load()
+        observeCart()
+    }
+
+    /** Adds one more of this product to the cart, up to the maximum. */
+    fun addToCart() {
+        val current = _state.value.quantityInCart
+        if (current >= MAX_CART_QUANTITY) {
+            _messages.tryEmit("You've reached the limit for this item.")
+            return
+        }
+        viewModelScope.launch {
+            cartRepository.setQuantity(productId, current + 1)
+                .onSuccess { _messages.emit("Added to cart") }
+                .onFailure { exception ->
+                    Timber.e(exception, "Failed to add $productId to the cart")
+                    _messages.emit(exception.localizedMessage ?: "Couldn't add to your cart.")
+                }
+        }
+    }
+
+    private fun observeCart() {
+        viewModelScope.launch {
+            cartRepository.observeCart()
+                .catch { Timber.e(it, "Cart listener failed") }
+                .collect { cart ->
+                    _state.update { it.copy(quantityInCart = cart[productId] ?: 0) }
+                }
+        }
     }
 
     fun load() {

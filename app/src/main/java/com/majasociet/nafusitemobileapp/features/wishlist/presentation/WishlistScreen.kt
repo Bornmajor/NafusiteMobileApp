@@ -3,29 +3,98 @@ package com.majasociet.nafusitemobileapp.features.wishlist.presentation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
+import com.majasociet.nafusitemobileapp.features.products.presentation.components.ProductGrid
+import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel.WishlistState
+import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel.WishlistViewModel
+import com.majasociet.nafusitemobileapp.shared.components.AppButton
+import com.majasociet.nafusitemobileapp.shared.components.AppLoaderUI
 import com.majasociet.nafusitemobileapp.shared.components.BottomTabScreenScaffold
+import com.majasociet.nafusitemobileapp.shared.components.ErrorMessage
+import com.majasociet.nafusitemobileapp.shared.components.MessageToasts
+import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 
+/**
+ * The wishlist tab: the products the signed-in user saved.
+ */
 @Composable
 fun WishListScreen(
-    navigateToSearch:()-> Unit,
-    navigateToProfile:() -> Unit
-){
+    navigateToSearch: () -> Unit,
+    navigateToProfile: () -> Unit,
+    navigateToProduct: (Product) -> Unit,
+    viewModel: WishlistViewModel = hiltViewModel(),
+) {
+    val state = viewModel.state.collectAsStateWithLifecycle().value
+
+    MessageToasts(viewModel.messages)
+
     BottomTabScreenScaffold(
         navigateToProfile = navigateToProfile,
         navigateToSearch = navigateToSearch,
         content = {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ){
-                Text(text = "Wishlist Screen")
-
-            }
+            WishlistContent(
+                state = state,
+                onRetry = viewModel::loadCatalog,
+                onSelectProduct = navigateToProduct,
+                onToggleLike = { product -> viewModel.toggle(product.id) }
+            )
         }
     )
+}
+
+@Composable
+fun WishlistContent(
+    state: WishlistState,
+    onRetry: () -> Unit,
+    onSelectProduct: (Product) -> Unit,
+    onToggleLike: (Product) -> Unit,
+) {
+    when {
+        state.isLoading -> AppLoaderUI(
+            modifier = Modifier.fillMaxSize(),
+            message = "Loading your wishlist..."
+        )
+
+        state.error != null -> Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium, Alignment.CenterVertically)
+        ) {
+            ErrorMessage(message = state.error)
+            AppButton(text = "Try again", onClick = onRetry)
+        }
+
+        state.products.isEmpty() -> Column(
+            modifier = Modifier.fillMaxSize().padding(AppTheme.spacing.large),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = "Your wishlist is empty",
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                text = "Tap the heart on a product to save it here.",
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center
+            )
+        }
+
+        else -> ProductGrid(
+            products = state.products,
+            onSelectProduct = onSelectProduct,
+            likedIds = state.likedIds,
+            onToggleLike = onToggleLike,
+            modifier = Modifier.fillMaxSize()
+        )
+    }
 }

@@ -126,6 +126,7 @@ class AuthViewModel @Inject constructor(
     }
 
     fun logoutUser(){
+        authRepository.logout()
         _authState.update {
             it.copy(
                 isLogin = false

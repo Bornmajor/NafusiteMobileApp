@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthViewModel
 import com.majasociet.nafusitemobileapp.features.home.presentation.components.CategoryGroup
@@ -18,6 +19,8 @@ import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel
 import com.majasociet.nafusitemobileapp.shared.components.AppLoaderUI
 import com.majasociet.nafusitemobileapp.shared.components.BottomTabScreenScaffold
 import com.majasociet.nafusitemobileapp.shared.components.ErrorMessage
+import com.majasociet.nafusitemobileapp.shared.components.MessageToasts
+import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel.WishlistViewModel
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 
 @Composable
@@ -28,9 +31,13 @@ fun HomeScreen(
     navigateToCategory: (Category) -> Unit,
     navigateToAllCategories: () -> Unit,
     navigateToProduct: (Product) -> Unit,
-    productsViewModel: ProductsViewModel
+    productsViewModel: ProductsViewModel,
+    wishlistViewModel: WishlistViewModel = hiltViewModel()
 ) {
     val productsState = productsViewModel.productsState.collectAsStateWithLifecycle().value
+    val wishlistState = wishlistViewModel.state.collectAsStateWithLifecycle().value
+
+    MessageToasts(wishlistViewModel.messages)
 
     BottomTabScreenScaffold(
         navigateToProfile = navigateToProfile,
@@ -40,7 +47,9 @@ fun HomeScreen(
             state = productsState,
             navigateToCategory = navigateToCategory,
             navigateToAllCategories = navigateToAllCategories,
-            navigateToProduct = navigateToProduct
+            navigateToProduct = navigateToProduct,
+            likedIds = wishlistState.likedIds,
+            onToggleLike = { product -> wishlistViewModel.toggle(product.id) }
         )
     }
 }
@@ -50,7 +59,9 @@ fun HomeScreenContent(
     state: ProductsState,
     navigateToCategory: (Category) -> Unit,
     navigateToAllCategories: () -> Unit,
-    navigateToProduct: (Product) -> Unit
+    navigateToProduct: (Product) -> Unit,
+    likedIds: Set<String> = emptySet(),
+    onToggleLike: (Product) -> Unit = {}
 ) {
     when {
         state.isLoading -> {
@@ -87,6 +98,8 @@ fun HomeScreenContent(
                         category = category,
                         products = state.products.filter { it.category == category.id },
                         onSelectProduct = navigateToProduct,
+                        likedIds = likedIds,
+                        onToggleLike = onToggleLike,
                         onExpandCategory = navigateToCategory
                     )
                 }
