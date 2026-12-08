@@ -11,12 +11,12 @@ import androidx.navigation.compose.rememberNavController
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 import com.majasociet.nafusitemobileapp.features.auth.data.repository.AuthRepositoryImpl
-import com.majasociet.nafusitemobileapp.features.auth.ui.viewmodel.AuthViewModel
+import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthViewModel
 import com.majasociet.nafusitemobileapp.features.products.data.repository.ProductsRepositoryImpl
-import com.majasociet.nafusitemobileapp.features.products.ui.viewmodel.ProductsViewModel
+import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductsViewModel
 import com.majasociet.nafusitemobileapp.features.profile.data.repository.CloudinaryRepository
 import com.majasociet.nafusitemobileapp.features.profile.data.repository.ProfileRepositoryImpl
-import com.majasociet.nafusitemobileapp.features.profile.ui.viewmodel.ProfileViewModel
+import com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel.ProfileViewModel
 import com.majasociet.nafusitemobileapp.navigation.AppNavHost
 import com.majasociet.nafusitemobileapp.shared.network.RetrofitClient
 import com.majasociet.nafusitemobileapp.ui.theme.NafusiteMobileAppTheme

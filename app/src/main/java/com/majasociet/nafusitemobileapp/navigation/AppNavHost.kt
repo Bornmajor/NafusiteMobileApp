@@ -6,12 +6,12 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.majasociet.nafusitemobileapp.features.auth.navigation.registrationNavGraph
-import com.majasociet.nafusitemobileapp.features.auth.ui.viewmodel.AuthViewModel
+import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthViewModel
 import com.majasociet.nafusitemobileapp.features.products.navigation.productsGraph
-import com.majasociet.nafusitemobileapp.features.products.ui.viewmodel.ProductsViewModel
+import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductsViewModel
 import com.majasociet.nafusitemobileapp.features.profile.navigation.profileGraph
-import com.majasociet.nafusitemobileapp.features.profile.ui.viewmodel.ProfileViewModel
-import com.majasociet.nafusitemobileapp.features.search.ui.SearchScreen
+import com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel.ProfileViewModel
+import com.majasociet.nafusitemobileapp.features.search.presentation.SearchScreen
 
 
 /**
