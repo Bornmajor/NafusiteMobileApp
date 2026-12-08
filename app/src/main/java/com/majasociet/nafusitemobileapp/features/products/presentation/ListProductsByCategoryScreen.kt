@@ -14,6 +14,8 @@ import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
 import com.majasociet.nafusitemobileapp.features.products.presentation.components.ProductGrid
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.CategoryProductsState
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.CategoryProductsViewModel
+import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel.WishlistViewModel
+import com.majasociet.nafusitemobileapp.shared.components.MessageToasts
 import com.majasociet.nafusitemobileapp.shared.components.AppButton
 import com.majasociet.nafusitemobileapp.shared.components.AppLoaderUI
 import com.majasociet.nafusitemobileapp.shared.components.BackNavScaffold
@@ -28,8 +30,12 @@ fun ListProductsByCategoryScreen(
     navigateBack: () -> Unit,
     navigateToProduct: (Product) -> Unit,
     viewModel: CategoryProductsViewModel = hiltViewModel(),
+    wishlistViewModel: WishlistViewModel = hiltViewModel(),
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle().value
+    val wishlistState = wishlistViewModel.state.collectAsStateWithLifecycle().value
+
+    MessageToasts(wishlistViewModel.messages)
 
     BackNavScaffold(
         title = state.categoryTitle,
@@ -38,7 +44,9 @@ fun ListProductsByCategoryScreen(
         CategoryProductsContent(
             state = state,
             onRetry = viewModel::load,
-            onSelectProduct = navigateToProduct
+            onSelectProduct = navigateToProduct,
+            likedIds = wishlistState.likedIds,
+            onToggleLike = { product -> wishlistViewModel.toggle(product.id) }
         )
     }
 }
@@ -48,6 +56,8 @@ fun CategoryProductsContent(
     state: CategoryProductsState,
     onRetry: () -> Unit,
     onSelectProduct: (Product) -> Unit,
+    likedIds: Set<String> = emptySet(),
+    onToggleLike: (Product) -> Unit = {},
 ) {
     when {
         state.isLoading -> AppLoaderUI(
@@ -78,6 +88,8 @@ fun CategoryProductsContent(
         else -> ProductGrid(
             products = state.products,
             onSelectProduct = onSelectProduct,
+            likedIds = likedIds,
+            onToggleLike = onToggleLike,
             modifier = Modifier.fillMaxSize()
         )
     }

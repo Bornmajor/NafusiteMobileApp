@@ -31,7 +31,9 @@ fun CategoryGroup(
     category: Category,
     products: List<Product>,
     onExpandCategory: (Category) -> Unit,
-    onSelectProduct: (Product) -> Unit
+    onSelectProduct: (Product) -> Unit,
+    likedIds: Set<String> = emptySet(),
+    onToggleLike: (Product) -> Unit = {}
     ){
 
     Column(
@@ -44,7 +46,9 @@ fun CategoryGroup(
         if(products.isNotEmpty()){
             ProductsGroup(
                 products = products,
-                onSelectProduct = onSelectProduct
+                onSelectProduct = onSelectProduct,
+                likedIds = likedIds,
+                onToggleLike = onToggleLike
             )
         }else{
             Text(
@@ -63,7 +67,9 @@ fun CategoryGroup(
 @Composable
 fun ProductsGroup(
     products: List<Product>,
-    onSelectProduct: (Product) -> Unit
+    onSelectProduct: (Product) -> Unit,
+    likedIds: Set<String> = emptySet(),
+    onToggleLike: (Product) -> Unit = {}
 ){
     LazyRow(
         modifier = Modifier.fillMaxWidth(),
@@ -76,7 +82,9 @@ fun ProductsGroup(
             ProductCard(
                 modifier = Modifier.width(200.dp),
                 product = product,
-                onSelectProduct = onSelectProduct
+                onSelectProduct = onSelectProduct,
+                isLiked = product.id in likedIds,
+                onToggleLike = onToggleLike
             )
         }
     }

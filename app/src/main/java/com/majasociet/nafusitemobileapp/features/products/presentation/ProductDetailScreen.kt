@@ -26,7 +26,9 @@ import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
 import com.majasociet.nafusitemobileapp.features.products.presentation.components.LikeButton
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductDetailState
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductDetailViewModel
+import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel.WishlistViewModel
 import com.majasociet.nafusitemobileapp.shared.components.AppButton
+import com.majasociet.nafusitemobileapp.shared.components.MessageToasts
 import com.majasociet.nafusitemobileapp.shared.components.AppLoaderUI
 import com.majasociet.nafusitemobileapp.shared.components.BackNavScaffold
 import com.majasociet.nafusitemobileapp.shared.components.ErrorMessage
@@ -40,16 +42,22 @@ import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 fun ProductDetailScreen(
     navigateBack: () -> Unit,
     viewModel: ProductDetailViewModel = hiltViewModel(),
+    wishlistViewModel: WishlistViewModel = hiltViewModel(),
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle().value
+    val wishlistState = wishlistViewModel.state.collectAsStateWithLifecycle().value
+
+    MessageToasts(wishlistViewModel.messages)
 
     BackNavScaffold(
         title = state.product?.name ?: "Product",
         navigateBack = navigateBack,
         actions = {
-            // Local only for now; the wishlist is not built yet
-            if (state.product != null) {
-                LikeButton(onLike = {})
+            state.product?.let { product ->
+                LikeButton(
+                    isLiked = product.id in wishlistState.likedIds,
+                    onLike = { wishlistViewModel.toggle(product.id) }
+                )
             }
         }
     ) {

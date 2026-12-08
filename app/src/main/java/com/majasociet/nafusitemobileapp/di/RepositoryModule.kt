@@ -6,6 +6,8 @@ import com.majasociet.nafusitemobileapp.features.products.data.repository.Produc
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import com.majasociet.nafusitemobileapp.features.profile.data.repository.ProfileRepositoryImpl
 import com.majasociet.nafusitemobileapp.features.profile.domain.repository.ProfileRepository
+import com.majasociet.nafusitemobileapp.features.wishlist.data.repository.WishlistRepositoryImpl
+import com.majasociet.nafusitemobileapp.features.wishlist.domain.repository.WishlistRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -28,4 +30,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindProfileRepository(impl: ProfileRepositoryImpl): ProfileRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindWishlistRepository(impl: WishlistRepositoryImpl): WishlistRepository
 }

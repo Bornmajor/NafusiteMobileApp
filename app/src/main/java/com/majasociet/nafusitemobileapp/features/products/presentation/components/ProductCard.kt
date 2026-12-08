@@ -13,10 +13,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -39,6 +35,7 @@ fun ProductCard(
     onSelectProduct: (Product)-> Unit,
     modifier: Modifier = Modifier,
     isLiked: Boolean = false,
+    onToggleLike: (Product) -> Unit = {},
 ) {
     Column(
         modifier = modifier.clickable {
@@ -73,9 +70,7 @@ fun ProductCard(
             LikeButton(
                 modifier = Modifier.weight(1f),
                 isLiked = isLiked,
-                onLike = {
-
-                }
+                onLike = { onToggleLike(product) }
             )
 
 
@@ -92,19 +87,15 @@ fun LikeButton(
     isLiked: Boolean = false,
     onLike: () -> Unit
 ){
-    var updatedIsLiked by remember { mutableStateOf(isLiked) }
     IconButton(
-        onClick = {
-            updatedIsLiked = !updatedIsLiked
-            onLike()
-        }
+        onClick = onLike
     ){
 
         Icon(
-            painter = if(updatedIsLiked) painterResource(R.drawable.baseline_favorite_24)
+            painter = if(isLiked) painterResource(R.drawable.baseline_favorite_24)
             else
             painterResource(R.drawable.outline_favorite_border_24),
-            contentDescription = "Like button",
+            contentDescription = if (isLiked) "Remove from wishlist" else "Add to wishlist",
             modifier = Modifier.size(28.dp),
             tint = MaterialTheme.colorScheme.primary
         )
