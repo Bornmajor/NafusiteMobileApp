@@ -2,4 +2,11 @@
 <resources>
 
     <style name="Theme.NafusiteMobileApp" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Shown by the AndroidX SplashScreen API while the app starts; switches to the app theme afterwards. -->
+    <style name="Theme.NafusiteMobileApp.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="postSplashScreenTheme">@style/Theme.NafusiteMobileApp</item>
+    </style>
 </resources>
