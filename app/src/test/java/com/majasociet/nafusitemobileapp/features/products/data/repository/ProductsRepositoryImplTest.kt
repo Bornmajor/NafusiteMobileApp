@@ -9,6 +9,7 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
+import io.mockk.verify
 import io.mockk.unmockkStatic
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.tasks.await
@@ -107,5 +108,80 @@ class ProductsRepositoryImplTest {
         // Then
         assertTrue(result.isFailure)
         assertEquals("Database error", result.exceptionOrNull()?.message)
+    }
+
+    private fun stubProductsSnapshot(task: Task<DataSnapshot>, vararg ids: String) {
+        val snapshot: DataSnapshot = mockk()
+        val children = ids.map { id ->
+            val child: DataSnapshot = mockk()
+            every { child.key } returns id
+            every { child.getValue(ProductDto::class.java) } returns ProductDto(name = "Name $id")
+            child
+        }
+        every { databaseReference.child("products") } returns databaseReference
+        every { databaseReference.get() } returns task
+        coEvery { task.await() } returns snapshot
+        every { snapshot.children } returns children
+    }
+
+    @Test
+    fun `getProducts serves the second call from the cache`() = runTest {
+        // Given
+        stubProductsSnapshot(mockk(), "prod1")
+
+        // When
+        val first = repository.getProducts()
+        val second = repository.getProducts()
+
+        // Then
+        assertTrue(first.isSuccess)
+        assertEquals(first.getOrNull(), second.getOrNull())
+        verify(exactly = 1) { databaseReference.get() }
+    }
+
+    @Test
+    fun `getProducts does not cache a failure so the next call retries`() = runTest {
+        // Given
+        val failingTask: Task<DataSnapshot> = mockk()
+        every { databaseReference.child("products") } returns databaseReference
+        every { databaseReference.get() } returns failingTask
+        coEvery { failingTask.await() } throws Exception("Offline")
+
+        // When
+        val failed = repository.getProducts()
+        stubProductsSnapshot(mockk(), "prod1")
+        val retried = repository.getProducts()
+
+        // Then
+        assertTrue(failed.isFailure)
+        assertTrue(retried.isSuccess)
+        assertEquals(1, retried.getOrNull()?.size)
+    }
+
+    @Test
+    fun `getProductById returns the matching product`() = runTest {
+        // Given
+        stubProductsSnapshot(mockk(), "prod1", "prod2")
+
+        // When
+        val result = repository.getProductById("prod2")
+
+        // Then
+        assertTrue(result.isSuccess)
+        assertEquals("prod2", result.getOrNull()?.id)
+        assertEquals("Name prod2", result.getOrNull()?.name)
+    }
+
+    @Test
+    fun `getProductById fails when the product does not exist`() = runTest {
+        // Given
+        stubProductsSnapshot(mockk(), "prod1")
+
+        // When
+        val result = repository.getProductById("missing")
+
+        // Then
+        assertTrue(result.isFailure)
+        assertTrue(result.exceptionOrNull() is NoSuchElementException)
     }
 }
