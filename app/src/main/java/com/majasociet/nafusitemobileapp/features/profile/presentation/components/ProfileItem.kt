@@ -1,9 +1,10 @@
 package com.majasociet.nafusitemobileapp.features.profile.presentation.components
 
-import android.widget.Space
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
@@ -16,21 +17,28 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 
+/**
+ * One settings row: an icon, a title and trailing content. Pass [onClick] to make the whole row tappable.
+ */
 @Composable
 fun ProfileItem(
-    icon:Int,
-    title:String,
-    action:@Composable () -> Unit
-){
+    icon: Int,
+    title: String,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    action: @Composable () -> Unit
+) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(horizontal = AppTheme.spacing.small, vertical = AppTheme.spacing.extraSmall),
         verticalAlignment = Alignment.CenterVertically
     ) {
-
         Icon(
             painter = painterResource(id = icon),
-            contentDescription = title,
-            modifier = Modifier.size(30.dp)
+            contentDescription = null,
+            modifier = Modifier.size(24.dp)
         )
         Spacer(modifier = Modifier.width(AppTheme.spacing.medium))
         Text(
@@ -38,8 +46,6 @@ fun ProfileItem(
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.titleMedium
         )
-
         action()
-
     }
 }
