@@ -1,11 +1,12 @@
 package com.majasociet.nafusitemobileapp.features.auth.data.repository
 
+import javax.inject.Inject
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 import com.majasociet.nafusitemobileapp.features.auth.domain.repository.AuthRepository
 import kotlinx.coroutines.tasks.await
 
-class AuthRepositoryImpl(
+class AuthRepositoryImpl @Inject constructor(
     private val auth: FirebaseAuth,
     private val database: FirebaseDatabase
 ) : AuthRepository {

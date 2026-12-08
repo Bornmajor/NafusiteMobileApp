@@ -1,0 +1,31 @@
+package com.majasociet.nafusitemobileapp.di
+
+import com.majasociet.nafusitemobileapp.features.auth.data.repository.AuthRepositoryImpl
+import com.majasociet.nafusitemobileapp.features.auth.domain.repository.AuthRepository
+import com.majasociet.nafusitemobileapp.features.products.data.repository.ProductsRepositoryImpl
+import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
+import com.majasociet.nafusitemobileapp.features.profile.data.repository.ProfileRepositoryImpl
+import com.majasociet.nafusitemobileapp.features.profile.domain.repository.ProfileRepository
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+/** Binds each domain repository interface to its data-layer implementation. */
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepositoryModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindAuthRepository(impl: AuthRepositoryImpl): AuthRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindProductsRepository(impl: ProductsRepositoryImpl): ProductsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindProfileRepository(impl: ProfileRepositoryImpl): ProfileRepository
+}

@@ -1,5 +1,7 @@
 package com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
@@ -16,7 +18,8 @@ import timber.log.Timber
  * Products view model - handles products logic
  * @param productsRepository - products repository
  */
-class ProductsViewModel(
+@HiltViewModel
+class ProductsViewModel @Inject constructor(
     private val productsRepository: ProductsRepository
 ): ViewModel() {
 

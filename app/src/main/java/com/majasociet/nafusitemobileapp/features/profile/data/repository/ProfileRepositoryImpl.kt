@@ -1,5 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.profile.data.repository
 
+import javax.inject.Inject
 import android.net.Uri
 import com.google.firebase.database.FirebaseDatabase
 import com.majasociet.nafusitemobileapp.features.profile.data.models.UserDto
@@ -9,7 +10,7 @@ import com.majasociet.nafusitemobileapp.features.profile.domain.models.User
 import com.majasociet.nafusitemobileapp.features.profile.domain.repository.ProfileRepository
 import kotlinx.coroutines.tasks.await
 
-class ProfileRepositoryImpl(
+class ProfileRepositoryImpl @Inject constructor(
     private val database: FirebaseDatabase,
     private val cloudinaryRepository: CloudinaryRepository
 ) : ProfileRepository {

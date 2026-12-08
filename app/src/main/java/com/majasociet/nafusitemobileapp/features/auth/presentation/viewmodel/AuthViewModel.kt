@@ -1,5 +1,7 @@
 package com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.majasociet.nafusitemobileapp.features.auth.domain.repository.AuthRepository
@@ -14,7 +16,8 @@ import kotlinx.coroutines.launch
  * Auth view model - handles authentication logic
  * @param authRepository - auth repository
  */
-class AuthViewModel(
+@HiltViewModel
+class AuthViewModel @Inject constructor(
     private val authRepository: AuthRepository
 ): ViewModel() {
 

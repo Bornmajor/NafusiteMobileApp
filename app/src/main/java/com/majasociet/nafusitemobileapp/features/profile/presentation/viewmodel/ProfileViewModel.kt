@@ -1,5 +1,7 @@
 package com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import android.net.Uri
 import androidx.compose.runtime.MutableState
 import androidx.lifecycle.ViewModel
@@ -17,7 +19,8 @@ import kotlinx.coroutines.launch
  * Profile view model - handles profile logic
  * @param profileRepository - profile repository
  */
-class ProfileViewModel(
+@HiltViewModel
+class ProfileViewModel @Inject constructor(
     private val profileRepository: ProfileRepository
 ): ViewModel() {
 

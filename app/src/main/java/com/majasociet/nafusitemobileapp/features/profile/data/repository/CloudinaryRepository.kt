@@ -1,7 +1,9 @@
 // CloudinaryRepository.kt
 package com.majasociet.nafusitemobileapp.features.profile.data.repository
 
+import javax.inject.Inject
 import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.net.Uri
 import com.majasociet.nafusitemobileapp.features.profile.data.remote.api.CloudinaryApiService
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -16,9 +18,9 @@ import java.io.FileOutputStream
  * @param cloudinaryApiService The Cloudinary API service.
  * @param context The application context.
  */
-class CloudinaryRepository(
+class CloudinaryRepository @Inject constructor(
     private val cloudinaryApiService: CloudinaryApiService,
-    private val context: Context
+    @ApplicationContext private val context: Context
 ) {
     companion object {
         // Create this preset in your Cloudinary dashboard (Settings > Upload > Upload Presets)

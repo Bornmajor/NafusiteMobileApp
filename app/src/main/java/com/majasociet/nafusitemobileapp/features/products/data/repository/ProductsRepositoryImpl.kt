@@ -1,5 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.products.data.repository
 
+import javax.inject.Inject
 import com.google.firebase.database.FirebaseDatabase
 import com.majasociet.nafusitemobileapp.features.products.domain.models.Category
 import com.majasociet.nafusitemobileapp.features.products.data.models.ProductDto
@@ -12,7 +13,7 @@ import kotlinx.coroutines.tasks.await
  * Products repository implementation
  * @param database - firebase database
  */
-class ProductsRepositoryImpl(
+class ProductsRepositoryImpl @Inject constructor(
     private val database: FirebaseDatabase,
 ): ProductsRepository {
     override suspend fun getCategories(): Result<List<Category>> {
