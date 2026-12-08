@@ -26,6 +26,7 @@ fun OrdersScreen(
     BottomTabScreenScaffold(
         navigateToProfile = navigateToProfile,
         navigateToSearch = navigateToSearch,
+        title = "Orders",
         content = {
             Column(
                 modifier = Modifier.fillMaxSize(),

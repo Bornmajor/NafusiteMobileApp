@@ -33,7 +33,8 @@ fun CategoryGroup(
     onExpandCategory: (Category) -> Unit,
     onSelectProduct: (Product) -> Unit,
     likedIds: Set<String> = emptySet(),
-    onToggleLike: (Product) -> Unit = {}
+    onToggleLike: (Product) -> Unit = {},
+    onAddToCart: (Product) -> Unit = {}
     ){
 
     Column(
@@ -48,7 +49,8 @@ fun CategoryGroup(
                 products = products,
                 onSelectProduct = onSelectProduct,
                 likedIds = likedIds,
-                onToggleLike = onToggleLike
+                onToggleLike = onToggleLike,
+                onAddToCart = onAddToCart
             )
         }else{
             Text(
@@ -69,7 +71,8 @@ fun ProductsGroup(
     products: List<Product>,
     onSelectProduct: (Product) -> Unit,
     likedIds: Set<String> = emptySet(),
-    onToggleLike: (Product) -> Unit = {}
+    onToggleLike: (Product) -> Unit = {},
+    onAddToCart: (Product) -> Unit = {}
 ){
     LazyRow(
         modifier = Modifier.fillMaxWidth(),
@@ -80,11 +83,12 @@ fun ProductsGroup(
         items(products){
             product ->
             ProductCard(
-                modifier = Modifier.width(200.dp),
+                modifier = Modifier.width(170.dp),
                 product = product,
                 onSelectProduct = onSelectProduct,
                 isLiked = product.id in likedIds,
-                onToggleLike = onToggleLike
+                onToggleLike = onToggleLike,
+                onAddToCart = onAddToCart
             )
         }
     }

@@ -7,14 +7,11 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 
-private val MIN_CARD_WIDTH = 160.dp
-
 /**
- * Adaptive grid of product cards, used by the category, search and wishlist screens.
+ * Grid of product cards, two per row, used by the category, search and wishlist screens.
  */
 @Composable
 fun ProductGrid(
@@ -23,9 +20,10 @@ fun ProductGrid(
     modifier: Modifier = Modifier,
     likedIds: Set<String> = emptySet(),
     onToggleLike: (Product) -> Unit = {},
+    onAddToCart: (Product) -> Unit = {},
 ) {
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = MIN_CARD_WIDTH),
+        columns = GridCells.Fixed(2),
         modifier = modifier,
         contentPadding = PaddingValues(AppTheme.spacing.medium),
         horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium),
@@ -37,6 +35,7 @@ fun ProductGrid(
                 onSelectProduct = onSelectProduct,
                 isLiked = product.id in likedIds,
                 onToggleLike = onToggleLike,
+                onAddToCart = onAddToCart,
             )
         }
     }

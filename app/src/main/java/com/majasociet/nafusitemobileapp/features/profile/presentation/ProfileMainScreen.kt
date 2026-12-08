@@ -1,11 +1,14 @@
 package com.majasociet.nafusitemobileapp.features.profile.presentation
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalContext
+import com.majasociet.nafusitemobileapp.BuildConfig
+import com.majasociet.nafusitemobileapp.shared.utils.ToastUtils
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,12 +17,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -79,13 +82,19 @@ fun ProfileMainScreen(
 fun ProfileMainScreenContent(
     state: ProfileMainScreenContentState
 ) {
+    val context = LocalContext.current
+    // Settings that are not built yet just say so
+    val comingSoon = { ToastUtils.show(context, "Coming soon") }
+
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         ProfileAvatar(imageUrl = state.profileImageUrl)
 
-        Spacer(modifier = Modifier.padding(AppTheme.spacing.medium))
+        Spacer(modifier = Modifier.padding(AppTheme.spacing.small))
 
         state.firstName?.let {
             Text(
@@ -102,54 +111,126 @@ fun ProfileMainScreenContent(
 
         Spacer(modifier = Modifier.height(AppTheme.spacing.large))
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)
-                .background(
-                    color = Color(0xFFF1F1F1),
-                    shape = RoundedCornerShape(12.dp)
-                )
-                .border(
-                    width = 2.dp,
-                    shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFFF1F1F1)
-                ),
+        SettingsSection(title = "Account") {
+            ProfileItem(
+                icon = R.drawable.baseline_person_24,
+                title = "Edit profile",
+                onClick = state.onEditProfile,
+                action = { CaretIconButton(onClick = state.onEditProfile) }
+            )
+            ProfileItem(
+                icon = R.drawable.baseline_inventory_2_24,
+                title = "My orders",
+                onClick = comingSoon,
+                action = { CaretIconButton(onClick = comingSoon) }
+            )
+            ProfileItem(
+                icon = R.drawable.baseline_notifications_24,
+                title = "Notifications",
+                onClick = comingSoon,
+                action = { CaretIconButton(onClick = comingSoon) }
+            )
+        }
+
+        SettingsSection(title = "Preferences") {
+            ProfileItem(
+                icon = R.drawable.baseline_bedtime_24,
+                title = "Theme",
+                onClick = comingSoon,
+                action = { ValueWithCaret(value = "System", onClick = comingSoon) }
+            )
+            ProfileItem(
+                icon = R.drawable.baseline_language_24,
+                title = "Language",
+                onClick = comingSoon,
+                action = { ValueWithCaret(value = "English", onClick = comingSoon) }
+            )
+        }
+
+        SettingsSection(title = "Support & legal") {
+            ProfileItem(
+                icon = R.drawable.baseline_help_24,
+                title = "Help & support",
+                onClick = comingSoon,
+                action = { CaretIconButton(onClick = comingSoon) }
+            )
+            ProfileItem(
+                icon = R.drawable.baseline_lock_24,
+                title = "Privacy policy",
+                onClick = comingSoon,
+                action = { CaretIconButton(onClick = comingSoon) }
+            )
+            ProfileItem(
+                icon = R.drawable.baseline_description_24,
+                title = "Terms of service",
+                onClick = comingSoon,
+                action = { CaretIconButton(onClick = comingSoon) }
+            )
+            ProfileItem(
+                icon = R.drawable.baseline_info_24,
+                title = "About Nafusite",
+                onClick = comingSoon,
+                action = { ValueWithCaret(value = "v${BuildConfig.VERSION_NAME}", onClick = comingSoon) }
+            )
+        }
+
+        SettingsSection(title = null) {
+            ProfileItem(
+                icon = R.drawable.baseline_exit_to_app_24,
+                title = "Logout",
+                onClick = state.onLogout,
+                action = { CaretIconButton(onClick = state.onLogout) }
+            )
+        }
+
+        Spacer(modifier = Modifier.height(AppTheme.spacing.medium))
+    }
+}
+
+/** A titled group of settings rows on a rounded card. */
+@Composable
+private fun SettingsSection(
+    title: String?,
+    content: @Composable () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = AppTheme.spacing.medium),
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)
+    ) {
+        if (title != null) {
+            Text(
+                text = title,
+                modifier = Modifier.padding(start = AppTheme.spacing.small),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(
-                        horizontal = AppTheme.spacing.small,
-                        vertical = AppTheme.spacing.medium
-                    ),
-                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium)
+                modifier = Modifier.padding(vertical = AppTheme.spacing.small),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.extraSmall)
             ) {
-                ProfileItem(
-                    icon = R.drawable.baseline_person_24,
-                    title = "Edit profile",
-                    action = {
-                        CaretIconButton(onClick = state.onEditProfile)
-                    }
-                )
-
-                ProfileItem(
-                    icon = R.drawable.baseline_bedtime_24,
-                    title = "Dark mode",
-                    action = {
-                        // TODO: reusable switch
-                    }
-                )
-
-                ProfileItem(
-                    icon = R.drawable.baseline_exit_to_app_24,
-                    title = "Logout",
-                    action = {
-                        CaretIconButton(onClick = state.onLogout)
-                    }
-                )
+                content()
             }
         }
+    }
+}
+
+/** A value such as "English" followed by a caret. */
+@Composable
+private fun ValueWithCaret(value: String, onClick: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        CaretIconButton(onClick = onClick)
     }
 }
 

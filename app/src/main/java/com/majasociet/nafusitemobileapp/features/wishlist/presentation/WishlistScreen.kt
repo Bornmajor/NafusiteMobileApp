@@ -13,6 +13,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
+import com.majasociet.nafusitemobileapp.features.carts.presentation.viewmodel.CartQuickViewModel
 import com.majasociet.nafusitemobileapp.features.products.presentation.components.ProductGrid
 import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel.WishlistState
 import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel.WishlistViewModel
@@ -32,20 +33,26 @@ fun WishListScreen(
     navigateToProfile: () -> Unit,
     navigateToProduct: (Product) -> Unit,
     viewModel: WishlistViewModel = hiltViewModel(),
+    cartViewModel: CartQuickViewModel = hiltViewModel(),
+    navigateToCart: () -> Unit = {},
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle().value
 
     MessageToasts(viewModel.messages)
+    MessageToasts(cartViewModel.messages)
 
     BottomTabScreenScaffold(
         navigateToProfile = navigateToProfile,
         navigateToSearch = navigateToSearch,
+        title = "Wishlist",
+        navigateToCart = navigateToCart,
         content = {
             WishlistContent(
                 state = state,
                 onRetry = viewModel::loadCatalog,
                 onSelectProduct = navigateToProduct,
-                onToggleLike = { product -> viewModel.toggle(product.id) }
+                onToggleLike = { product -> viewModel.toggle(product.id) },
+                onAddToCart = { product -> cartViewModel.add(product.id) }
             )
         }
     )
@@ -57,6 +64,7 @@ fun WishlistContent(
     onRetry: () -> Unit,
     onSelectProduct: (Product) -> Unit,
     onToggleLike: (Product) -> Unit,
+    onAddToCart: (Product) -> Unit = {},
 ) {
     when {
         state.isLoading -> AppLoaderUI(
@@ -94,6 +102,7 @@ fun WishlistContent(
             onSelectProduct = onSelectProduct,
             likedIds = state.likedIds,
             onToggleLike = onToggleLike,
+            onAddToCart = onAddToCart,
             modifier = Modifier.fillMaxSize()
         )
     }

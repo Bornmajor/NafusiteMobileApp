@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +33,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.majasociet.nafusitemobileapp.R
 import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
+import com.majasociet.nafusitemobileapp.features.carts.presentation.viewmodel.CartQuickViewModel
 import com.majasociet.nafusitemobileapp.features.products.presentation.components.ProductGrid
 import com.majasociet.nafusitemobileapp.features.search.presentation.viewmodel.SearchState
 import com.majasociet.nafusitemobileapp.features.search.presentation.viewmodel.SearchViewModel
@@ -51,6 +53,7 @@ fun SearchScreen(
     navigateToProduct: (Product) -> Unit,
     viewModel: SearchViewModel = hiltViewModel(),
     wishlistViewModel: WishlistViewModel = hiltViewModel(),
+    cartViewModel: CartQuickViewModel = hiltViewModel(),
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle().value
     val wishlistState = wishlistViewModel.state.collectAsStateWithLifecycle().value
@@ -58,6 +61,7 @@ fun SearchScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
 
     MessageToasts(wishlistViewModel.messages)
+    MessageToasts(cartViewModel.messages)
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
@@ -81,8 +85,25 @@ fun SearchScreen(
                     value = state.query,
                     onValueChange = viewModel::onQueryChange,
                     modifier = Modifier.weight(1f).focusRequester(focusRequester),
-                    placeholder = { Text("Search rings, necklaces...") },
+                    placeholder = { Text("Search products", maxLines = 1) },
                     singleLine = true,
+                    shape = CircleShape,
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(R.drawable.baseline_search_24),
+                            contentDescription = null
+                        )
+                    },
+                    trailingIcon = {
+                        if (state.query.isNotEmpty()) {
+                            IconButton(onClick = { viewModel.onQueryChange("") }) {
+                                Icon(
+                                    painter = painterResource(R.drawable.close_24px),
+                                    contentDescription = "Clear search"
+                                )
+                            }
+                        }
+                    },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() })
                 )
@@ -95,6 +116,7 @@ fun SearchScreen(
             onSelectProduct = navigateToProduct,
             likedIds = wishlistState.likedIds,
             onToggleLike = { product -> wishlistViewModel.toggle(product.id) },
+            onAddToCart = { product -> cartViewModel.add(product.id) },
             modifier = Modifier.padding(innerPadding).fillMaxSize()
         )
     }
@@ -107,6 +129,7 @@ fun SearchContent(
     onSelectProduct: (Product) -> Unit,
     likedIds: Set<String> = emptySet(),
     onToggleLike: (Product) -> Unit = {},
+    onAddToCart: (Product) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     when {
@@ -139,6 +162,7 @@ fun SearchContent(
             onSelectProduct = onSelectProduct,
             likedIds = likedIds,
             onToggleLike = onToggleLike,
+            onAddToCart = onAddToCart,
             modifier = modifier
         )
     }
