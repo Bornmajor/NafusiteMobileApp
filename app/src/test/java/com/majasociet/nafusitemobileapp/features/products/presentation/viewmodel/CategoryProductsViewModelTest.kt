@@ -1,5 +1,12 @@
 package com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel
 
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Catalog
+import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
+import io.mockk.Runs
+import io.mockk.verify
+import io.mockk.just
+import io.mockk.every
+import kotlinx.coroutines.flow.MutableStateFlow
 import androidx.lifecycle.SavedStateHandle
 import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
@@ -27,6 +34,7 @@ class CategoryProductsViewModelTest {
 
     private val productsRepository: ProductsRepository = mockk()
     private val testDispatcher = StandardTestDispatcher()
+    private val catalog = MutableStateFlow(Result.success(Catalog(emptyList(), emptyList())))
 
     private val ring = Product(id = "1", name = "Ring", category = "rings")
     private val necklace = Product(id = "2", name = "Necklace", category = "necklaces")
@@ -40,6 +48,8 @@ class CategoryProductsViewModelTest {
 
     @Before
     fun setUp() {
+        every { productsRepository.observeCatalog() } returns catalog
+        every { productsRepository.retryCatalog() } just Runs
         Dispatchers.setMain(testDispatcher)
     }
 
@@ -50,7 +60,7 @@ class CategoryProductsViewModelTest {
 
     @Test
     fun `shows only the products of the requested category`() = runTest {
-        coEvery { productsRepository.getProducts() } returns Result.success(listOf(ring, necklace))
+        catalog.value = Result.success(Catalog(emptyList(), listOf(ring, necklace)))
 
         val viewModel = CategoryProductsViewModel(savedState(), productsRepository)
         advanceUntilIdle()
@@ -64,7 +74,7 @@ class CategoryProductsViewModelTest {
 
     @Test
     fun `is loading before the products arrive`() = runTest {
-        coEvery { productsRepository.getProducts() } returns Result.success(listOf(ring))
+        catalog.value = Result.success(Catalog(emptyList(), listOf(ring)))
 
         val viewModel = CategoryProductsViewModel(savedState(), productsRepository)
 
@@ -73,7 +83,7 @@ class CategoryProductsViewModelTest {
 
     @Test
     fun `exposes an error message when loading fails`() = runTest {
-        coEvery { productsRepository.getProducts() } returns Result.failure(Exception("Offline"))
+        catalog.value = Result.failure(UserFacingException("Offline"))
 
         val viewModel = CategoryProductsViewModel(savedState(), productsRepository)
         advanceUntilIdle()
@@ -85,19 +95,19 @@ class CategoryProductsViewModelTest {
     }
 
     @Test
-    fun `load retries after a failure`() = runTest {
-        coEvery { productsRepository.getProducts() } returnsMany listOf(
-            Result.failure(Exception("Offline")),
-            Result.success(listOf(ring))
-        )
+    fun `retry restarts the shared listener and recovers`() = runTest {
+        catalog.value = Result.failure(UserFacingException("Offline"))
 
         val viewModel = CategoryProductsViewModel(savedState(), productsRepository)
         advanceUntilIdle()
-        viewModel.load()
+        assertNotNull(viewModel.state.value.error)
+
+        catalog.value = Result.success(Catalog(emptyList(), listOf(ring)))
+        viewModel.retry()
         advanceUntilIdle()
 
         assertEquals(listOf(ring), viewModel.state.value.products)
         assertNull(viewModel.state.value.error)
-        coVerify(exactly = 2) { productsRepository.getProducts() }
+        verify { productsRepository.retryCatalog() }
     }
 }

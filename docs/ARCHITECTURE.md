@@ -119,10 +119,14 @@ Two small pieces keep Firebase out of the rest of the code:
 
 ## Catalog loading and search
 
-`ProductsRepositoryImpl` reads the catalog from Firebase on every call; a single product is read directly
-from `products/{id}`. There is no cache for now, so screens that need the catalog each load it themselves.
-The in-memory cache with a `Mutex` was removed on purpose and is recorded in [TODO.md](TODO.md) so it can
-be restored. Search is a pure function in `domain` (`ProductSearch`) that is unit tested separately from
+`ProductsRepository.observeCatalog()` is one live catalog shared by the whole app. `ProductsRepositoryImpl`
+listens to `categories` and `products` once (`observeSnapshots`), maps them to a `Catalog`, and shares the result
+with `shareIn` on an app-wide `@ApplicationScope`. The listener stays on while any screen collects and stops 5
+seconds after the last one leaves; a new screen instantly gets the latest value. A failure arrives as a failed
+`Result` with a friendly message, and `retryCatalog()` starts the listener again. Home, Search, Categories and
+Category products read the catalog directly; Wishlist and Cart join it with their saved ids through the
+`ObserveWishlistItems` and `ObserveCartLines` use cases. A single product (detail) is read once from
+`products/{id}`. Search is a pure function in `domain` (`ProductSearch`) that is unit tested separately from
 the UI.
 
 ## Testing

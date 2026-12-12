@@ -1,5 +1,11 @@
 package com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel
 
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Catalog
+import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
+import io.mockk.Runs
+import io.mockk.just
+import io.mockk.every
+import kotlinx.coroutines.flow.MutableStateFlow
 import com.majasociet.nafusitemobileapp.features.products.domain.model.Category
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import io.mockk.coEvery
@@ -24,9 +30,12 @@ class CategoriesViewModelTest {
 
     private val productsRepository: ProductsRepository = mockk()
     private val testDispatcher = StandardTestDispatcher()
+    private val catalog = MutableStateFlow(Result.success(Catalog(emptyList(), emptyList())))
 
     @Before
     fun setUp() {
+        every { productsRepository.observeCatalog() } returns catalog
+        every { productsRepository.retryCatalog() } just Runs
         Dispatchers.setMain(testDispatcher)
     }
 
@@ -38,7 +47,7 @@ class CategoriesViewModelTest {
     @Test
     fun `loads the categories on creation`() = runTest {
         val categories = listOf(Category("rings", "Rings"), Category("necklaces", "Necklaces"))
-        coEvery { productsRepository.getCategories() } returns Result.success(categories)
+        catalog.value = Result.success(Catalog(categories, emptyList()))
 
         val viewModel = CategoriesViewModel(productsRepository)
         advanceUntilIdle()
@@ -50,7 +59,7 @@ class CategoriesViewModelTest {
 
     @Test
     fun `exposes an error message when loading fails`() = runTest {
-        coEvery { productsRepository.getCategories() } returns Result.failure(Exception("Offline"))
+        catalog.value = Result.failure(UserFacingException("Offline"))
 
         val viewModel = CategoriesViewModel(productsRepository)
         advanceUntilIdle()

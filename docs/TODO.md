@@ -2,80 +2,64 @@
 
 Ideas and removed features to bring back later. Items are roughly in the order we plan to tackle them.
 
-## 1. Restore the catalog cache (Mutex pattern)
+## Done
 
-**Status:** removed on purpose. Every call to `ProductsRepositoryImpl` now reads Firebase directly, so the
-architecture stays simple while the rest of the features are brought in line (repository maps errors,
-ViewModel exposes state and effects).
+- **Friendly errors in repositories.** `safeCall` and `mapErrors` turn failures into a `UserFacingException`.
+- **State and one-time effects on every ViewModel.** Effects use `EffectChannel`.
+- **Consistent naming and folders.** See `docs/ARCHITECTURE.md`.
+- **Shared live catalog.** `ProductsRepository.observeCatalog()` is one Firebase listener shared by the whole
+  app (`shareIn` on an app-wide scope). Home, Search, Categories, Category products, Wishlist and Cart all
+  derive from it, so they agree and update live. This replaced the old Mutex cache (the catalog is no longer
+  downloaded per screen) and the "catalog as a Flow" idea.
+- **Saved-ids join in one place.** `ObserveWishlistItems` and `ObserveCartLines` use cases.
 
-**Why it existed:** Home, Search, Categories, Category products, Detail, Wishlist and Cart all need the
-catalog. Without a cache each one downloads it separately, and several screens often ask at the same
-moment when the app opens.
+## 1. Catalog refinements
+- Product detail still reads `products/{id}` once. It could read from the shared catalog, but a single read
+  is cheaper when the user opens a product from a link before the catalog is loaded.
+- The shared listener keeps running 5 seconds after the last screen leaves (`WhileSubscribed`). Tune this if
+  data use matters.
 
-**How it worked.** The repository kept the first successful result in memory and used a `Mutex` (a lock for
-coroutines) so that when several screens asked at once, only the first one downloaded and the others waited,
-then read the filled cache. There was one lock per list so categories and products could still load in
-parallel. Failures were never stored, so the next call retried.
+## 2. Payments: Google Pay (test environment only for now)
 
-```kotlin
-class ProductsRepositoryImpl @Inject constructor(
-    private val database: FirebaseDatabase,
-) : ProductsRepository {
+**Scope:** the Google Pay integration is for testing only. There is no business profile yet, so there is no
+production access. Do not ship it to users until the production items below are done.
 
-    private val categoriesLock = Mutex()
-    private val productsLock = Mutex()
-    private var cachedCategories: List<Category>? = null   // null = not loaded yet, empty = loaded and empty
-    private var cachedProducts: List<Product>? = null
+**What testing needs**
+- A payment gateway that supports Google Pay and has a sandbox. Pick it first, it decides the integration.
+- Google's test environment (`WalletConstants.ENVIRONMENT_TEST`) and the gateway's test keys.
+- A real phone with a Google account and a test card (Google's test card suite) in Google Wallet.
+- The Google Pay (Wallet) library, an "is Google Pay ready?" check and the Google Pay button, following
+  Google's brand guidelines.
 
-    override suspend fun getCategories(): Result<List<Category>> = categoriesLock.withLock {
-        cachedCategories?.let { return Result.success(it) }
-        fetchCategories().onSuccess { cachedCategories = it }
-    }
+**Before it can be tested end to end**
+- Order model, delivery address and a checkout screen (cart to checkout to order), in KES.
+- A backend that takes the Google Pay token and charges it with the gateway secret. The secret must never
+  be in the APK. The backend also checks the amount against real prices, records the order, and handles
+  webhooks and refunds. The same backend is needed for M-PESA.
 
-    override suspend fun getProducts(): Result<List<Product>> = productsLock.withLock {
-        cachedProducts?.let { return Result.success(it) }
-        fetchProducts().onSuccess { cachedProducts = it }
-    }
+**Before production (blocked until there is a business)**
+- Google Pay & Wallet Console account with an approved Business Profile (country Kenya, matching the
+  Google Payments Profile), and the Merchant ID.
+- Submit the integration to Google for approval (screenshots, and a supported gateway or a PCI DSS
+  compliant environment). Switch the environment to `ENVIRONMENT_PRODUCTION`.
+- A real release signing key and a Play Store listing, and fix the release build crash from the
+  `feat/release-obfuscation` branch.
+- Privacy policy, terms, refund and delivery policy. Check Kenyan data-protection rules.
+- Most Kenyan shoppers pay with M-PESA, so plan it alongside or before cards.
 
-    override suspend fun getProductById(productId: String): Result<Product> =
-        getProducts().mapCatching { products ->
-            products.firstOrNull { it.id == productId } ?: throw NoSuchElementException("Product not found")
-        }
-
-    // fetchCategories() and fetchProducts() are the plain Firebase reads that now live in
-    // getCategories() and getProducts().
-}
-```
-
-Tests that went with it (in `ProductsRepositoryImplTest`): a second `getProducts()` call must not hit
-Firebase again (`verify(exactly = 1) { databaseReference.get() }`), and a failed load must not be cached so
-the next call retries.
-
-**Known limitation to fix when restoring:** the cache never refreshes while the app is running, so new
-products added in Firebase appear only after a restart. Add a refresh (pull-to-refresh that clears the
-cache) or an expiry time.
-
-## 2. Single source of truth for the catalog
-Expose the catalog from the repository as a `Flow`/`StateFlow` and let every ViewModel derive from it,
-instead of each screen loading it separately. This would also replace the Mutex pattern above.
-
-## 3. Share the "saved ids to products" join
-`WishlistViewModel` and `CartViewModel` each match saved ids with the catalog. Move that into one place,
-for example a use case such as `ObserveCartLines`.
-
-## 4. Form state in ViewModels
+## 3. Form state in ViewModels
 Login, registration and edit-profile fields are held in the screens. Move them into the ViewModels so the
 flow is fully unidirectional, easier to test, and survives process death.
 
-## 5. State shape
+## 4. State shape
 Replace separate `isLoading`, `error` and data fields with a sealed `Loading / Success / Error` state so
 impossible combinations cannot happen.
 
-## 6. Session from Firebase
+## 5. Session from Firebase
 Derive "is the user signed in" from `CurrentUserProvider` instead of the in-memory `AuthState.isLogin` flag.
 
-## 7. Messages in `strings.xml`
+## 6. Messages in `strings.xml`
 Move user-facing text out of Kotlin constants so the Language setting can translate it.
 
-## 8. Timeouts and retry policy
+## 7. Timeouts and retry policy
 Add timeouts and retry rules for Firebase calls.

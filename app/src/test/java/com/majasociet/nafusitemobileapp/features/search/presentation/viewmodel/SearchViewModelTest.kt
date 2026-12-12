@@ -1,5 +1,11 @@
 package com.majasociet.nafusitemobileapp.features.search.presentation.viewmodel
 
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Catalog
+import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
+import io.mockk.Runs
+import io.mockk.just
+import io.mockk.every
+import kotlinx.coroutines.flow.MutableStateFlow
 import com.majasociet.nafusitemobileapp.features.products.domain.model.Category
 import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
@@ -26,6 +32,7 @@ class SearchViewModelTest {
 
     private val productsRepository: ProductsRepository = mockk()
     private val testDispatcher = StandardTestDispatcher()
+    private val catalog = MutableStateFlow(Result.success(Catalog(emptyList(), emptyList())))
 
     private val goldRing = Product(id = "1", name = "Gold Band", category = "rings")
     private val silverNecklace = Product(id = "2", name = "Silver Chain", category = "necklaces")
@@ -34,8 +41,9 @@ class SearchViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        coEvery { productsRepository.getProducts() } returns Result.success(listOf(goldRing, silverNecklace))
-        coEvery { productsRepository.getCategories() } returns Result.success(categories)
+        catalog.value = Result.success(Catalog(categories, listOf(goldRing, silverNecklace)))
+        every { productsRepository.observeCatalog() } returns catalog
+        every { productsRepository.retryCatalog() } just Runs
     }
 
     @After
@@ -126,16 +134,14 @@ class SearchViewModelTest {
 
     @Test
     fun `shows an error and recovers when the catalog fails to load`() = runTest {
-        coEvery { productsRepository.getProducts() } returnsMany listOf(
-            Result.failure(Exception("Offline")),
-            Result.success(listOf(goldRing))
-        )
+        catalog.value = Result.failure(UserFacingException("Offline"))
 
         val viewModel = SearchViewModel(productsRepository)
         advanceUntilIdle()
         assertNotNull(viewModel.state.value.error)
 
-        viewModel.loadCatalog()
+        catalog.value = Result.success(Catalog(categories, listOf(goldRing)))
+        viewModel.retry()
         viewModel.onQueryChange("gold")
         advanceUntilIdle()
 
@@ -143,15 +149,4 @@ class SearchViewModelTest {
         assertEquals(listOf(goldRing), viewModel.state.value.results)
     }
 
-    @Test
-    fun `still searches when only the categories fail to load`() = runTest {
-        coEvery { productsRepository.getCategories() } returns Result.failure(Exception("Offline"))
-
-        val viewModel = SearchViewModel(productsRepository)
-        viewModel.onQueryChange("gold")
-        advanceUntilIdle()
-
-        assertNull(viewModel.state.value.error)
-        assertEquals(listOf(goldRing), viewModel.state.value.results)
-    }
 }

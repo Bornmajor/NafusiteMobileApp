@@ -1,7 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.products.domain.repository
 
 import com.majasociet.nafusitemobileapp.features.products.domain.model.Catalog
-import com.majasociet.nafusitemobileapp.features.products.domain.model.Category
 import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 import kotlinx.coroutines.flow.Flow
 
@@ -24,18 +23,6 @@ interface ProductsRepository {
      * Starts the catalog listener again after a failure, for a retry button.
      */
     fun retryCatalog()
-
-    /**
-     * Loads every category once.
-     * @return the categories, or a failure
-     */
-    suspend fun getCategories(): Result<List<Category>>
-
-    /**
-     * Loads every product once.
-     * @return the products, or a failure
-     */
-    suspend fun getProducts(): Result<List<Product>>
 
     /**
      * Get a single product by id.

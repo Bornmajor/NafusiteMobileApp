@@ -71,16 +71,6 @@ class ProductsRepositoryImpl @Inject constructor(
             emit(Result.failure(e.toUserFacing(CATALOG_FAILED)))
         }
 
-    override suspend fun getCategories(): Result<List<Category>> =
-        safeCall("We couldn't load the categories. Please try again.") {
-            database.reference.child("categories").get().await().toCategories()
-        }
-
-    override suspend fun getProducts(): Result<List<Product>> =
-        safeCall("We couldn't load the products. Please try again.") {
-            database.reference.child("products").get().await().toProducts()
-        }
-
     override suspend fun getProductById(productId: String): Result<Product> =
         safeCall("We couldn't load that product. Please try again.") {
             // Read just this product's node instead of the whole catalog
