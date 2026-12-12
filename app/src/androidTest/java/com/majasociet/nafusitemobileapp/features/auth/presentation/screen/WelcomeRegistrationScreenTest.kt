@@ -1,4 +1,4 @@
-package com.majasociet.nafusitemobileapp.features.auth.presentation
+package com.majasociet.nafusitemobileapp.features.auth.presentation.screen
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
