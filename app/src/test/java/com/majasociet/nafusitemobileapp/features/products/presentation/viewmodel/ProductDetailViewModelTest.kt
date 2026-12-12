@@ -113,10 +113,10 @@ class ProductDetailViewModelTest {
         val viewModel = ProductDetailViewModel(savedState(), productsRepository, cartRepository)
         advanceUntilIdle()
 
-        viewModel.messages.test {
+        viewModel.effects.test {
             viewModel.addToCart()
             advanceUntilIdle()
-            assertEquals("Added to cart", awaitItem())
+            assertEquals(ProductDetailEffect.ShowMessage("Added to cart"), awaitItem())
         }
         coVerify(exactly = 1) { cartRepository.setQuantity("p1", 3) }
     }
@@ -129,10 +129,10 @@ class ProductDetailViewModelTest {
         val viewModel = ProductDetailViewModel(savedState(), productsRepository, cartRepository)
         advanceUntilIdle()
 
-        viewModel.messages.test {
+        viewModel.effects.test {
             viewModel.addToCart()
             advanceUntilIdle()
-            assertEquals("Please sign in to continue.", awaitItem())
+            assertEquals(ProductDetailEffect.ShowMessage("Please sign in to continue."), awaitItem())
         }
     }
 
@@ -143,10 +143,10 @@ class ProductDetailViewModelTest {
         val viewModel = ProductDetailViewModel(savedState(), productsRepository, cartRepository)
         advanceUntilIdle()
 
-        viewModel.messages.test {
+        viewModel.effects.test {
             viewModel.addToCart()
             advanceUntilIdle()
-            assertEquals("You've reached the limit for this item.", awaitItem())
+            assertEquals(ProductDetailEffect.ShowMessage("You've reached the limit for this item."), awaitItem())
         }
         coVerify(exactly = 0) { cartRepository.setQuantity(any(), any()) }
     }

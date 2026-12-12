@@ -52,7 +52,7 @@ import com.majasociet.nafusitemobileapp.shared.components.AppButton
 import com.majasociet.nafusitemobileapp.shared.components.AppLoaderUI
 import com.majasociet.nafusitemobileapp.shared.components.ErrorMessage
 import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel.WishlistEffect
-import com.majasociet.nafusitemobileapp.shared.components.MessageToasts
+import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductDetailEffect
 import com.majasociet.nafusitemobileapp.shared.components.ToastEffects
 import com.majasociet.nafusitemobileapp.shared.utils.formatPrice
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
@@ -72,7 +72,7 @@ fun ProductDetailScreen(
     val wishlistState = wishlistViewModel.state.collectAsStateWithLifecycle().value
 
     ToastEffects(wishlistViewModel.effects) { (it as? WishlistEffect.ShowMessage)?.text }
-    MessageToasts(viewModel.messages)
+    ToastEffects(viewModel.effects) { (it as? ProductDetailEffect.ShowMessage)?.text }
 
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         ProductDetailContent(

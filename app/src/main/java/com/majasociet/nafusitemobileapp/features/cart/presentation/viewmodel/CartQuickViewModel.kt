@@ -1,16 +1,15 @@
 package com.majasociet.nafusitemobileapp.features.cart.presentation.viewmodel
 
+import com.majasociet.nafusitemobileapp.shared.effects.EffectChannel
 import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.majasociet.nafusitemobileapp.features.cart.domain.model.MAX_CART_QUANTITY
 import com.majasociet.nafusitemobileapp.features.cart.domain.repository.CartRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
@@ -31,8 +30,10 @@ class CartQuickViewModel @Inject constructor(
     /** Total number of items in the cart, counting quantities. */
     val count: StateFlow<Int> = _count.asStateFlow()
 
-    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 1)
-    val messages: SharedFlow<String> = _messages.asSharedFlow()
+    private val _effects = EffectChannel<CartEffect>()
+
+    /** One-time effects for the screen, such as a toast. */
+    val effects: Flow<CartEffect> = _effects.flow
 
     init {
         viewModelScope.launch {
@@ -49,15 +50,15 @@ class CartQuickViewModel @Inject constructor(
     fun add(productId: String) {
         val current = quantities[productId] ?: 0
         if (current >= MAX_CART_QUANTITY) {
-            _messages.tryEmit("You've reached the limit for this item.")
+            _effects.send(CartEffect.ShowMessage("You've reached the limit for this item."))
             return
         }
         viewModelScope.launch {
             cartRepository.setQuantity(productId, current + 1)
-                .onSuccess { _messages.emit("Added to cart") }
+                .onSuccess { _effects.send(CartEffect.ShowMessage("Added to cart")) }
                 .onFailure { exception ->
                     Timber.e(exception, "Failed to add $productId to the cart")
-                    _messages.emit(exception.userMessage)
+                    _effects.send(CartEffect.ShowMessage(exception.userMessage))
                 }
         }
     }
