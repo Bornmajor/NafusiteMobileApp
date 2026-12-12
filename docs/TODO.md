@@ -14,6 +14,10 @@ Ideas and removed features to bring back later. Items are roughly in the order w
 - **Saved-ids join in one place.** `ObserveWishlistItems` and `ObserveCartLines` use cases.
 - **Form state in ViewModels.** Login, registration (one shared `RegistrationViewModel`, no navigation
   arguments) and edit-profile keep values, messages and validation in the ViewModel, with unit tests.
+- **Session from Firebase.** `SessionProvider.session` (`Loading`, `SignedOut`, `SignedIn`) replaces the in-memory
+  `isLogin` flag. Firebase saves the signed-in user on the device, so the app opens signed in after a restart,
+  and an expired or deleted account sends the user back to login by itself. `ProfileViewModel` loads the profile
+  of whoever is signed in and clears it on sign out.
 
 ## 1. Catalog refinements
 - Product detail still reads `products/{id}` once. It could read from the shared catalog, but a single read
@@ -53,11 +57,8 @@ production access. Do not ship it to users until the production items below are 
 Replace separate `isLoading`, `error` and data fields with a sealed `Loading / Success / Error` state so
 impossible combinations cannot happen.
 
-## 4. Session from Firebase
-Derive "is the user signed in" from `CurrentUserProvider` instead of the in-memory `AuthState.isLogin` flag.
-
-## 5. Messages in `strings.xml`
+## 4. Messages in `strings.xml`
 Move user-facing text out of Kotlin constants so the Language setting can translate it.
 
-## 6. Timeouts and retry policy
+## 5. Timeouts and retry policy
 Add timeouts and retry rules for Firebase calls.
