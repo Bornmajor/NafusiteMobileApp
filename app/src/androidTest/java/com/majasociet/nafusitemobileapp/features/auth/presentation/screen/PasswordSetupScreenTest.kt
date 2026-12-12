@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
 import org.junit.Test
 import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthState
-import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.UIEvent
+import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthEffect
 
 class PasswordSetupScreenTest {
 
@@ -23,12 +23,12 @@ class PasswordSetupScreenTest {
 
     private val authViewModel: AuthViewModel = mockk(relaxed = true)
     private val authState = MutableStateFlow(AuthState())
-    private val uiEvents = MutableSharedFlow<UIEvent>()
+    private val effects = MutableSharedFlow<AuthEffect>()
 
     @Test
     fun passwordSetupScreen_initialState_buttonDisabled() {
-        every { authViewModel.authState } returns authState
-        every { authViewModel.uiEvent } returns uiEvents
+        every { authViewModel.state } returns authState
+        every { authViewModel.effects } returns effects
 
         composeTestRule.setContent {
             PasswordSetupScreen(
@@ -44,8 +44,8 @@ class PasswordSetupScreenTest {
 
     @Test
     fun passwordSetupScreen_validPasswords_enablesButton() {
-        every { authViewModel.authState } returns authState
-        every { authViewModel.uiEvent } returns uiEvents
+        every { authViewModel.state } returns authState
+        every { authViewModel.effects } returns effects
 
         composeTestRule.setContent {
             PasswordSetupScreen(

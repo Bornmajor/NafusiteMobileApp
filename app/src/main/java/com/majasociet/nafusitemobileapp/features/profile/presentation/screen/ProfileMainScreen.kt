@@ -63,7 +63,7 @@ fun ProfileMainScreen(
     navigateBack: () -> Unit,
     navigateToSearch: () -> Unit
 ) {
-    val profileState = profileViewModel.profileState.collectAsStateWithLifecycle().value
+    val profileState = profileViewModel.state.collectAsStateWithLifecycle().value
     val user = profileState.user
 
     val contentState = ProfileMainScreenContentState(

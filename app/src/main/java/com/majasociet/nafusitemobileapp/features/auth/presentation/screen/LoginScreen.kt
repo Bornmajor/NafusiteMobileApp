@@ -28,7 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.majasociet.nafusitemobileapp.R
 import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthViewModel
-import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.UIEvent
+import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthEffect
+import com.majasociet.nafusitemobileapp.shared.components.CollectEffects
 import com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel.ProfileViewModel
 import com.majasociet.nafusitemobileapp.shared.components.AppButton
 import com.majasociet.nafusitemobileapp.shared.components.CustomTextField
@@ -86,22 +87,20 @@ fun LoginScreen(
     var passwordError by remember { mutableStateOf("") }
 
     val isFormValid = email.isNotEmpty() && password.isNotEmpty()
-    val authState = authViewModel.authState.collectAsStateWithLifecycle().value
+    val authState = authViewModel.state.collectAsStateWithLifecycle().value
     val context = LocalContext.current
 
-    LaunchedEffect(authViewModel.uiEvent) {
-        authViewModel.uiEvent.collectLatest { event ->
-            when (event) {
-                is UIEvent.SubmitLoginFailure -> {
-                    ToastUtils.show(context, event.message)
-                    passwordError = "Authentication failed"
-                }
-                is UIEvent.SubmitLoginSuccess -> {
-                    ToastUtils.show(context, "Login successful")
-                    profileViewModel.getUserProfile(event.userId)
-                }
-                else -> Unit
+    CollectEffects(authViewModel.effects) { effect ->
+        when (effect) {
+            is AuthEffect.LoginFailed -> {
+                ToastUtils.show(context, effect.message)
+                passwordError = "Authentication failed"
             }
+            is AuthEffect.LoggedIn -> {
+                ToastUtils.show(context, "Login successful")
+                profileViewModel.getUserProfile(effect.userId)
+            }
+            else -> Unit
         }
     }
 

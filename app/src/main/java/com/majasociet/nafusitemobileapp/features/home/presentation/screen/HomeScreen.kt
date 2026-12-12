@@ -53,7 +53,7 @@ fun HomeScreen(
     cartViewModel: CartQuickViewModel = hiltViewModel(),
     navigateToCart: () -> Unit = {}
 ) {
-    val productsState = productsViewModel.productsState.collectAsStateWithLifecycle().value
+    val productsState = productsViewModel.state.collectAsStateWithLifecycle().value
     val wishlistState = wishlistViewModel.state.collectAsStateWithLifecycle().value
 
     ToastEffects(wishlistViewModel.effects) { (it as? WishlistEffect.ShowMessage)?.text }

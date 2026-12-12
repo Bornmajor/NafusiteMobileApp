@@ -18,7 +18,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.majasociet.nafusitemobileapp.features.auth.domain.model.BasicRegistrationInfo
 import com.majasociet.nafusitemobileapp.features.auth.presentation.components.AuthOnboardingScaffold
 import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthViewModel
-import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.UIEvent
+import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthEffect
+import com.majasociet.nafusitemobileapp.shared.components.CollectEffects
 import com.majasociet.nafusitemobileapp.shared.components.PasswordTextField
 import com.majasociet.nafusitemobileapp.shared.components.PasswordValidationBox
 import com.majasociet.nafusitemobileapp.shared.utils.ToastUtils
@@ -71,7 +72,7 @@ fun PasswordSetupScreen(
             password == confirmPassword &&
             confirmPassword.isNotEmpty()
 
-    val authState = authViewModel.authState.collectAsStateWithLifecycle().value
+    val authState = authViewModel.state.collectAsStateWithLifecycle().value
     val context = LocalContext.current
 
     /**
@@ -88,13 +89,11 @@ fun PasswordSetupScreen(
         )
     }
 
-    LaunchedEffect(authViewModel.uiEvent) {
-        authViewModel.uiEvent.collectLatest { event ->
-            when (event) {
-                is UIEvent.SubmitRegistrationSuccess -> navigateLogin()
-                is UIEvent.SubmitRegistrationFailure -> ToastUtils.show(context, event.message)
-                else -> Unit
-            }
+    CollectEffects(authViewModel.effects) { effect ->
+        when (effect) {
+            is AuthEffect.Registered -> navigateLogin()
+            is AuthEffect.RegistrationFailed -> ToastUtils.show(context, effect.message)
+            else -> Unit
         }
     }
 

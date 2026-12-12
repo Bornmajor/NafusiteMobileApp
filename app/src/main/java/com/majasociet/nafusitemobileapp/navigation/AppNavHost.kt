@@ -25,7 +25,7 @@ fun AppNavHost(
     navController: NavHostController,
     productsViewModel: ProductsViewModel
 ) {
-    val authState = authViewModel.authState.collectAsStateWithLifecycle().value
+    val authState = authViewModel.state.collectAsStateWithLifecycle().value
 
     NavHost(
         navController = navController,

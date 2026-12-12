@@ -49,9 +49,9 @@ class ProfileViewModelTest {
         advanceUntilIdle()
 
         // Then
-        assertEquals(user, viewModel.profileState.value.user)
-        assertEquals(false, viewModel.profileState.value.isLoading)
-        assertEquals(null, viewModel.profileState.value.error)
+        assertEquals(user, viewModel.state.value.user)
+        assertEquals(false, viewModel.state.value.isLoading)
+        assertEquals(null, viewModel.state.value.error)
     }
 
     @Test
@@ -62,15 +62,15 @@ class ProfileViewModelTest {
         coEvery { profileRepository.getUserProfile(userId) } returns Result.failure(UserFacingException(errorMessage))
 
         // When & Then
-        viewModel.profileEvent.test {
+        viewModel.effects.test {
             viewModel.getUserProfile(userId)
             val event = awaitItem()
-            assert(event is ProfileEvent.FailureFetchProfile)
-            assertEquals(errorMessage, (event as ProfileEvent.FailureFetchProfile).message)
+            assert(event is ProfileEffect.LoadFailed)
+            assertEquals(errorMessage, (event as ProfileEffect.LoadFailed).message)
         }
 
-        assertEquals(errorMessage, viewModel.profileState.value.error)
-        assertEquals(false, viewModel.profileState.value.isLoading)
+        assertEquals(errorMessage, viewModel.state.value.error)
+        assertEquals(false, viewModel.state.value.isLoading)
     }
 
     @Test
@@ -80,14 +80,14 @@ class ProfileViewModelTest {
         coEvery { profileRepository.updateUserProfile(user) } returns Result.success(Unit)
 
         // When & Then
-        viewModel.profileEvent.test {
+        viewModel.effects.test {
             viewModel.updateProfileWithImage(user, null)
             val event = awaitItem()
-            assert(event is ProfileEvent.SuccessProfileUpdate)
+            assert(event is ProfileEffect.ProfileUpdated)
         }
 
-        assertEquals(user, viewModel.profileState.value.user)
-        assertEquals(false, viewModel.profileState.value.isLoading)
+        assertEquals(user, viewModel.state.value.user)
+        assertEquals(false, viewModel.state.value.isLoading)
     }
 
     @Test
@@ -102,14 +102,14 @@ class ProfileViewModelTest {
         coEvery { profileRepository.updateUserProfile(updatedUser) } returns Result.success(Unit)
 
         // When & Then
-        viewModel.profileEvent.test {
+        viewModel.effects.test {
             viewModel.updateProfileWithImage(user, imageUri)
             val event = awaitItem()
-            assert(event is ProfileEvent.SuccessProfileUpdate)
+            assert(event is ProfileEffect.ProfileUpdated)
         }
 
-        assertEquals(updatedUser, viewModel.profileState.value.user)
-        assertEquals(false, viewModel.profileState.value.isLoading)
+        assertEquals(updatedUser, viewModel.state.value.user)
+        assertEquals(false, viewModel.state.value.isLoading)
     }
 
     @Test
@@ -122,14 +122,14 @@ class ProfileViewModelTest {
         coEvery { profileRepository.uploadProfileImage(imageUri) } returns Result.failure(UserFacingException(errorMessage))
 
         // When & Then
-        viewModel.profileEvent.test {
+        viewModel.effects.test {
             viewModel.updateProfileWithImage(user, imageUri)
             val event = awaitItem()
-            assert(event is ProfileEvent.FailureProfileUpdate)
-            assertEquals(errorMessage, (event as ProfileEvent.FailureProfileUpdate).message)
+            assert(event is ProfileEffect.UpdateFailed)
+            assertEquals(errorMessage, (event as ProfileEffect.UpdateFailed).message)
         }
 
-        assertEquals(errorMessage, viewModel.profileState.value.error)
-        assertEquals(false, viewModel.profileState.value.isLoading)
+        assertEquals(errorMessage, viewModel.state.value.error)
+        assertEquals(false, viewModel.state.value.isLoading)
     }
 }

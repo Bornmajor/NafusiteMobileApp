@@ -53,13 +53,13 @@ class AuthViewModelTest {
         } returns Result.success(Unit)
 
         // When & Then
-        viewModel.uiEvent.test {
+        viewModel.effects.test {
             viewModel.registerUser(email, firstName, lastName, dob, password, preferences)
             val event = awaitItem()
-            assert(event is UIEvent.SubmitRegistrationSuccess)
+            assert(event is AuthEffect.Registered)
         }
 
-        viewModel.authState.test {
+        viewModel.state.test {
             // Initial state
             assertEquals(false, awaitItem().isLoading)
         }
@@ -74,11 +74,11 @@ class AuthViewModelTest {
         } returns Result.failure(UserFacingException(errorMessage))
 
         // When & Then
-        viewModel.uiEvent.test {
+        viewModel.effects.test {
             viewModel.registerUser("test@example.com", "John", "Doe", "1990-01-01", "password", emptyList())
             val event = awaitItem()
-            assert(event is UIEvent.SubmitRegistrationFailure)
-            assertEquals(errorMessage, (event as UIEvent.SubmitRegistrationFailure).message)
+            assert(event is AuthEffect.RegistrationFailed)
+            assertEquals(errorMessage, (event as AuthEffect.RegistrationFailed).message)
         }
     }
 
@@ -94,15 +94,15 @@ class AuthViewModelTest {
         } returns Result.success(userId)
 
         // When & Then
-        viewModel.uiEvent.test {
+        viewModel.effects.test {
             viewModel.loginUser(email, password)
             val event = awaitItem()
-            assert(event is UIEvent.SubmitLoginSuccess)
-            assertEquals(userId, (event as UIEvent.SubmitLoginSuccess).userId)
+            assert(event is AuthEffect.LoggedIn)
+            assertEquals(userId, (event as AuthEffect.LoggedIn).userId)
         }
 
-        assertEquals(true, viewModel.authState.value.isLogin)
-        assertEquals(false, viewModel.authState.value.isLoading)
+        assertEquals(true, viewModel.state.value.isLogin)
+        assertEquals(false, viewModel.state.value.isLoading)
     }
 
     @Test
@@ -114,15 +114,15 @@ class AuthViewModelTest {
         } returns Result.failure(UserFacingException(errorMessage))
 
         // When & Then
-        viewModel.uiEvent.test {
+        viewModel.effects.test {
             viewModel.loginUser("test@example.com", "wrong_password")
             val event = awaitItem()
-            assert(event is UIEvent.SubmitLoginFailure)
-            assertEquals(errorMessage, (event as UIEvent.SubmitLoginFailure).message)
+            assert(event is AuthEffect.LoginFailed)
+            assertEquals(errorMessage, (event as AuthEffect.LoginFailed).message)
         }
 
-        assertEquals(false, viewModel.authState.value.isLogin)
-        assertEquals(false, viewModel.authState.value.isLoading)
+        assertEquals(false, viewModel.state.value.isLogin)
+        assertEquals(false, viewModel.state.value.isLoading)
     }
 
     @Test
@@ -135,6 +135,6 @@ class AuthViewModelTest {
 
         // Then
         verify(exactly = 1) { authRepository.logout() }
-        assertEquals(false, viewModel.authState.value.isLogin)
+        assertEquals(false, viewModel.state.value.isLogin)
     }
 }

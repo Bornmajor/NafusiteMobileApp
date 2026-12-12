@@ -49,53 +49,41 @@ class ProductsViewModelTest {
         advanceUntilIdle()
 
         // Then
-        assertEquals(categories, viewModel.productsState.value.categories)
-        assertEquals(products, viewModel.productsState.value.products)
-        assertEquals(false, viewModel.productsState.value.isLoading)
-        assertEquals(null, viewModel.productsState.value.error)
+        assertEquals(categories, viewModel.state.value.categories)
+        assertEquals(products, viewModel.state.value.products)
+        assertEquals(false, viewModel.state.value.isLoading)
+        assertEquals(null, viewModel.state.value.error)
     }
 
     @Test
-    fun `init updates state with error and emits event when categories fetch fails`() = runTest {
+    fun `init updates state with error when categories fetch fails`() = runTest {
         // Given
-        val errorMessage = "Failed to load categories"
         coEvery { productsRepository.getCategories() } returns Result.failure(UserFacingException("We couldn't load the shop. Please try again."))
         coEvery { productsRepository.getProducts() } returns Result.success(emptyList())
 
         // When
         val viewModel = ProductsViewModel(productsRepository)
         
-        viewModel.productEvent.test {
-            advanceUntilIdle()
-            val event = awaitItem()
-            assert(event is ProductsEvent.FailureFetchCategories)
-            assert((event as ProductsEvent.FailureFetchCategories).message.isNotBlank())
-        }
+        advanceUntilIdle()
 
         // Then
-        assertEquals("We couldn't load the shop. Please try again.", viewModel.productsState.value.error)
-        assertEquals(false, viewModel.productsState.value.isLoading)
+        assertEquals("We couldn't load the shop. Please try again.", viewModel.state.value.error)
+        assertEquals(false, viewModel.state.value.isLoading)
     }
 
     @Test
-    fun `init updates state with error and emits event when products fetch fails`() = runTest {
+    fun `init updates state with error when products fetch fails`() = runTest {
         // Given
-        val errorMessage = "Failed to load products"
         coEvery { productsRepository.getCategories() } returns Result.success(emptyList())
         coEvery { productsRepository.getProducts() } returns Result.failure(UserFacingException("We couldn't load the shop. Please try again."))
 
         // When
         val viewModel = ProductsViewModel(productsRepository)
 
-        viewModel.productEvent.test {
-            advanceUntilIdle()
-            val event = awaitItem()
-            assert(event is ProductsEvent.FailureFetchProducts)
-            assert((event as ProductsEvent.FailureFetchProducts).message.isNotBlank())
-        }
+        advanceUntilIdle()
 
         // Then
-        assertEquals("We couldn't load the shop. Please try again.", viewModel.productsState.value.error)
-        assertEquals(false, viewModel.productsState.value.isLoading)
+        assertEquals("We couldn't load the shop. Please try again.", viewModel.state.value.error)
+        assertEquals(false, viewModel.state.value.isLoading)
     }
 }
