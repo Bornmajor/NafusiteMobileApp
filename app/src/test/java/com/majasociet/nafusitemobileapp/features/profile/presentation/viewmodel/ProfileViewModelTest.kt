@@ -1,5 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel
 
+import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
 import android.net.Uri
 import app.cash.turbine.test
 import com.majasociet.nafusitemobileapp.features.profile.domain.models.User
@@ -58,7 +59,7 @@ class ProfileViewModelTest {
         // Given
         val userId = "user123"
         val errorMessage = "User not found"
-        coEvery { profileRepository.getUserProfile(userId) } returns Result.failure(Exception(errorMessage))
+        coEvery { profileRepository.getUserProfile(userId) } returns Result.failure(UserFacingException(errorMessage))
 
         // When & Then
         viewModel.profileEvent.test {
@@ -118,7 +119,7 @@ class ProfileViewModelTest {
         val imageUri: Uri = mockk()
         val errorMessage = "Upload failed"
 
-        coEvery { profileRepository.uploadProfileImage(imageUri) } returns Result.failure(Exception(errorMessage))
+        coEvery { profileRepository.uploadProfileImage(imageUri) } returns Result.failure(UserFacingException(errorMessage))
 
         // When & Then
         viewModel.profileEvent.test {

@@ -1,5 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.profile.data.repository
 
+import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
 import javax.inject.Inject
 import android.net.Uri
 import com.google.firebase.database.FirebaseDatabase
@@ -27,7 +28,7 @@ class ProfileRepositoryImpl @Inject constructor(
             if (dto != null) {
                 Result.success(dto.toDomain(id = snapshot.key ?: userId))
             } else {
-                Result.failure(Exception("User not found"))
+                Result.failure(UserFacingException("We couldn't find your profile."))
             }
 
         } catch (e: Exception) {
@@ -39,7 +40,7 @@ class ProfileRepositoryImpl @Inject constructor(
         return try {
             // 1. Guard against empty or missing IDs before updating
             if (user.id.isBlank()) {
-                return Result.failure(Exception("Cannot update profile: User ID is blank"))
+                return Result.failure(UserFacingException("We couldn't save your profile. Please try again."))
             }
 
             // 2. Target the specific user node path using the object's ID

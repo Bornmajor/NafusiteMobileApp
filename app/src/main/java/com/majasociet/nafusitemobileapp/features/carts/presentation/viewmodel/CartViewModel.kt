@@ -1,5 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.carts.presentation.viewmodel
 
+import com.majasociet.nafusitemobileapp.shared.errors.toUserMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.majasociet.nafusitemobileapp.features.carts.domain.model.CartLine
@@ -87,7 +88,7 @@ class CartViewModel @Inject constructor(
             cartRepository.setQuantity(productId, quantity)
                 .onFailure { exception ->
                     Timber.e(exception, "Failed to update the cart")
-                    _messages.emit(exception.localizedMessage ?: "Couldn't update your cart.")
+                    _messages.emit(exception.toUserMessage("Couldn't update your cart."))
                 }
         }
     }

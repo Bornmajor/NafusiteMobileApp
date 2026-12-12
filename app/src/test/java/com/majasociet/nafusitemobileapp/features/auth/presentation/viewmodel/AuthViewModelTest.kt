@@ -1,5 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel
 
+import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
 import app.cash.turbine.test
 import com.majasociet.nafusitemobileapp.features.auth.domain.repository.AuthRepository
 import io.mockk.coEvery
@@ -70,7 +71,7 @@ class AuthViewModelTest {
         val errorMessage = "Registration failed"
         coEvery {
             authRepository.registerNewUser(any(), any(), any(), any(), any(), any())
-        } returns Result.failure(Exception(errorMessage))
+        } returns Result.failure(UserFacingException(errorMessage))
 
         // When & Then
         viewModel.uiEvent.test {
@@ -110,7 +111,7 @@ class AuthViewModelTest {
         val errorMessage = "Invalid credentials"
         coEvery {
             authRepository.loginUser(any(), any())
-        } returns Result.failure(Exception(errorMessage))
+        } returns Result.failure(UserFacingException(errorMessage))
 
         // When & Then
         viewModel.uiEvent.test {

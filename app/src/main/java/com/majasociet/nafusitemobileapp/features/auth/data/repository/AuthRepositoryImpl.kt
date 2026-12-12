@@ -1,5 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.auth.data.repository
 
+import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
 import javax.inject.Inject
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
@@ -31,7 +32,7 @@ class AuthRepositoryImpl @Inject constructor(
             ).await()
             val firebaseUuid = authResult.user?.uid
                 ?: return Result.failure(
-                    Exception("User registration failed")
+                    UserFacingException("We couldn't create your account. Please try again.")
                 )
 
             val newUser = mapOf(
@@ -67,7 +68,7 @@ class AuthRepositoryImpl @Inject constructor(
             ).await()
 
             val firebaseUuid = authResult.user?.uid
-                ?: return Result.failure(Exception("User instance not found after login"))
+                ?: return Result.failure(UserFacingException("We couldn't sign you in. Please try again."))
 
             // Check if the user's profile exists in Realtime Database
             val snapshot = database.reference
@@ -81,7 +82,7 @@ class AuthRepositoryImpl @Inject constructor(
                 auth.signOut()
 
                 return Result.failure(
-                    Exception("User profile not found. Please contact support.")
+                    UserFacingException("User profile not found. Please contact support.")
                 )
             }
 

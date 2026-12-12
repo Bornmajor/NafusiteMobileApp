@@ -1,5 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.carts.presentation.viewmodel
 
+import com.majasociet.nafusitemobileapp.shared.errors.toUserMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.majasociet.nafusitemobileapp.features.carts.domain.model.MAX_CART_QUANTITY
@@ -56,7 +57,7 @@ class CartQuickViewModel @Inject constructor(
                 .onSuccess { _messages.emit("Added to cart") }
                 .onFailure { exception ->
                     Timber.e(exception, "Failed to add $productId to the cart")
-                    _messages.emit(exception.localizedMessage ?: "Couldn't add to your cart.")
+                    _messages.emit(exception.toUserMessage("Couldn't add to your cart."))
                 }
         }
     }

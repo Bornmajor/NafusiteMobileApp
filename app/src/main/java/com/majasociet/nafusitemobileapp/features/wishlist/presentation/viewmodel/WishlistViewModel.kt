@@ -1,5 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel
 
+import com.majasociet.nafusitemobileapp.shared.errors.toUserMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
@@ -52,7 +53,7 @@ class WishlistViewModel @Inject constructor(
             wishlistRepository.setWishlisted(productId, wishlisted)
                 .onFailure { exception ->
                     Timber.e(exception, "Failed to update the wishlist")
-                    _messages.emit(exception.localizedMessage ?: "Couldn't update your wishlist.")
+                    _messages.emit(exception.toUserMessage("Couldn't update your wishlist."))
                 }
         }
     }

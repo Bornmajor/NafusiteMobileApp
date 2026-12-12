@@ -1,6 +1,7 @@
 // CloudinaryRepository.kt
 package com.majasociet.nafusitemobileapp.features.profile.data.repository
 
+import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
 import javax.inject.Inject
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -37,7 +38,7 @@ class CloudinaryRepository @Inject constructor(
         return try {
             // 1. Convert content:// URI to a temp File
             val file = uriToFile(imageUri)
-                ?: return Result.failure(Exception("Failed to read image file"))
+                ?: return Result.failure(UserFacingException("We couldn't read that image. Please pick another."))
 
             // 2. Build the multipart request body
             val requestFile = file.asRequestBody("image/*".toMediaTypeOrNull())
@@ -49,11 +50,11 @@ class CloudinaryRepository @Inject constructor(
 
             if (response.isSuccessful) {
                 val cloudinaryUrl = response.body()?.secureUrl
-                    ?: return Result.failure(Exception("Empty response from Cloudinary"))
+                    ?: return Result.failure(UserFacingException("Couldn't upload the image. Please try again."))
                 Result.success(cloudinaryUrl)
             } else {
                 val errorBody = response.errorBody()?.string() ?: "Unknown error"
-                Result.failure(Exception("Upload failed: $errorBody"))
+                Result.failure(UserFacingException("Couldn't upload the image. Please try again.", Exception("Upload failed: $errorBody")))
             }
         } catch (e: Exception) {
             Result.failure(e)

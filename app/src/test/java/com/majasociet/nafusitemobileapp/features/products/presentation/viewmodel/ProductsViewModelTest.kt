@@ -72,7 +72,7 @@ class ProductsViewModelTest {
         }
 
         // Then
-        assert(viewModel.productsState.value.error?.contains(errorMessage) == true)
+        assertEquals("We couldn't load the shop. Please try again.", viewModel.productsState.value.error)
         assertEquals(false, viewModel.productsState.value.isLoading)
     }
 
@@ -94,7 +94,7 @@ class ProductsViewModelTest {
         }
 
         // Then
-        assert(viewModel.productsState.value.error?.contains(errorMessage) == true)
+        assertEquals("We couldn't load the shop. Please try again.", viewModel.productsState.value.error)
         assertEquals(false, viewModel.productsState.value.isLoading)
     }
 }
