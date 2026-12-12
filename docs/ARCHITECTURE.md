@@ -83,6 +83,17 @@ Firebase  ->  Repository (data)  ->  ViewModel  ->  Compose screen
   Form content uses `Modifier.formScroll()` (scroll plus `imePadding()`), and bottom action buttons are lifted
   with `imePadding()`. Do not stack it on a parent that already uses `safeDrawingPadding()`; pass
   `withImePadding = false` there.
+- **Form state lives in the ViewModel:** typed values, field messages and validation are in the ViewModel's
+  state (`LoginForm` in `AuthState`, `RegistrationState`, `ProfileForm`), and screens only draw them and call
+  `onXChange` or `submit`. Text that is not private (email, names, interests) is also kept in `SavedStateHandle`
+  so it survives process death; passwords never are. The multi-step registration shares one
+  `RegistrationViewModel` tied to the registration graph, so steps need no navigation arguments and going back
+  keeps what was typed. Purely visual state, such as whether a password is shown, stays in the composable.
+- **Session:** whether someone is signed in comes only from Firebase Authentication through `SessionProvider`
+  (`Loading`, `SignedOut`, `SignedIn(userId)`). There is no separate saved flag, so it cannot drift from Firebase.
+  `AuthRepositoryImpl` wraps sign-in and registration in `holdWhile`, because Firebase reports the user as signed
+  in before the profile is checked or written; the session only changes once the attempt has finished. The
+  system splash stays on while the session is `Loading`, and `AppNavHost` picks its start graph from it.
 
 ## Dependency injection
 

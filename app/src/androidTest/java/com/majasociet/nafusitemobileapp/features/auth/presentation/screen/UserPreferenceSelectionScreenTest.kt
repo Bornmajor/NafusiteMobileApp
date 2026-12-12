@@ -1,10 +1,10 @@
 package com.majasociet.nafusitemobileapp.features.auth.presentation.screen
 
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import io.mockk.confirmVerified
 import io.mockk.mockk
 import io.mockk.verify
 import org.junit.Rule
@@ -18,7 +18,7 @@ class UserPreferenceSelectionScreenTest {
     @Test
     fun preferenceScreen_displaysOptions() {
         composeTestRule.setContent {
-            UserPreferenceSelectionScreen(onPreferenceConfirm = {})
+            UserPreferenceSelectionContent(selected = emptySet(), onSelectionChange = {}, onNext = {})
         }
 
         composeTestRule.onNodeWithText("Necklaces").assertExists()
@@ -27,26 +27,35 @@ class UserPreferenceSelectionScreenTest {
     }
 
     @Test
-    fun preferenceScreen_initialState_buttonDisabled() {
+    fun preferenceScreen_nothingSelected_buttonDisabled() {
         composeTestRule.setContent {
-            UserPreferenceSelectionScreen(onPreferenceConfirm = {})
+            UserPreferenceSelectionContent(selected = emptySet(), onSelectionChange = {}, onNext = {})
         }
 
         composeTestRule.onNodeWithText("Next").assertIsNotEnabled()
     }
 
     @Test
-    fun preferenceScreen_selectingItem_triggersConfirm() {
-        val onConfirm = mockk<(List<String>) -> Unit>(relaxed = true)
-        
+    fun preferenceScreen_tappingAnItem_reportsTheNewSelection() {
+        val onSelectionChange = mockk<(Set<String>) -> Unit>(relaxed = true)
         composeTestRule.setContent {
-            UserPreferenceSelectionScreen(onPreferenceConfirm = onConfirm)
+            UserPreferenceSelectionContent(selected = emptySet(), onSelectionChange = onSelectionChange, onNext = {})
         }
 
         composeTestRule.onNodeWithText("Necklaces").performClick()
-        composeTestRule.onNodeWithText("Next").performClick()
 
-        verify { onConfirm(listOf("Necklaces")) }
-        confirmVerified(onConfirm)
+        verify { onSelectionChange(setOf("Necklaces")) }
+    }
+
+    @Test
+    fun preferenceScreen_withSelection_enablesNext() {
+        val onNext = mockk<() -> Unit>(relaxed = true)
+        composeTestRule.setContent {
+            UserPreferenceSelectionContent(selected = setOf("Necklaces"), onSelectionChange = {}, onNext = onNext)
+        }
+
+        composeTestRule.onNodeWithText("Next").assertIsEnabled().performClick()
+
+        verify(exactly = 1) { onNext() }
     }
 }

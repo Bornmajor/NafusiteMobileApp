@@ -1,6 +1,5 @@
 package com.majasociet.nafusitemobileapp.features.profile.presentation.screen
 
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,15 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.majasociet.nafusitemobileapp.features.profile.domain.model.User
 import com.majasociet.nafusitemobileapp.features.profile.presentation.components.ProfileAvatar
 import com.majasociet.nafusitemobileapp.features.profile.presentation.components.ProfileScaffold
 import com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel.ProfileEffect
@@ -74,17 +68,13 @@ fun UpdateProfileScreen(
 ) {
     val profileState = profileViewModel.state.collectAsStateWithLifecycle().value
 
-    var firstName by remember { mutableStateOf(profileState.user?.firstName ?: "") }
-    var lastName by remember { mutableStateOf(profileState.user?.lastName ?: "") }
-    var selectedImageUri by remember { mutableStateOf<String?>(null) }
-
-    val isFormValid = firstName.isNotEmpty() && lastName.isNotEmpty()
+    val form = profileState.form
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
         onResult = { uri ->
             if (uri != null) {
-                selectedImageUri = uri.toString()
+                profileViewModel.onImagePicked(uri)
             }
         }
     )
@@ -99,38 +89,21 @@ fun UpdateProfileScreen(
         }
     }
 
-    /**
-     * Validates the names and saves the profile when they are valid.
-     */
-    fun submit() {
-        val user = User(
-            id = profileState.user?.id ?: "",
-            email = profileState.user?.email ?: "",
-            firstName = firstName,
-            lastName = lastName,
-            dateOfBirth = profileState.user?.dateOfBirth ?: "",
-            preferences = profileState.user?.preferences ?: emptyList(),
-            profileImgUrl = profileState.user?.profileImgUrl
-        )
-        val imageUri = selectedImageUri?.let(Uri::parse)
-        profileViewModel.updateProfileWithImage(user = user, imageUri = imageUri)
-    }
-
     val contentState = UpdateProfileContentState(
         profileImageUrl = profileState.user?.profileImgUrl.orEmpty(),
-        imagePreviewUrl = selectedImageUri,
-        firstName = firstName,
-        lastName = lastName,
-        isFormValid = isFormValid,
+        imagePreviewUrl = form.imageUri?.toString(),
+        firstName = form.firstName,
+        lastName = form.lastName,
+        isFormValid = form.canSave,
         isLoading = profileState.isLoading,
         onChangeAvatar = {
             photoPickerLauncher.launch(
                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
             )
         },
-        onFirstNameChange = { firstName = it },
-        onLastNameChange = { lastName = it },
-        onSave = ::submit
+        onFirstNameChange = profileViewModel::onFirstNameChange,
+        onLastNameChange = profileViewModel::onLastNameChange,
+        onSave = profileViewModel::saveProfile
     )
 
     ProfileScaffold(

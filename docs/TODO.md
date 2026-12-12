@@ -12,6 +12,12 @@ Ideas and removed features to bring back later. Items are roughly in the order w
   derive from it, so they agree and update live. This replaced the old Mutex cache (the catalog is no longer
   downloaded per screen) and the "catalog as a Flow" idea.
 - **Saved-ids join in one place.** `ObserveWishlistItems` and `ObserveCartLines` use cases.
+- **Form state in ViewModels.** Login, registration (one shared `RegistrationViewModel`, no navigation
+  arguments) and edit-profile keep values, messages and validation in the ViewModel, with unit tests.
+- **Session from Firebase.** `SessionProvider.session` (`Loading`, `SignedOut`, `SignedIn`) replaces the in-memory
+  `isLogin` flag. Firebase saves the signed-in user on the device, so the app opens signed in after a restart,
+  and an expired or deleted account sends the user back to login by itself. `ProfileViewModel` loads the profile
+  of whoever is signed in and clears it on sign out.
 
 ## 1. Catalog refinements
 - Product detail still reads `products/{id}` once. It could read from the shared catalog, but a single read
@@ -47,19 +53,12 @@ production access. Do not ship it to users until the production items below are 
 - Privacy policy, terms, refund and delivery policy. Check Kenyan data-protection rules.
 - Most Kenyan shoppers pay with M-PESA, so plan it alongside or before cards.
 
-## 3. Form state in ViewModels
-Login, registration and edit-profile fields are held in the screens. Move them into the ViewModels so the
-flow is fully unidirectional, easier to test, and survives process death.
-
-## 4. State shape
+## 3. State shape
 Replace separate `isLoading`, `error` and data fields with a sealed `Loading / Success / Error` state so
 impossible combinations cannot happen.
 
-## 5. Session from Firebase
-Derive "is the user signed in" from `CurrentUserProvider` instead of the in-memory `AuthState.isLogin` flag.
-
-## 6. Messages in `strings.xml`
+## 4. Messages in `strings.xml`
 Move user-facing text out of Kotlin constants so the Language setting can translate it.
 
-## 7. Timeouts and retry policy
+## 5. Timeouts and retry policy
 Add timeouts and retry rules for Firebase calls.

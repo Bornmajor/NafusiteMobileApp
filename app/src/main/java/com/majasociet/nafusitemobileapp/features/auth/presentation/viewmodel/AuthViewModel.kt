@@ -3,8 +3,11 @@ package com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel
 import com.majasociet.nafusitemobileapp.shared.effects.EffectChannel
 import timber.log.Timber
 import com.majasociet.nafusitemobileapp.shared.errors.userMessage
+import com.majasociet.nafusitemobileapp.shared.auth.SessionProvider
+import com.majasociet.nafusitemobileapp.shared.utils.ValidationUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.majasociet.nafusitemobileapp.features.auth.domain.repository.AuthRepository
@@ -20,81 +23,61 @@ import kotlinx.coroutines.launch
  */
 @HiltViewModel
 class AuthViewModel @Inject constructor(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    sessionProvider: SessionProvider,
+    private val savedState: SavedStateHandle,
 ): ViewModel() {
 
     // immutable state flow for auth state only access via model
-   private val _state = MutableStateFlow<AuthState>(AuthState())
+    private val _state = MutableStateFlow(
+        AuthState(login = LoginForm(email = savedState.get<String>(KEY_LOGIN_EMAIL) ?: ""))
+    )
     // One-time effects: navigation and toasts
     private val _effects = EffectChannel<AuthEffect>()
 
     val state = _state.asStateFlow() // expose immutable state flow to UI
     val effects: Flow<AuthEffect> = _effects.flow
 
-    /**
-     * Register user
-     * @param email - user email
-     * @param firstName - user first name
-     * @param lastName - user last name
-     * @param dateOfBirth - user date of birth
-     * @param password - user password
-     */
-    fun registerUser(
-        email:String,
-        firstName:String,
-        lastName: String,
-        dateOfBirth:String,
-        password:String,
-        selectedPreferences: List<String>
-    ){
-        //Show loader
-        _state.update {
-            it.copy(
-                isLoading = true
-            )
-        }
-
+    init {
+        // Firebase decides who is signed in; sign-in, sign-out and an expired account all arrive here
         viewModelScope.launch {
-            val result = authRepository.registerNewUser(
-                email = email,
-                firstName = firstName,
-                lastName = lastName,
-                dateOfBirth = dateOfBirth,
-                password = password,
-                preferences = selectedPreferences
-            )
-
-            result.onSuccess {
-                _state.update {
-                    it.copy(
-                      isLoading = false
-                    )
-                }
-                _effects.send(AuthEffect.Registered)
-            }
-
-            result.onFailure { exception ->
-                Timber.e(exception, "Auth request failed")
-                _state.update {
-                    it.copy(
-                        isLoading = false
-                    )
-                }
-                _effects.send(AuthEffect.RegistrationFailed(exception.userMessage))
-
-            }
+            sessionProvider.session.collect { session -> _state.update { it.copy(session = session) } }
         }
     }
 
     /**
-     * Login user
-     * @param email - user email
-     * @param password - user password
+     * Updates the typed email, clears its message, and remembers it across process death.
+     * @param email text in the email field
      */
-    fun loginUser(
+    fun onLoginEmailChange(email: String) {
+        savedState[KEY_LOGIN_EMAIL] = email
+        _state.update { it.copy(login = it.login.copy(email = email, emailError = "")) }
+    }
+
+    /**
+     * Updates the typed password and clears its message.
+     * @param password text in the password field
+     */
+    fun onLoginPasswordChange(password: String) {
+        _state.update { it.copy(login = it.login.copy(password = password, passwordError = "")) }
+    }
+
+    /**
+     * Validates the login form and, when it passes, sends the login request with the typed values.
+     */
+    fun submitLogin() {
+        val form = _state.value.login
+        if (!ValidationUtils.isValidEmail(form.email)) {
+            _state.update { it.copy(login = it.login.copy(emailError = "Invalid email address")) }
+            return
+        }
+        loginUser(form.email, form.password)
+    }
+
+    private fun loginUser(
         email: String,
-        password:String
-    ){
+        password: String
+    ) {
         _state.update{
             it.copy(
                 isLoading = true
@@ -106,21 +89,21 @@ class AuthViewModel @Inject constructor(
                 password = password
             )
 
-            result.onSuccess { userId ->
+            result.onSuccess {
                 _state.update {
                     it.copy(
-                        isLoading = false,
-                        isLogin = true
+                        isLoading = false
                     )
                 }
-                _effects.send(AuthEffect.LoggedIn(userId))
+                _effects.send(AuthEffect.LoggedIn)
             }
 
             result.onFailure { exception ->
                 Timber.e(exception, "Auth request failed")
                 _state.update {
                     it.copy(
-                        isLoading = false
+                        isLoading = false,
+                        login = it.login.copy(passwordError = "Authentication failed")
                     )
                 }
                 _effects.send(AuthEffect.LoginFailed(exception.userMessage))
@@ -130,16 +113,14 @@ class AuthViewModel @Inject constructor(
     }
 
     /**
-     * Signs out of Firebase and clears the logged-in flag in the UI state.
+     * Signs out of Firebase. The session then changes to signed out by itself.
      */
-    fun logoutUser(){
+    fun logoutUser() {
         authRepository.logout()
-        _state.update {
-            it.copy(
-                isLogin = false
-            )
-        }
     }
 
-}
 
+    private companion object {
+        const val KEY_LOGIN_EMAIL = "login_email"
+    }
+}

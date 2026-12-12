@@ -17,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -31,12 +30,10 @@ import com.majasociet.nafusitemobileapp.R
 import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthViewModel
 import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthEffect
 import com.majasociet.nafusitemobileapp.shared.components.CollectEffects
-import com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel.ProfileViewModel
 import com.majasociet.nafusitemobileapp.shared.components.AppButton
 import com.majasociet.nafusitemobileapp.shared.components.CustomTextField
 import com.majasociet.nafusitemobileapp.shared.components.PasswordTextField
 import com.majasociet.nafusitemobileapp.shared.utils.ToastUtils
-import com.majasociet.nafusitemobileapp.shared.utils.ValidationUtils
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 import kotlinx.coroutines.flow.collectLatest
 
@@ -48,7 +45,6 @@ import kotlinx.coroutines.flow.collectLatest
  * @param emailError email validation message, empty when valid
  * @param passwordError password validation message, empty when valid
  * @param isLoading true while the login request is running
- * @param isLogin true once login succeeded
  * @param isFormValid true when the submit button should be enabled
  * @param onEmailChange called when the email text changes
  * @param onPasswordChange called when the password text changes
@@ -62,7 +58,6 @@ data class LoginScreenContentState(
     val emailError: String,
     val passwordError: String,
     val isLoading: Boolean,
-    val isLogin: Boolean,
     val isFormValid: Boolean,
     val onEmailChange: (String) -> Unit,
     val onPasswordChange: (String) -> Unit,
@@ -73,21 +68,13 @@ data class LoginScreenContentState(
 /**
  * Login screen
  * @param authViewModel - auth view model
- * @param profileViewModel - profile view model
  * @param navigateRegistrationScreen - navigate to registration screen
  */
 @Composable
 fun LoginScreen(
     authViewModel: AuthViewModel,
-    profileViewModel: ProfileViewModel,
     navigateRegistrationScreen: () -> Unit
 ) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var emailError by remember { mutableStateOf("") }
-    var passwordError by remember { mutableStateOf("") }
-
-    val isFormValid = email.isNotEmpty() && password.isNotEmpty()
     val authState = authViewModel.state.collectAsStateWithLifecycle().value
     val context = LocalContext.current
 
@@ -95,53 +82,26 @@ fun LoginScreen(
         when (effect) {
             is AuthEffect.LoginFailed -> {
                 ToastUtils.show(context, effect.message)
-                passwordError = "Authentication failed"
             }
             is AuthEffect.LoggedIn -> {
                 ToastUtils.show(context, "Login successful")
-                profileViewModel.getUserProfile(effect.userId)
             }
             else -> Unit
         }
     }
 
-    /**
-     * Validates the fields and sends the login request when they are valid.
-     */
-    fun submitForm() {
-        emailError = ""
-        passwordError = ""
-        val isEmailValid = ValidationUtils.isValidEmail(email)
-
-        if (!isEmailValid) {
-            emailError = "Invalid email address"
-            return
-        }
-
-        authViewModel.loginUser(email, password)
-    }
-
-    val contentState = remember(
-        email,
-        password,
-        emailError,
-        passwordError,
-        authState.isLoading,
-        authState.isLogin,
-        isFormValid,
-        navigateRegistrationScreen
-    ) {
+    val login = authState.login
+    val contentState = remember(login, authState.isLoading, navigateRegistrationScreen) {
         LoginScreenContentState(
-            email = email,
-            password = password,
-            emailError = emailError,
-            passwordError = passwordError,
+            email = login.email,
+            password = login.password,
+            emailError = login.emailError,
+            passwordError = login.passwordError,
             isLoading = authState.isLoading,
-            isLogin = authState.isLogin,
-            isFormValid = isFormValid,
-            onEmailChange = { email = it },
-            onPasswordChange = { password = it },
-            onSubmit = ::submitForm,
+            isFormValid = login.canSubmit,
+            onEmailChange = authViewModel::onLoginEmailChange,
+            onPasswordChange = authViewModel::onLoginPasswordChange,
+            onSubmit = authViewModel::submitLogin,
             onNavigateRegistration = navigateRegistrationScreen
         )
     }
@@ -204,7 +164,6 @@ fun LoginScreenContent(state: LoginScreenContentState) {
             AppButton(
                 modifier = Modifier.fillMaxWidth(),
                 isLoading = state.isLoading,
-                disabled = !state.isFormValid && state.isLogin,
                 text = "Login",
                 onClick = state.onSubmit
             )
@@ -214,7 +173,6 @@ fun LoginScreenContent(state: LoginScreenContentState) {
             AppButton(
                 modifier = Modifier.fillMaxWidth(),
                 isLoading = state.isLoading,
-                disabled = !state.isFormValid && state.isLogin,
                 text = "Register instead",
                 isOutlined = true,
                 onClick = state.onNavigateRegistration
