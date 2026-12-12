@@ -1,4 +1,4 @@
-package com.majasociet.nafusitemobileapp.features.products.navigation
+package com.majasociet.nafusitemobileapp.features.products.presentation.navigation
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController

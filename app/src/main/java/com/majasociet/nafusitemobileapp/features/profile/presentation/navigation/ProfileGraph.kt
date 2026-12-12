@@ -1,4 +1,4 @@
-package com.majasociet.nafusitemobileapp.features.profile.navigation
+package com.majasociet.nafusitemobileapp.features.profile.presentation.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle

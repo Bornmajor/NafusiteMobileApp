@@ -1,5 +1,4 @@
-// File path: com/majasociet/nafusitemobileapp/features/auth/navigation/RegistrationNavGraph.kt
-package com.majasociet.nafusitemobileapp.features.auth.navigation
+package com.majasociet.nafusitemobileapp.features.auth.presentation.navigation
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -27,7 +26,7 @@ import kotlin.reflect.typeOf
  * @param authViewModel handles registration and login requests
  * @param profileViewModel loads the user's profile after a successful login
  */
-fun NavGraphBuilder.registrationNavGraph(
+fun NavGraphBuilder.registrationGraph(
     navController: NavHostController,
     authViewModel: AuthViewModel,
     profileViewModel: ProfileViewModel
