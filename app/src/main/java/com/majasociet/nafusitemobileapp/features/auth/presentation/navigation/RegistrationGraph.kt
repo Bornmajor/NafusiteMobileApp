@@ -11,7 +11,6 @@ import com.majasociet.nafusitemobileapp.features.auth.presentation.screen.UserPr
 import com.majasociet.nafusitemobileapp.features.auth.presentation.screen.WelcomeRegistrationScreen
 import com.majasociet.nafusitemobileapp.features.auth.presentation.screen.LoginScreen
 import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthViewModel
-import com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel.ProfileViewModel
 import com.majasociet.nafusitemobileapp.navigation.RegistrationGraph
 import com.majasociet.nafusitemobileapp.navigation.Screen
 import androidx.compose.runtime.Composable
@@ -26,12 +25,10 @@ import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.Reg
  *
  * @param navController controller used to move between registration steps and into the app after login
  * @param authViewModel handles registration and login requests
- * @param profileViewModel loads the user's profile after a successful login
  */
 fun NavGraphBuilder.registrationGraph(
     navController: NavHostController,
-    authViewModel: AuthViewModel,
-    profileViewModel: ProfileViewModel
+    authViewModel: AuthViewModel
 ) {
     navigation<RegistrationGraph>(
         startDestination = Screen.WelcomeRegistrationScreen
@@ -43,7 +40,6 @@ fun NavGraphBuilder.registrationGraph(
         composable<Screen.LoginScreen> {
             LoginScreen(
                 authViewModel = authViewModel,
-                profileViewModel = profileViewModel,
                 navigateRegistrationScreen = {
                     navController.navigate(Screen.WelcomeRegistrationScreen)
                 }

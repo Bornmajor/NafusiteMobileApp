@@ -1,5 +1,8 @@
 package com.majasociet.nafusitemobileapp
 
+import com.majasociet.nafusitemobileapp.shared.auth.Session
+import com.majasociet.nafusitemobileapp.shared.auth.SessionProvider
+import javax.inject.Inject
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -20,8 +23,12 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
+    @Inject
+    lateinit var sessionProvider: SessionProvider
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        // Keep the system splash on screen until Firebase says whether someone is signed in
+        installSplashScreen().setKeepOnScreenCondition { sessionProvider.session.value == Session.Loading }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 

@@ -3,6 +3,7 @@ package com.majasociet.nafusitemobileapp.navigation
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import com.majasociet.nafusitemobileapp.shared.auth.Session
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.majasociet.nafusitemobileapp.features.auth.presentation.navigation.registrationGraph
@@ -25,18 +26,21 @@ fun AppNavHost(
     navController: NavHostController,
     productsViewModel: ProductsViewModel
 ) {
-    val authState = authViewModel.state.collectAsStateWithLifecycle().value
+    val session = authViewModel.state.collectAsStateWithLifecycle().value.session
+
+    // Wait for Firebase to say who is signed in, so the right graph is the first one built. The system splash
+    // screen stays on until then (see MainActivity).
+    if (session == Session.Loading) return
 
     NavHost(
         navController = navController,
-        startDestination = if(authState.isLogin) MainBottomTabGraph else RegistrationGraph
+        startDestination = if (session is Session.SignedIn) MainBottomTabGraph else RegistrationGraph
     ) {
 
         //Registration navigation graph
         registrationGraph(
             navController = navController,
-            authViewModel = authViewModel,
-            profileViewModel = profileViewModel
+            authViewModel = authViewModel
         )
 
         //Profile

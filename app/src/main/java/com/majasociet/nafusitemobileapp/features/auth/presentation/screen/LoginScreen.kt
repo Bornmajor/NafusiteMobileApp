@@ -30,7 +30,6 @@ import com.majasociet.nafusitemobileapp.R
 import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthViewModel
 import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthEffect
 import com.majasociet.nafusitemobileapp.shared.components.CollectEffects
-import com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel.ProfileViewModel
 import com.majasociet.nafusitemobileapp.shared.components.AppButton
 import com.majasociet.nafusitemobileapp.shared.components.CustomTextField
 import com.majasociet.nafusitemobileapp.shared.components.PasswordTextField
@@ -46,7 +45,6 @@ import kotlinx.coroutines.flow.collectLatest
  * @param emailError email validation message, empty when valid
  * @param passwordError password validation message, empty when valid
  * @param isLoading true while the login request is running
- * @param isLogin true once login succeeded
  * @param isFormValid true when the submit button should be enabled
  * @param onEmailChange called when the email text changes
  * @param onPasswordChange called when the password text changes
@@ -60,7 +58,6 @@ data class LoginScreenContentState(
     val emailError: String,
     val passwordError: String,
     val isLoading: Boolean,
-    val isLogin: Boolean,
     val isFormValid: Boolean,
     val onEmailChange: (String) -> Unit,
     val onPasswordChange: (String) -> Unit,
@@ -71,13 +68,11 @@ data class LoginScreenContentState(
 /**
  * Login screen
  * @param authViewModel - auth view model
- * @param profileViewModel - profile view model
  * @param navigateRegistrationScreen - navigate to registration screen
  */
 @Composable
 fun LoginScreen(
     authViewModel: AuthViewModel,
-    profileViewModel: ProfileViewModel,
     navigateRegistrationScreen: () -> Unit
 ) {
     val authState = authViewModel.state.collectAsStateWithLifecycle().value
@@ -90,21 +85,19 @@ fun LoginScreen(
             }
             is AuthEffect.LoggedIn -> {
                 ToastUtils.show(context, "Login successful")
-                profileViewModel.getUserProfile(effect.userId)
             }
             else -> Unit
         }
     }
 
     val login = authState.login
-    val contentState = remember(login, authState.isLoading, authState.isLogin, navigateRegistrationScreen) {
+    val contentState = remember(login, authState.isLoading, navigateRegistrationScreen) {
         LoginScreenContentState(
             email = login.email,
             password = login.password,
             emailError = login.emailError,
             passwordError = login.passwordError,
             isLoading = authState.isLoading,
-            isLogin = authState.isLogin,
             isFormValid = login.canSubmit,
             onEmailChange = authViewModel::onLoginEmailChange,
             onPasswordChange = authViewModel::onLoginPasswordChange,
@@ -171,7 +164,6 @@ fun LoginScreenContent(state: LoginScreenContentState) {
             AppButton(
                 modifier = Modifier.fillMaxWidth(),
                 isLoading = state.isLoading,
-                disabled = !state.isFormValid && state.isLogin,
                 text = "Login",
                 onClick = state.onSubmit
             )
@@ -181,7 +173,6 @@ fun LoginScreenContent(state: LoginScreenContentState) {
             AppButton(
                 modifier = Modifier.fillMaxWidth(),
                 isLoading = state.isLoading,
-                disabled = !state.isFormValid && state.isLogin,
                 text = "Register instead",
                 isOutlined = true,
                 onClick = state.onNavigateRegistration

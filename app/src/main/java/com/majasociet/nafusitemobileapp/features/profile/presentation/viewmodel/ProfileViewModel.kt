@@ -1,6 +1,8 @@
 package com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel
 
 import com.majasociet.nafusitemobileapp.shared.effects.EffectChannel
+import com.majasociet.nafusitemobileapp.shared.auth.Session
+import com.majasociet.nafusitemobileapp.shared.auth.SessionProvider
 import timber.log.Timber
 import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -23,7 +25,8 @@ import kotlinx.coroutines.launch
  */
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    private val profileRepository: ProfileRepository
+    private val profileRepository: ProfileRepository,
+    sessionProvider: SessionProvider,
 ): ViewModel() {
 
 
@@ -38,6 +41,19 @@ class ProfileViewModel @Inject constructor(
     // One-time effects: toasts
     private val _effects = EffectChannel<ProfileEffect>()
     val effects: Flow<ProfileEffect> = _effects.flow
+
+    init {
+        // Load the profile of whoever is signed in, also after the app restarts, and forget it on sign out
+        viewModelScope.launch {
+            sessionProvider.session.collect { session ->
+                when (session) {
+                    is Session.SignedIn -> getUserProfile(session.userId)
+                    Session.SignedOut -> _state.value = ProfileState(error = null)
+                    Session.Loading -> Unit
+                }
+            }
+        }
+    }
 
     /**
      * Get user profile

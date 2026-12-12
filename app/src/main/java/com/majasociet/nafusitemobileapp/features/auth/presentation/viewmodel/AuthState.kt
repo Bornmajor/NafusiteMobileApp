@@ -1,13 +1,15 @@
 package com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel
 
+import com.majasociet.nafusitemobileapp.shared.auth.Session
+
 /**
  * UI State for authentication screens.
- * @param isLogin true once the user has logged in
+ * @param session who is signed in, taken from Firebase; [Session.Loading] until it answers
  * @param isLoading true while a login or registration request is running
  * @param login what is typed on the login screen, with its validation messages
  */
 data class AuthState(
-    val isLogin: Boolean = false,
+    val session: Session = Session.Loading,
     val isLoading: Boolean = false,
     val login: LoginForm = LoginForm(),
 )

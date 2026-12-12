@@ -20,6 +20,9 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import com.majasociet.nafusitemobileapp.shared.auth.Session
+import com.majasociet.nafusitemobileapp.shared.auth.SessionProvider
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Before
 import org.junit.Test
 
@@ -28,12 +31,14 @@ class AuthViewModelTest {
 
     private lateinit var viewModel: AuthViewModel
     private val authRepository: AuthRepository = mockk()
+    private val session = MutableStateFlow<Session>(Session.Loading)
+    private val sessionProvider: SessionProvider = mockk { every { this@mockk.session } returns this@AuthViewModelTest.session }
     private val testDispatcher = StandardTestDispatcher()
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        viewModel = AuthViewModel(authRepository, SavedStateHandle())
+        viewModel = AuthViewModel(authRepository, sessionProvider, SavedStateHandle())
     }
 
     private fun fillLogin(email: String, password: String) {
@@ -62,11 +67,9 @@ class AuthViewModelTest {
             fillLogin(email, password)
             viewModel.submitLogin()
             val event = awaitItem()
-            assert(event is AuthEffect.LoggedIn)
-            assertEquals(userId, (event as AuthEffect.LoggedIn).userId)
+            assertEquals(AuthEffect.LoggedIn, event)
         }
 
-        assertEquals(true, viewModel.state.value.isLogin)
         assertEquals(false, viewModel.state.value.isLoading)
     }
 
@@ -88,12 +91,11 @@ class AuthViewModelTest {
         }
 
         assertEquals("Authentication failed", viewModel.state.value.login.passwordError)
-        assertEquals(false, viewModel.state.value.isLogin)
         assertEquals(false, viewModel.state.value.isLoading)
     }
 
     @Test
-    fun `logoutUser signs out and sets isLogin to false`() = runTest {
+    fun `logoutUser signs out of Firebase`() = runTest {
         // Given
         every { authRepository.logout() } just Runs
 
@@ -102,7 +104,32 @@ class AuthViewModelTest {
 
         // Then
         verify(exactly = 1) { authRepository.logout() }
-        assertEquals(false, viewModel.state.value.isLogin)
+    }
+
+    @Test
+    fun `state follows the session from Firebase`() = runTest {
+        advanceUntilIdle()
+        assertEquals(Session.Loading, viewModel.state.value.session)
+
+        session.value = Session.SignedIn("uid1")
+        advanceUntilIdle()
+        assertEquals(Session.SignedIn("uid1"), viewModel.state.value.session)
+
+        session.value = Session.SignedOut
+        advanceUntilIdle()
+        assertEquals(Session.SignedOut, viewModel.state.value.session)
+    }
+
+    @Test
+    fun `a successful login does not set the session itself`() = runTest {
+        coEvery { authRepository.loginUser(any(), any()) } returns Result.success("uid1")
+        advanceUntilIdle()
+
+        fillLogin("a@b.com", "secret")
+        viewModel.submitLogin()
+        advanceUntilIdle()
+
+        assertEquals(Session.Loading, viewModel.state.value.session)
     }
 
     @Test
@@ -142,11 +169,11 @@ class AuthViewModelTest {
     @Test
     fun `the email survives a recreated ViewModel but the password does not`() = runTest {
         val saved = SavedStateHandle()
-        val first = AuthViewModel(authRepository, saved)
+        val first = AuthViewModel(authRepository, sessionProvider, saved)
         first.onLoginEmailChange("a@b.com")
         first.onLoginPasswordChange("secret")
 
-        val second = AuthViewModel(authRepository, saved)
+        val second = AuthViewModel(authRepository, sessionProvider, saved)
 
         assertEquals("a@b.com", second.state.value.login.email)
         assertEquals("", second.state.value.login.password)

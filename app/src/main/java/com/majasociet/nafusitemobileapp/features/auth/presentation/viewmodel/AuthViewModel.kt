@@ -3,6 +3,7 @@ package com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel
 import com.majasociet.nafusitemobileapp.shared.effects.EffectChannel
 import timber.log.Timber
 import com.majasociet.nafusitemobileapp.shared.errors.userMessage
+import com.majasociet.nafusitemobileapp.shared.auth.SessionProvider
 import com.majasociet.nafusitemobileapp.shared.utils.ValidationUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -23,6 +24,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class AuthViewModel @Inject constructor(
     private val authRepository: AuthRepository,
+    sessionProvider: SessionProvider,
     private val savedState: SavedStateHandle,
 ): ViewModel() {
 
@@ -35,6 +37,13 @@ class AuthViewModel @Inject constructor(
 
     val state = _state.asStateFlow() // expose immutable state flow to UI
     val effects: Flow<AuthEffect> = _effects.flow
+
+    init {
+        // Firebase decides who is signed in; sign-in, sign-out and an expired account all arrive here
+        viewModelScope.launch {
+            sessionProvider.session.collect { session -> _state.update { it.copy(session = session) } }
+        }
+    }
 
     /**
      * Updates the typed email, clears its message, and remembers it across process death.
@@ -80,14 +89,13 @@ class AuthViewModel @Inject constructor(
                 password = password
             )
 
-            result.onSuccess { userId ->
+            result.onSuccess {
                 _state.update {
                     it.copy(
-                        isLoading = false,
-                        isLogin = true
+                        isLoading = false
                     )
                 }
-                _effects.send(AuthEffect.LoggedIn(userId))
+                _effects.send(AuthEffect.LoggedIn)
             }
 
             result.onFailure { exception ->
@@ -105,15 +113,10 @@ class AuthViewModel @Inject constructor(
     }
 
     /**
-     * Signs out of Firebase and clears the logged-in flag in the UI state.
+     * Signs out of Firebase. The session then changes to signed out by itself.
      */
-    fun logoutUser(){
+    fun logoutUser() {
         authRepository.logout()
-        _state.update {
-            it.copy(
-                isLogin = false
-            )
-        }
     }
 
 
