@@ -11,7 +11,20 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.verify
 import io.mockk.unmockkStatic
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.DatabaseException
+import com.google.firebase.database.ValueEventListener
+import io.mockk.slot
+import app.cash.turbine.test
+import app.cash.turbine.testIn
+import app.cash.turbine.turbineScope
+import com.majasociet.nafusitemobileapp.shared.errors.NO_ACCESS_MESSAGE
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.test.runTest
 import com.majasociet.nafusitemobileapp.shared.errors.ErrorKind
@@ -33,11 +46,18 @@ class ProductsRepositoryImplTest {
     fun setUp() {
         mockkStatic("kotlinx.coroutines.tasks.TasksKt")
         every { database.reference } returns databaseReference
-        repository = ProductsRepositoryImpl(database)
+        repository = ProductsRepositoryImpl(database, CoroutineScope(SupervisorJob()))
     }
+
+    private val scopes = mutableListOf<CoroutineScope>()
+
+    /** An app scope that runs eagerly on the test scheduler and is cancelled after each test. */
+    private fun TestScope.newAppScope(): CoroutineScope =
+        CoroutineScope(UnconfinedTestDispatcher(testScheduler) + SupervisorJob()).also { scopes += it }
 
     @After
     fun tearDown() {
+        scopes.forEach { it.cancel() }
         unmockkStatic("kotlinx.coroutines.tasks.TasksKt")
     }
 
@@ -194,5 +214,139 @@ class ProductsRepositoryImplTest {
         assertTrue(result.isFailure)
         assertTrue(result.exceptionOrNull() is UserFacingException)
         assertEquals(ErrorKind.NotFound, (result.exceptionOrNull() as UserFacingException).kind)
+    }
+
+    // --- shared live catalog ---
+
+    private val categoriesRef: DatabaseReference = mockk()
+    private val productsRef: DatabaseReference = mockk()
+    private val categoriesListener = slot<ValueEventListener>()
+    private val productsListener = slot<ValueEventListener>()
+
+    private fun stubCatalogListeners() {
+        every { databaseReference.child("categories") } returns categoriesRef
+        every { databaseReference.child("products") } returns productsRef
+        every { categoriesRef.addValueEventListener(capture(categoriesListener)) } returns mockk()
+        every { productsRef.addValueEventListener(capture(productsListener)) } returns mockk()
+        every { categoriesRef.removeEventListener(any<ValueEventListener>()) } returns Unit
+        every { productsRef.removeEventListener(any<ValueEventListener>()) } returns Unit
+    }
+
+    private fun categoriesSnapshot(vararg titles: Pair<String, String>): DataSnapshot {
+        val snapshot: DataSnapshot = mockk()
+        every { snapshot.children } returns titles.map { (id, title) ->
+            val child: DataSnapshot = mockk()
+            val titleSnapshot: DataSnapshot = mockk()
+            every { child.key } returns id
+            every { child.child("title") } returns titleSnapshot
+            every { titleSnapshot.getValue(String::class.java) } returns title
+            child
+        }
+        return snapshot
+    }
+
+    private fun productsSnapshot(vararg ids: String): DataSnapshot {
+        val snapshot: DataSnapshot = mockk()
+        every { snapshot.children } returns ids.map { id ->
+            val child: DataSnapshot = mockk()
+            every { child.key } returns id
+            every { child.getValue(ProductRemote::class.java) } returns ProductRemote(name = "Name $id")
+            child
+        }
+        return snapshot
+    }
+
+    @Test
+    fun `observeCatalog emits categories and products together`() = runTest {
+        stubCatalogListeners()
+        val repo = ProductsRepositoryImpl(database, newAppScope())
+
+        repo.observeCatalog().test {
+            categoriesListener.captured.onDataChange(categoriesSnapshot("rings" to "Rings"))
+            productsListener.captured.onDataChange(productsSnapshot("p1", "p2"))
+
+            val catalog = awaitItem().getOrThrow()
+            assertEquals(listOf("rings"), catalog.categories.map { it.id })
+            assertEquals(listOf("p1", "p2"), catalog.products.map { it.id })
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `observeCatalog is live and picks up a new product`() = runTest {
+        stubCatalogListeners()
+        val repo = ProductsRepositoryImpl(database, newAppScope())
+
+        repo.observeCatalog().test {
+            categoriesListener.captured.onDataChange(categoriesSnapshot())
+            productsListener.captured.onDataChange(productsSnapshot("p1"))
+            assertEquals(1, awaitItem().getOrThrow().products.size)
+
+            productsListener.captured.onDataChange(productsSnapshot("p1", "p2"))
+            assertEquals(2, awaitItem().getOrThrow().products.size)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `two collectors share one pair of listeners`() = runTest {
+        turbineScope {
+        stubCatalogListeners()
+        val repo = ProductsRepositoryImpl(database, newAppScope())
+
+        val first = repo.observeCatalog().testIn(this)
+        val second = repo.observeCatalog().testIn(this)
+        categoriesListener.captured.onDataChange(categoriesSnapshot())
+        productsListener.captured.onDataChange(productsSnapshot("p1"))
+
+        assertEquals(1, first.awaitItem().getOrThrow().products.size)
+        assertEquals(1, second.awaitItem().getOrThrow().products.size)
+        verify(exactly = 1) { categoriesRef.addValueEventListener(any()) }
+        verify(exactly = 1) { productsRef.addValueEventListener(any()) }
+        first.cancel()
+        second.cancel()
+        }
+    }
+
+    @Test
+    fun `a late collector instantly receives the latest catalog`() = runTest {
+        turbineScope {
+        stubCatalogListeners()
+        val repo = ProductsRepositoryImpl(database, newAppScope())
+        val early = repo.observeCatalog().testIn(this)
+        categoriesListener.captured.onDataChange(categoriesSnapshot())
+        productsListener.captured.onDataChange(productsSnapshot("p1"))
+        early.awaitItem()
+
+        repo.observeCatalog().test {
+            assertEquals(1, awaitItem().getOrThrow().products.size)
+            cancelAndIgnoreRemainingEvents()
+        }
+        verify(exactly = 1) { productsRef.addValueEventListener(any()) }
+        early.cancel()
+        }
+    }
+
+    @Test
+    fun `a database error arrives as a friendly failure and retry starts again`() = runTest {
+        stubCatalogListeners()
+        val repo = ProductsRepositoryImpl(database, newAppScope())
+
+        repo.observeCatalog().test {
+            val error: DatabaseError = mockk()
+            every { error.toException() } returns DatabaseException("Permission denied")
+            categoriesListener.captured.onCancelled(error)
+
+            val failure = awaitItem().exceptionOrNull() as UserFacingException
+            assertEquals(NO_ACCESS_MESSAGE, failure.message)
+            assertEquals(ErrorKind.NoAccess, failure.kind)
+
+            repo.retryCatalog()
+            categoriesListener.captured.onDataChange(categoriesSnapshot())
+            productsListener.captured.onDataChange(productsSnapshot("p1"))
+            assertEquals(1, awaitItem().getOrThrow().products.size)
+            cancelAndIgnoreRemainingEvents()
+        }
+        verify(exactly = 2) { categoriesRef.addValueEventListener(any()) }
     }
 }
