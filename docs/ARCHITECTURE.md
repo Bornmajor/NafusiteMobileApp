@@ -15,15 +15,23 @@ com.majasociet.nafusitemobileapp
 │   ├── products    # catalog, categories, product detail, search logic
 │   ├── search      # search screen
 │   ├── wishlist    # per-user saved products
-│   ├── carts       # per-user cart
+│   ├── cart        # per-user cart
 │   ├── profile     # profile and settings
 │   ├── home        # home tab
 │   └── orders      # placeholder, planned
-│       └── <each feature>
-│           ├── presentation   # screens, components, ViewModels, UI state
-│           ├── domain         # models, repository interfaces, pure logic
-│           ├── data           # repository implementations, DTOs, mappers
-│           └── navigation     # the feature's nav graph, where it has one
+│       └── <each feature>   (every folder is optional, but the names are fixed)
+│           ├── presentation
+│           │   ├── navigation  # <Name>Graph.kt, the feature's nav graph
+│           │   ├── screen      # <Name>Screen.kt, stateful screen plus stateless Content
+│           │   ├── components  # composables used only by this feature
+│           │   └── viewmodel   # <Name>ViewModel.kt, <Name>State.kt
+│           ├── domain
+│           │   ├── model       # plain Kotlin models: Product, User, CartLine
+│           │   └── repository  # <Name>Repository interfaces
+│           └── data
+│               ├── model       # <Name>Remote.kt, the shape stored on the server
+│               ├── repository  # <Name>RepositoryImpl.kt
+│               └── service     # <Name>Service.kt, remote API clients (Retrofit)
 ├── shared          # components, utils, constants, auth and Firebase helpers
 ├── navigation      # Screen routes, AppNavHost, bottom tab graph
 ├── di              # Hilt modules
@@ -32,6 +40,24 @@ com.majasociet.nafusitemobileapp
 
 Dependencies point inwards: `presentation` depends on `domain`, and `data` implements `domain`
 interfaces. `domain` has no Android or Firebase imports, so its logic is plain Kotlin and easy to test.
+
+## Naming rules
+
+| Kind | Pattern | Example |
+| --- | --- | --- |
+| Feature folder | singular, lowercase | `cart`, `wishlist` |
+| Domain model | plain noun | `Product`, `CartLine` |
+| Data model | noun + `Remote`, with `toDomain()` and `toRemote()` mappers | `ProductRemote` |
+| Domain repository | `<Name>Repository` | `ProductsRepository` |
+| Data repository | `<Name>RepositoryImpl` | `ProductsRepositoryImpl` |
+| Remote service | `<Name>Service` | `CloudinaryService` |
+| Screen | `<Name>Screen` | `CartScreen` |
+| Graph | `<Name>Graph` | `ProductsGraph` |
+| ViewModel and state | `<Name>ViewModel`, `<Name>State` | `CartViewModel` |
+
+Use a `Flow` for data that belongs to the user, changes while the app is open and is shown on several
+screens (cart, wishlist, signed-in user). Use a `suspend` function returning `Result<T>` for data read once
+(catalog, profile, login).
 
 ## Data flow
 
@@ -68,7 +94,7 @@ Realtime Database, with the catalog read-only for the app and user data private 
 
 | Path | Content |
 | --- | --- |
-| `categories`, `products` | catalog, read through DTOs and mapped to domain models |
+| `categories`, `products` | catalog, read as `<Name>Remote` models and mapped to domain models |
 | `users/{uid}` | profile |
 | `users/{uid}/wishlist/{productId}` | `true` |
 | `users/{uid}/cart/{productId}` | quantity, 1 to 99 |
