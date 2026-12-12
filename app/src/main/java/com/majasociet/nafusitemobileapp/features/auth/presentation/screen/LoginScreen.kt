@@ -17,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -36,7 +35,6 @@ import com.majasociet.nafusitemobileapp.shared.components.AppButton
 import com.majasociet.nafusitemobileapp.shared.components.CustomTextField
 import com.majasociet.nafusitemobileapp.shared.components.PasswordTextField
 import com.majasociet.nafusitemobileapp.shared.utils.ToastUtils
-import com.majasociet.nafusitemobileapp.shared.utils.ValidationUtils
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 import kotlinx.coroutines.flow.collectLatest
 
@@ -82,12 +80,6 @@ fun LoginScreen(
     profileViewModel: ProfileViewModel,
     navigateRegistrationScreen: () -> Unit
 ) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var emailError by remember { mutableStateOf("") }
-    var passwordError by remember { mutableStateOf("") }
-
-    val isFormValid = email.isNotEmpty() && password.isNotEmpty()
     val authState = authViewModel.state.collectAsStateWithLifecycle().value
     val context = LocalContext.current
 
@@ -95,7 +87,6 @@ fun LoginScreen(
         when (effect) {
             is AuthEffect.LoginFailed -> {
                 ToastUtils.show(context, effect.message)
-                passwordError = "Authentication failed"
             }
             is AuthEffect.LoggedIn -> {
                 ToastUtils.show(context, "Login successful")
@@ -105,43 +96,19 @@ fun LoginScreen(
         }
     }
 
-    /**
-     * Validates the fields and sends the login request when they are valid.
-     */
-    fun submitForm() {
-        emailError = ""
-        passwordError = ""
-        val isEmailValid = ValidationUtils.isValidEmail(email)
-
-        if (!isEmailValid) {
-            emailError = "Invalid email address"
-            return
-        }
-
-        authViewModel.loginUser(email, password)
-    }
-
-    val contentState = remember(
-        email,
-        password,
-        emailError,
-        passwordError,
-        authState.isLoading,
-        authState.isLogin,
-        isFormValid,
-        navigateRegistrationScreen
-    ) {
+    val login = authState.login
+    val contentState = remember(login, authState.isLoading, authState.isLogin, navigateRegistrationScreen) {
         LoginScreenContentState(
-            email = email,
-            password = password,
-            emailError = emailError,
-            passwordError = passwordError,
+            email = login.email,
+            password = login.password,
+            emailError = login.emailError,
+            passwordError = login.passwordError,
             isLoading = authState.isLoading,
             isLogin = authState.isLogin,
-            isFormValid = isFormValid,
-            onEmailChange = { email = it },
-            onPasswordChange = { password = it },
-            onSubmit = ::submitForm,
+            isFormValid = login.canSubmit,
+            onEmailChange = authViewModel::onLoginEmailChange,
+            onPasswordChange = authViewModel::onLoginPasswordChange,
+            onSubmit = authViewModel::submitLogin,
             onNavigateRegistration = navigateRegistrationScreen
         )
     }

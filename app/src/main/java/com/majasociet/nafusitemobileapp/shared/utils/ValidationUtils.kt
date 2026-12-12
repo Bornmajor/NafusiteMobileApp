@@ -1,6 +1,5 @@
 package com.majasociet.nafusitemobileapp.shared.utils
 
-import android.util.Patterns
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -10,6 +9,10 @@ import java.util.Locale
  * Input validation rules used by the registration and profile forms.
  */
 object ValidationUtils {
+
+    private val EMAIL_REGEX = Regex(
+        "[a-zA-Z0-9+._%\\-]{1,256}@[a-zA-Z0-9][a-zA-Z0-9\\-]{0,64}(\\.[a-zA-Z0-9][a-zA-Z0-9\\-]{0,25})+"
+    )
 
     /**
      * Validates if the input string contains exactly one word.
@@ -26,11 +29,11 @@ object ValidationUtils {
 
     /**
      * Validates if a string is a properly formatted email address.
-     * Uses Android's built-in platform regex patterns.
+     * Uses the same pattern as Android's built-in email matcher, written in plain Kotlin so it also runs in unit tests.
      */
     fun isValidEmail(email: String): Boolean {
         if (email.isBlank()) return false
-        return Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()
+        return EMAIL_REGEX.matches(email.trim())
     }
 
     /**

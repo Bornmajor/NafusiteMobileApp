@@ -1,9 +1,11 @@
 package com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel
 
 import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.majasociet.nafusitemobileapp.features.auth.domain.repository.AuthRepository
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.just
@@ -13,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -30,7 +33,12 @@ class AuthViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        viewModel = AuthViewModel(authRepository)
+        viewModel = AuthViewModel(authRepository, SavedStateHandle())
+    }
+
+    private fun fillLogin(email: String, password: String) {
+        viewModel.onLoginEmailChange(email)
+        viewModel.onLoginPasswordChange(password)
     }
 
     @After
@@ -95,7 +103,8 @@ class AuthViewModelTest {
 
         // When & Then
         viewModel.effects.test {
-            viewModel.loginUser(email, password)
+            fillLogin(email, password)
+            viewModel.submitLogin()
             val event = awaitItem()
             assert(event is AuthEffect.LoggedIn)
             assertEquals(userId, (event as AuthEffect.LoggedIn).userId)
@@ -115,12 +124,14 @@ class AuthViewModelTest {
 
         // When & Then
         viewModel.effects.test {
-            viewModel.loginUser("test@example.com", "wrong_password")
+            fillLogin("test@example.com", "wrong_password")
+            viewModel.submitLogin()
             val event = awaitItem()
             assert(event is AuthEffect.LoginFailed)
             assertEquals(errorMessage, (event as AuthEffect.LoginFailed).message)
         }
 
+        assertEquals("Authentication failed", viewModel.state.value.login.passwordError)
         assertEquals(false, viewModel.state.value.isLogin)
         assertEquals(false, viewModel.state.value.isLoading)
     }
@@ -136,5 +147,52 @@ class AuthViewModelTest {
         // Then
         verify(exactly = 1) { authRepository.logout() }
         assertEquals(false, viewModel.state.value.isLogin)
+    }
+
+    @Test
+    fun `typing updates the form and enables submit only when both fields are filled`() = runTest {
+        assertEquals(false, viewModel.state.value.login.canSubmit)
+
+        viewModel.onLoginEmailChange("a@b.com")
+        assertEquals(false, viewModel.state.value.login.canSubmit)
+
+        viewModel.onLoginPasswordChange("secret")
+        assertEquals("a@b.com", viewModel.state.value.login.email)
+        assertEquals(true, viewModel.state.value.login.canSubmit)
+    }
+
+    @Test
+    fun `invalid email shows an error and does not call the repository`() = runTest {
+        fillLogin("not-an-email", "secret")
+
+        viewModel.submitLogin()
+        advanceUntilIdle()
+
+        assertEquals("Invalid email address", viewModel.state.value.login.emailError)
+        assertEquals(false, viewModel.state.value.isLoading)
+        coVerify(exactly = 0) { authRepository.loginUser(any(), any()) }
+    }
+
+    @Test
+    fun `typing clears that field's message`() = runTest {
+        fillLogin("not-an-email", "secret")
+        viewModel.submitLogin()
+
+        viewModel.onLoginEmailChange("not-an-email2")
+
+        assertEquals("", viewModel.state.value.login.emailError)
+    }
+
+    @Test
+    fun `the email survives a recreated ViewModel but the password does not`() = runTest {
+        val saved = SavedStateHandle()
+        val first = AuthViewModel(authRepository, saved)
+        first.onLoginEmailChange("a@b.com")
+        first.onLoginPasswordChange("secret")
+
+        val second = AuthViewModel(authRepository, saved)
+
+        assertEquals("a@b.com", second.state.value.login.email)
+        assertEquals("", second.state.value.login.password)
     }
 }

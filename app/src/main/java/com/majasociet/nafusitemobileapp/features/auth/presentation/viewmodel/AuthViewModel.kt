@@ -3,8 +3,10 @@ package com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel
 import com.majasociet.nafusitemobileapp.shared.effects.EffectChannel
 import timber.log.Timber
 import com.majasociet.nafusitemobileapp.shared.errors.userMessage
+import com.majasociet.nafusitemobileapp.shared.utils.ValidationUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.majasociet.nafusitemobileapp.features.auth.domain.repository.AuthRepository
@@ -20,11 +22,14 @@ import kotlinx.coroutines.launch
  */
 @HiltViewModel
 class AuthViewModel @Inject constructor(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val savedState: SavedStateHandle,
 ): ViewModel() {
 
     // immutable state flow for auth state only access via model
-   private val _state = MutableStateFlow<AuthState>(AuthState())
+    private val _state = MutableStateFlow(
+        AuthState(login = LoginForm(email = savedState.get<String>(KEY_LOGIN_EMAIL) ?: ""))
+    )
     // One-time effects: navigation and toasts
     private val _effects = EffectChannel<AuthEffect>()
 
@@ -87,14 +92,38 @@ class AuthViewModel @Inject constructor(
     }
 
     /**
-     * Login user
-     * @param email - user email
-     * @param password - user password
+     * Updates the typed email, clears its message, and remembers it across process death.
+     * @param email text in the email field
      */
-    fun loginUser(
+    fun onLoginEmailChange(email: String) {
+        savedState[KEY_LOGIN_EMAIL] = email
+        _state.update { it.copy(login = it.login.copy(email = email, emailError = "")) }
+    }
+
+    /**
+     * Updates the typed password and clears its message.
+     * @param password text in the password field
+     */
+    fun onLoginPasswordChange(password: String) {
+        _state.update { it.copy(login = it.login.copy(password = password, passwordError = "")) }
+    }
+
+    /**
+     * Validates the login form and, when it passes, sends the login request with the typed values.
+     */
+    fun submitLogin() {
+        val form = _state.value.login
+        if (!ValidationUtils.isValidEmail(form.email)) {
+            _state.update { it.copy(login = it.login.copy(emailError = "Invalid email address")) }
+            return
+        }
+        loginUser(form.email, form.password)
+    }
+
+    private fun loginUser(
         email: String,
-        password:String
-    ){
+        password: String
+    ) {
         _state.update{
             it.copy(
                 isLoading = true
@@ -120,7 +149,8 @@ class AuthViewModel @Inject constructor(
                 Timber.e(exception, "Auth request failed")
                 _state.update {
                     it.copy(
-                        isLoading = false
+                        isLoading = false,
+                        login = it.login.copy(passwordError = "Authentication failed")
                     )
                 }
                 _effects.send(AuthEffect.LoginFailed(exception.userMessage))
@@ -141,5 +171,8 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-}
 
+    private companion object {
+        const val KEY_LOGIN_EMAIL = "login_email"
+    }
+}
