@@ -19,7 +19,7 @@ import timber.log.Timber
 import javax.inject.Inject
 
 /**
- * Searches the cached catalog by name, description and category.
+ * Searches the loaded catalog by name, description and category.
  * Typing is debounced so the list is not refiltered on every keystroke.
  */
 @HiltViewModel
