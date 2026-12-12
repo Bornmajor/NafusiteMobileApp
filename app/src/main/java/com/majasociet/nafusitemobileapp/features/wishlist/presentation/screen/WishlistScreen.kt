@@ -51,7 +51,7 @@ fun WishlistScreen(
         content = {
             WishlistContent(
                 state = state,
-                onRetry = viewModel::loadCatalog,
+                onRetry = viewModel::retry,
                 onSelectProduct = navigateToProduct,
                 onToggleLike = { product -> viewModel.toggle(product.id) },
                 onAddToCart = { product -> cartViewModel.add(product.id) }

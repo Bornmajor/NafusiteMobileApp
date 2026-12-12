@@ -1,14 +1,13 @@
 package com.majasociet.nafusitemobileapp.features.cart.presentation.viewmodel
 
-import com.majasociet.nafusitemobileapp.shared.effects.EffectChannel
-import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.majasociet.nafusitemobileapp.features.cart.domain.model.CartLine
 import com.majasociet.nafusitemobileapp.features.cart.domain.model.MAX_CART_QUANTITY
 import com.majasociet.nafusitemobileapp.features.cart.domain.repository.CartRepository
-import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
+import com.majasociet.nafusitemobileapp.features.cart.domain.usecase.ObserveCartLines
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
+import com.majasociet.nafusitemobileapp.shared.effects.EffectChannel
+import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -21,12 +20,14 @@ import timber.log.Timber
 import javax.inject.Inject
 
 /**
- * Keeps the cart in sync with the database and joins it with the catalog to build the cart lines.
+ * Shows the cart lines and changes quantities. The lines come from [ObserveCartLines], which joins the cart
+ * with the shared catalog, so they update live.
  */
 @HiltViewModel
 class CartViewModel @Inject constructor(
     private val cartRepository: CartRepository,
-    private val productsRepository: ProductsRepository
+    private val productsRepository: ProductsRepository,
+    private val observeCartLines: ObserveCartLines,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(CartState())
@@ -37,17 +38,15 @@ class CartViewModel @Inject constructor(
     /** One-time effects for the screen, such as a toast. */
     val effects: Flow<CartEffect> = _effects.flow
 
-    private var catalog: List<Product> = emptyList()
-    private var quantities: Map<String, Int> = emptyMap()
-    private var listenJob: Job? = null
+    private var observeJob: Job? = null
 
     init {
-        loadCatalog()
+        observe()
     }
 
     /** Adds [delta] (can be negative) to a product's quantity; going to 0 removes it. */
     fun changeQuantity(productId: String, delta: Int) {
-        val current = quantities[productId] ?: 0
+        val current = _state.value.lines.firstOrNull { it.product.id == productId }?.quantity ?: 0
         val target = (current + delta).coerceIn(0, MAX_CART_QUANTITY)
         if (target == current) return
         setQuantity(productId, target)
@@ -61,22 +60,11 @@ class CartViewModel @Inject constructor(
     fun remove(productId: String) = setQuantity(productId, 0)
 
     /**
-     * Loads the catalog needed to turn cart ids into products; called again by the retry button.
+     * Tries again after a failure: restarts the shared catalog listener and this screen's collection.
      */
-    fun loadCatalog() {
-        _state.update { it.copy(isLoading = true, error = null) }
-        observeCart()
-        viewModelScope.launch {
-            productsRepository.getProducts()
-                .onSuccess { products ->
-                    catalog = products
-                    _state.update { it.copy(isLoading = false, lines = buildLines()) }
-                }
-                .onFailure { exception ->
-                    Timber.e(exception, "Failed to load products for the cart")
-                    _state.update { it.copy(isLoading = false, error = exception.userMessage) }
-                }
-        }
+    fun retry() {
+        productsRepository.retryCatalog()
+        observe()
     }
 
     /**
@@ -96,30 +84,25 @@ class CartViewModel @Inject constructor(
     }
 
     /**
-     * Listens to the cart and rebuilds the lines whenever it changes.
+     * Collects the cart lines and mirrors them into the state.
      */
-    private fun observeCart() {
-        // Restart the listener: a failed Firebase listener ends and would otherwise stay dead
-        listenJob?.cancel()
-        listenJob = viewModelScope.launch {
-            cartRepository.observeCart()
+    private fun observe() {
+        _state.update { it.copy(isLoading = true, error = null) }
+        observeJob?.cancel()
+        observeJob = viewModelScope.launch {
+            observeCartLines()
                 .catch { exception ->
-                    _state.update { it.copy(error = exception.userMessage) }
+                    _state.update { it.copy(isLoading = false, error = exception.userMessage) }
                 }
-                .collect { map ->
-                    quantities = map
-                    _state.update { it.copy(lines = buildLines()) }
+                .collect { result ->
+                    result
+                        .onSuccess { lines ->
+                            _state.update { it.copy(isLoading = false, error = null, lines = lines) }
+                        }
+                        .onFailure { exception ->
+                            _state.update { it.copy(isLoading = false, error = exception.userMessage) }
+                        }
                 }
         }
     }
-
-    /**
-     * Joins the cart quantities with the catalog, skipping products that no longer exist.
-     *
-     * @return cart lines in catalog order
-     */
-    private fun buildLines(): List<CartLine> =
-        catalog.mapNotNull { product ->
-            quantities[product.id]?.let { CartLine(product, it) }
-        }
 }

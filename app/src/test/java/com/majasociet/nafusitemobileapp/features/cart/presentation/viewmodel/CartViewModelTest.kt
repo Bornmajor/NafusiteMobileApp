@@ -3,10 +3,15 @@ package com.majasociet.nafusitemobileapp.features.cart.presentation.viewmodel
 import app.cash.turbine.test
 import com.majasociet.nafusitemobileapp.features.cart.domain.model.CartLine
 import com.majasociet.nafusitemobileapp.features.cart.domain.repository.CartRepository
+import com.majasociet.nafusitemobileapp.features.cart.domain.usecase.ObserveCartLines
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Catalog
 import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import com.majasociet.nafusitemobileapp.shared.auth.NotSignedInException
 import io.mockk.coEvery
+import io.mockk.Runs
+import io.mockk.just
+import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -33,6 +38,8 @@ class CartViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private val cart = MutableStateFlow<Map<String, Int>>(emptyMap())
 
+    private val catalog = MutableStateFlow(Result.success(Catalog(emptyList(), emptyList())))
+
     private val ring = Product(id = "1", name = "Ring", price = 1_000)
     private val necklace = Product(id = "2", name = "Necklace", price = 2_500)
 
@@ -40,7 +47,9 @@ class CartViewModelTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         every { cartRepository.observeCart() } returns cart
-        coEvery { productsRepository.getProducts() } returns Result.success(listOf(ring, necklace))
+        catalog.value = Result.success(Catalog(emptyList(), listOf(ring, necklace)))
+        every { productsRepository.observeCatalog() } returns catalog
+        every { productsRepository.retryCatalog() } just Runs
         coEvery { cartRepository.setQuantity(any(), any()) } returns Result.success(Unit)
     }
 
@@ -49,7 +58,7 @@ class CartViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel() = CartViewModel(cartRepository, productsRepository)
+    private fun createViewModel() = CartViewModel(cartRepository, productsRepository, ObserveCartLines(cartRepository, productsRepository))
 
     @Test
     fun `starts empty and stops loading once the catalog arrives`() = runTest {
@@ -162,17 +171,15 @@ class CartViewModelTest {
 
     @Test
     fun `shows an error and recovers when the catalog fails to load`() = runTest {
-        coEvery { productsRepository.getProducts() } returnsMany listOf(
-            Result.failure(Exception("Offline")),
-            Result.success(listOf(ring))
-        )
+        catalog.value = Result.failure(UserFacingException("We couldn't load the shop."))
         cart.value = mapOf("1" to 1)
 
         val viewModel = createViewModel()
         advanceUntilIdle()
         assertNotNull(viewModel.state.value.error)
 
-        viewModel.loadCatalog()
+        catalog.value = Result.success(Catalog(emptyList(), listOf(ring)))
+        viewModel.retry()
         advanceUntilIdle()
 
         assertEquals(null, viewModel.state.value.error)

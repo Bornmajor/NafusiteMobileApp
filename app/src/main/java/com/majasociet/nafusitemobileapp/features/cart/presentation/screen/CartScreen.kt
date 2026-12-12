@@ -59,7 +59,7 @@ fun CartScreen(
         content = {
             CartContent(
                 state = state,
-                onRetry = viewModel::loadCatalog,
+                onRetry = viewModel::retry,
                 onSelectProduct = navigateToProduct,
                 onChangeQuantity = viewModel::changeQuantity,
                 onRemove = viewModel::remove

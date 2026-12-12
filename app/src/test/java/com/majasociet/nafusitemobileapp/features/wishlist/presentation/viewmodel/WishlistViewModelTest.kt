@@ -1,9 +1,14 @@
 package com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel
 
 import app.cash.turbine.test
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Catalog
 import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import com.majasociet.nafusitemobileapp.features.wishlist.domain.repository.WishlistRepository
+import com.majasociet.nafusitemobileapp.features.wishlist.domain.usecase.ObserveWishlistItems
+import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
+import io.mockk.Runs
+import io.mockk.just
 import com.majasociet.nafusitemobileapp.shared.auth.NotSignedInException
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -32,6 +37,8 @@ class WishlistViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private val savedIds = MutableStateFlow<Set<String>>(emptySet())
 
+    private val catalog = MutableStateFlow(Result.success(Catalog(emptyList(), emptyList())))
+
     private val ring = Product(id = "1", name = "Ring")
     private val necklace = Product(id = "2", name = "Necklace")
 
@@ -39,8 +46,13 @@ class WishlistViewModelTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         every { wishlistRepository.observeWishlist() } returns savedIds
-        coEvery { productsRepository.getProducts() } returns Result.success(listOf(ring, necklace))
+        catalog.value = Result.success(Catalog(emptyList(), listOf(ring, necklace)))
+        every { productsRepository.observeCatalog() } returns catalog
+        every { productsRepository.retryCatalog() } just Runs
     }
+
+    private fun createViewModel() =
+        WishlistViewModel(wishlistRepository, productsRepository, ObserveWishlistItems(wishlistRepository, productsRepository))
 
     @After
     fun tearDown() {
@@ -49,7 +61,7 @@ class WishlistViewModelTest {
 
     @Test
     fun `starts empty and stops loading once the catalog arrives`() = runTest {
-        val viewModel = WishlistViewModel(wishlistRepository, productsRepository)
+        val viewModel = createViewModel()
         advanceUntilIdle()
 
         assertFalse(viewModel.state.value.isLoading)
@@ -61,7 +73,7 @@ class WishlistViewModelTest {
     fun `saved ids become products in catalog order`() = runTest {
         savedIds.value = setOf("2", "1")
 
-        val viewModel = WishlistViewModel(wishlistRepository, productsRepository)
+        val viewModel = createViewModel()
         advanceUntilIdle()
 
         assertEquals(setOf("2", "1"), viewModel.state.value.likedIds)
@@ -70,7 +82,7 @@ class WishlistViewModelTest {
 
     @Test
     fun `follows changes to the saved ids`() = runTest {
-        val viewModel = WishlistViewModel(wishlistRepository, productsRepository)
+        val viewModel = createViewModel()
         advanceUntilIdle()
 
         savedIds.value = setOf("1")
@@ -86,7 +98,7 @@ class WishlistViewModelTest {
     fun `ids of products missing from the catalog still fill hearts but are not listed`() = runTest {
         savedIds.value = setOf("1", "gone")
 
-        val viewModel = WishlistViewModel(wishlistRepository, productsRepository)
+        val viewModel = createViewModel()
         advanceUntilIdle()
 
         assertEquals(setOf("1", "gone"), viewModel.state.value.likedIds)
@@ -96,7 +108,7 @@ class WishlistViewModelTest {
     @Test
     fun `toggle saves a product that is not saved yet`() = runTest {
         coEvery { wishlistRepository.setWishlisted("1", true) } returns Result.success(Unit)
-        val viewModel = WishlistViewModel(wishlistRepository, productsRepository)
+        val viewModel = createViewModel()
         advanceUntilIdle()
 
         viewModel.toggle("1")
@@ -109,7 +121,7 @@ class WishlistViewModelTest {
     fun `toggle removes a product that is already saved`() = runTest {
         savedIds.value = setOf("1")
         coEvery { wishlistRepository.setWishlisted("1", false) } returns Result.success(Unit)
-        val viewModel = WishlistViewModel(wishlistRepository, productsRepository)
+        val viewModel = createViewModel()
         advanceUntilIdle()
 
         viewModel.toggle("1")
@@ -121,7 +133,7 @@ class WishlistViewModelTest {
     @Test
     fun `toggle failure is reported as a message`() = runTest {
         coEvery { wishlistRepository.setWishlisted("1", true) } returns Result.failure(NotSignedInException())
-        val viewModel = WishlistViewModel(wishlistRepository, productsRepository)
+        val viewModel = createViewModel()
         advanceUntilIdle()
 
         viewModel.effects.test {
@@ -133,17 +145,15 @@ class WishlistViewModelTest {
 
     @Test
     fun `shows an error and recovers when the catalog fails to load`() = runTest {
-        coEvery { productsRepository.getProducts() } returnsMany listOf(
-            Result.failure(Exception("Offline")),
-            Result.success(listOf(ring))
-        )
+        catalog.value = Result.failure(UserFacingException("We couldn't load the shop."))
         savedIds.value = setOf("1")
 
-        val viewModel = WishlistViewModel(wishlistRepository, productsRepository)
+        val viewModel = createViewModel()
         advanceUntilIdle()
         assertNotNull(viewModel.state.value.error)
 
-        viewModel.loadCatalog()
+        catalog.value = Result.success(Catalog(emptyList(), listOf(ring)))
+        viewModel.retry()
         advanceUntilIdle()
 
         assertEquals(null, viewModel.state.value.error)
