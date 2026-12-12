@@ -1,7 +1,7 @@
 package com.majasociet.nafusitemobileapp.di
 
 import com.majasociet.nafusitemobileapp.BuildConfig
-import com.majasociet.nafusitemobileapp.features.profile.data.remote.api.CloudinaryApiService
+import com.majasociet.nafusitemobileapp.features.profile.data.service.CloudinaryService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -51,18 +51,18 @@ object NetworkModule {
     }
 
     /**
-     * Builds the Retrofit [CloudinaryApiService] for image uploads.
+     * Builds the Retrofit [CloudinaryService] for image uploads.
      *
      * @param okHttpClient the HTTP client to send requests with
      * @return the singleton Cloudinary API service
      */
     @Provides
     @Singleton
-    fun provideCloudinaryApiService(okHttpClient: OkHttpClient): CloudinaryApiService =
+    fun provideCloudinaryApiService(okHttpClient: OkHttpClient): CloudinaryService =
         Retrofit.Builder()
             .baseUrl(CLOUDINARY_BASE_URL)
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
-            .create(CloudinaryApiService::class.java)
+            .create(CloudinaryService::class.java)
 }

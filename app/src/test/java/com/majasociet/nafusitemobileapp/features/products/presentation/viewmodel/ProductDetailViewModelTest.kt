@@ -1,12 +1,12 @@
 package com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
-import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import com.majasociet.nafusitemobileapp.navigation.Screen
 import app.cash.turbine.test
-import com.majasociet.nafusitemobileapp.features.carts.domain.model.MAX_CART_QUANTITY
-import com.majasociet.nafusitemobileapp.features.carts.domain.repository.CartRepository
+import com.majasociet.nafusitemobileapp.features.cart.domain.model.MAX_CART_QUANTITY
+import com.majasociet.nafusitemobileapp.features.cart.domain.repository.CartRepository
 import com.majasociet.nafusitemobileapp.shared.auth.NotSignedInException
 import io.mockk.coEvery
 import io.mockk.coVerify

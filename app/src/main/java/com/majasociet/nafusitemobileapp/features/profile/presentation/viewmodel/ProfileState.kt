@@ -1,6 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel
 
-import com.majasociet.nafusitemobileapp.features.profile.domain.models.User
+import com.majasociet.nafusitemobileapp.features.profile.domain.model.User
 
 
 /**

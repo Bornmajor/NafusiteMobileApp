@@ -1,10 +1,10 @@
 package com.majasociet.nafusitemobileapp.features.products.data.repository
 
 import com.google.firebase.database.FirebaseDatabase
-import com.majasociet.nafusitemobileapp.features.products.data.models.ProductDto
-import com.majasociet.nafusitemobileapp.features.products.data.models.toDomain
-import com.majasociet.nafusitemobileapp.features.products.domain.models.Category
-import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
+import com.majasociet.nafusitemobileapp.features.products.data.model.ProductRemote
+import com.majasociet.nafusitemobileapp.features.products.data.model.toDomain
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Category
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import com.majasociet.nafusitemobileapp.shared.errors.ErrorKind
 import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
@@ -39,7 +39,7 @@ class ProductsRepositoryImpl @Inject constructor(
             val snapshot = database.reference.child("products").get().await()
             snapshot.children.mapNotNull { child ->
                 // Parse the JSON into our database model and attach the node key as the id
-                child.getValue(ProductDto::class.java)?.toDomain(id = child.key ?: "")
+                child.getValue(ProductRemote::class.java)?.toDomain(id = child.key ?: "")
             }
         }
 
@@ -47,7 +47,7 @@ class ProductsRepositoryImpl @Inject constructor(
         safeCall("We couldn't load that product. Please try again.") {
             // Read just this product's node instead of the whole catalog
             val snapshot = database.reference.child("products").child(productId).get().await()
-            val dto = snapshot.getValue(ProductDto::class.java)
+            val dto = snapshot.getValue(ProductRemote::class.java)
                 ?: throw UserFacingException("That item is no longer available.", ErrorKind.NotFound)
             dto.toDomain(id = snapshot.key ?: productId)
         }

@@ -1,6 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.search.presentation.viewmodel
 
-import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 
 /**
  * UI State for the search screen.

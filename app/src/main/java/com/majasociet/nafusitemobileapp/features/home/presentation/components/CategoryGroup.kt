@@ -18,8 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.majasociet.nafusitemobileapp.R
-import com.majasociet.nafusitemobileapp.features.products.domain.models.Category
-import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Category
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 import com.majasociet.nafusitemobileapp.features.products.presentation.components.ProductCard
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 

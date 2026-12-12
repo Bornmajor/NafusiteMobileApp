@@ -1,7 +1,7 @@
 package com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel
 
 import app.cash.turbine.test
-import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import com.majasociet.nafusitemobileapp.features.wishlist.domain.repository.WishlistRepository
 import com.majasociet.nafusitemobileapp.shared.auth.NotSignedInException

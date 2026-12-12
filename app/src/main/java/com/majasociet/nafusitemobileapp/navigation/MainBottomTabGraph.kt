@@ -17,11 +17,11 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthViewModel
-import com.majasociet.nafusitemobileapp.features.carts.presentation.CartProductsScreen
-import com.majasociet.nafusitemobileapp.features.home.presentation.HomeScreen
-import com.majasociet.nafusitemobileapp.features.orders.presentation.OrdersScreen
+import com.majasociet.nafusitemobileapp.features.cart.presentation.screen.CartScreen
+import com.majasociet.nafusitemobileapp.features.home.presentation.screen.HomeScreen
+import com.majasociet.nafusitemobileapp.features.orders.presentation.screen.OrdersScreen
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductsViewModel
-import com.majasociet.nafusitemobileapp.features.wishlist.presentation.WishListScreen
+import com.majasociet.nafusitemobileapp.features.wishlist.presentation.screen.WishlistScreen
 
 
 /**
@@ -55,7 +55,7 @@ fun NavGraphBuilder.mainBottomTabGraph(
                 selectedIndex = 1
             )
         }
-        composable<Screen.CartProductsScreen> {
+        composable<Screen.CartScreen> {
             MainBottomTabScreen(
                 navController = navController,
                 authViewModel = authViewModel,
@@ -93,7 +93,7 @@ fun MainBottomTabScreen(
     val navItems = listOf(
         Screen.HomeScreen,
         Screen.WishlistScreen,
-        Screen.CartProductsScreen,
+        Screen.CartScreen,
         Screen.OrdersScreen
     )
 
@@ -153,13 +153,13 @@ fun MainBottomTabScreen(
                 },
                 navigateToCategory = { category ->
                     navController.navigate(
-                        Screen.ListProductsByCategoryScreen(
+                        Screen.CategoryProductsScreen(
                             categoryId = category.id,
                             categoryTitle = category.title
                         )
                     )
                 },
-                navigateToCart = { navController.navigate(Screen.CartProductsScreen) { popUpTo(navController.graph.startDestinationId) { saveState = true }; launchSingleTop = true; restoreState = true } },
+                navigateToCart = { navController.navigate(Screen.CartScreen) { popUpTo(navController.graph.startDestinationId) { saveState = true }; launchSingleTop = true; restoreState = true } },
                 navigateToAllCategories = {
                     navController.navigate(Screen.CategoryScreen)
                 },
@@ -168,8 +168,8 @@ fun MainBottomTabScreen(
                 }
             )
             1 -> {
-                WishListScreen(
-                    navigateToCart = { navController.navigate(Screen.CartProductsScreen) { popUpTo(navController.graph.startDestinationId) { saveState = true }; launchSingleTop = true; restoreState = true } },
+                WishlistScreen(
+                    navigateToCart = { navController.navigate(Screen.CartScreen) { popUpTo(navController.graph.startDestinationId) { saveState = true }; launchSingleTop = true; restoreState = true } },
                     navigateToSearch = {
                         navController.navigate(Screen.SearchScreen)
                     },
@@ -182,7 +182,7 @@ fun MainBottomTabScreen(
                 )
             }
             2 -> {
-                CartProductsScreen(
+                CartScreen(
                     navigateToSearch = {
                         navController.navigate(Screen.SearchScreen)
                     },

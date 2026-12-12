@@ -1,6 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel
 
-import com.majasociet.nafusitemobileapp.features.products.domain.models.Category
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Category
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import io.mockk.coEvery
 import io.mockk.mockk

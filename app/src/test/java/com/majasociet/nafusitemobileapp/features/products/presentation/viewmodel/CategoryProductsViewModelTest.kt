@@ -1,7 +1,7 @@
 package com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
-import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -33,8 +33,8 @@ class CategoryProductsViewModelTest {
 
     private fun savedState() = SavedStateHandle(
         mapOf(
-            Screen.ListProductsByCategoryScreen::categoryId.name to "rings",
-            Screen.ListProductsByCategoryScreen::categoryTitle.name to "Rings"
+            Screen.CategoryProductsScreen::categoryId.name to "rings",
+            Screen.CategoryProductsScreen::categoryTitle.name to "Rings"
         )
     )
 

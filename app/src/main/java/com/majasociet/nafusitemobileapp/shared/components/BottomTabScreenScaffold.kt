@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.majasociet.nafusitemobileapp.R
-import com.majasociet.nafusitemobileapp.features.carts.presentation.viewmodel.CartQuickViewModel
+import com.majasociet.nafusitemobileapp.features.cart.presentation.viewmodel.CartQuickViewModel
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 
 

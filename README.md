@@ -125,7 +125,7 @@ com.majasociet.nafusitemobileapp
 │   ├── products    # Catalog, categories, product detail
 │   ├── search      # Search screen
 │   ├── wishlist    # Saved products
-│   ├── carts       # Shopping cart
+│   ├── cart        # Shopping cart
 │   ├── profile     # Profile and settings, image uploads
 │   ├── home        # Home tab
 │   └── orders      # Order history (planned)

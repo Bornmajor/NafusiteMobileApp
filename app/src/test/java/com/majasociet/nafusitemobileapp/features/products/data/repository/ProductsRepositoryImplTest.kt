@@ -4,7 +4,7 @@ import com.google.android.gms.tasks.Task
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
-import com.majasociet.nafusitemobileapp.features.products.data.models.ProductDto
+import com.majasociet.nafusitemobileapp.features.products.data.model.ProductRemote
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -75,7 +75,7 @@ class ProductsRepositoryImplTest {
         val task: Task<DataSnapshot> = mockk()
         val snapshot: DataSnapshot = mockk()
         val childSnapshot: DataSnapshot = mockk()
-        val product = ProductDto(name = "Product 1")
+        val product = ProductRemote(name = "Product 1")
 
         every { databaseReference.child("products") } returns databaseReference
         every { databaseReference.get() } returns task
@@ -83,7 +83,7 @@ class ProductsRepositoryImplTest {
 
         every { snapshot.children } returns listOf(childSnapshot)
         every { childSnapshot.key } returns "prod1"
-        every { childSnapshot.getValue(ProductDto::class.java) } returns product
+        every { childSnapshot.getValue(ProductRemote::class.java) } returns product
 
         // When
         val result = repository.getProducts()
@@ -143,7 +143,7 @@ class ProductsRepositoryImplTest {
         coEvery { okTask.await() } returns snapshot
         every { snapshot.children } returns listOf(child)
         every { child.key } returns "prod1"
-        every { child.getValue(ProductDto::class.java) } returns ProductDto(name = "Name prod1")
+        every { child.getValue(ProductRemote::class.java) } returns ProductRemote(name = "Name prod1")
 
         // When
         val failed = repository.getProducts()
@@ -164,7 +164,7 @@ class ProductsRepositoryImplTest {
         every { databaseReference.get() } returns task
         coEvery { task.await() } returns snapshot
         every { snapshot.key } returns "prod2"
-        every { snapshot.getValue(ProductDto::class.java) } returns ProductDto(name = "Name prod2")
+        every { snapshot.getValue(ProductRemote::class.java) } returns ProductRemote(name = "Name prod2")
 
         // When
         val result = repository.getProductById("prod2")
@@ -185,7 +185,7 @@ class ProductsRepositoryImplTest {
         every { databaseReference.child("missing") } returns databaseReference
         every { databaseReference.get() } returns task
         coEvery { task.await() } returns snapshot
-        every { snapshot.getValue(ProductDto::class.java) } returns null
+        every { snapshot.getValue(ProductRemote::class.java) } returns null
 
         // When
         val result = repository.getProductById("missing")

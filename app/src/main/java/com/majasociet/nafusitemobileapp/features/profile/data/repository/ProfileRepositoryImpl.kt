@@ -2,10 +2,10 @@ package com.majasociet.nafusitemobileapp.features.profile.data.repository
 
 import android.net.Uri
 import com.google.firebase.database.FirebaseDatabase
-import com.majasociet.nafusitemobileapp.features.profile.data.models.UserDto
-import com.majasociet.nafusitemobileapp.features.profile.data.models.toDomain
-import com.majasociet.nafusitemobileapp.features.profile.data.models.toDto
-import com.majasociet.nafusitemobileapp.features.profile.domain.models.User
+import com.majasociet.nafusitemobileapp.features.profile.data.model.UserRemote
+import com.majasociet.nafusitemobileapp.features.profile.data.model.toDomain
+import com.majasociet.nafusitemobileapp.features.profile.data.model.toRemote
+import com.majasociet.nafusitemobileapp.features.profile.domain.model.User
 import com.majasociet.nafusitemobileapp.features.profile.domain.repository.ProfileRepository
 import com.majasociet.nafusitemobileapp.shared.errors.ErrorKind
 import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
@@ -28,7 +28,7 @@ class ProfileRepositoryImpl @Inject constructor(
     override suspend fun getUserProfile(userId: String): Result<User> =
         safeCall("We couldn't load your profile.") {
             val snapshot = database.reference.child("users").child(userId).get().await()
-            val dto = snapshot.getValue(UserDto::class.java)
+            val dto = snapshot.getValue(UserRemote::class.java)
                 ?: throw UserFacingException("We couldn't find your profile.", ErrorKind.NotFound)
             dto.toDomain(id = snapshot.key ?: userId)
         }
@@ -44,7 +44,7 @@ class ProfileRepositoryImpl @Inject constructor(
             database.reference
                 .child("users")
                 .child(user.id)
-                .setValue(user.toDto())
+                .setValue(user.toRemote())
                 .await()
             Unit
         }

@@ -5,13 +5,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.majasociet.nafusitemobileapp.features.auth.navigation.registrationNavGraph
+import com.majasociet.nafusitemobileapp.features.auth.presentation.navigation.registrationGraph
 import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthViewModel
-import com.majasociet.nafusitemobileapp.features.products.navigation.productsGraph
+import com.majasociet.nafusitemobileapp.features.products.presentation.navigation.productsGraph
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductsViewModel
-import com.majasociet.nafusitemobileapp.features.profile.navigation.profileGraph
+import com.majasociet.nafusitemobileapp.features.profile.presentation.navigation.profileGraph
 import com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel.ProfileViewModel
-import com.majasociet.nafusitemobileapp.features.search.presentation.SearchScreen
+import com.majasociet.nafusitemobileapp.features.search.presentation.screen.SearchScreen
 
 
 /**
@@ -33,7 +33,7 @@ fun AppNavHost(
     ) {
 
         //Registration navigation graph
-        registrationNavGraph(
+        registrationGraph(
             navController = navController,
             authViewModel = authViewModel,
             profileViewModel = profileViewModel
