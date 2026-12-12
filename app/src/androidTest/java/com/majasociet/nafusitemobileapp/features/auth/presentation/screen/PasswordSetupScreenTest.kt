@@ -3,66 +3,57 @@ package com.majasociet.nafusitemobileapp.features.auth.presentation.screen
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import com.majasociet.nafusitemobileapp.features.auth.domain.model.BasicRegistrationInfo
-import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthViewModel
-import io.mockk.every
+import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.RegistrationState
 import io.mockk.mockk
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
+import io.mockk.verify
 import org.junit.Rule
 import org.junit.Test
-import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthState
-import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthEffect
 
 class PasswordSetupScreenTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
 
-    private val authViewModel: AuthViewModel = mockk(relaxed = true)
-    private val authState = MutableStateFlow(AuthState())
-    private val effects = MutableSharedFlow<AuthEffect>()
+    private fun show(
+        state: RegistrationState,
+        onPasswordChange: (String) -> Unit = {},
+        onConfirmPasswordChange: (String) -> Unit = {},
+    ) {
+        composeTestRule.setContent {
+            PasswordSetupScreenContent(
+                state = state,
+                onPasswordChange = onPasswordChange,
+                onConfirmPasswordChange = onConfirmPasswordChange,
+                onSubmit = {},
+            )
+        }
+    }
 
     @Test
     fun passwordSetupScreen_initialState_buttonDisabled() {
-        every { authViewModel.state } returns authState
-        every { authViewModel.effects } returns effects
-
-        composeTestRule.setContent {
-            PasswordSetupScreen(
-                basicInfo = BasicRegistrationInfo("John", "Doe", "john@example.com", "1990-01-01"),
-                selectedPreferences = emptyList(),
-                authViewModel = authViewModel,
-                navigateLogin = {}
-            )
-        }
+        show(RegistrationState())
 
         composeTestRule.onNodeWithText("Next").assertIsNotEnabled()
     }
 
     @Test
-    fun passwordSetupScreen_validPasswords_enablesButton() {
-        every { authViewModel.state } returns authState
-        every { authViewModel.effects } returns effects
+    fun passwordSetupScreen_typing_reportsBothFields() {
+        val onPasswordChange = mockk<(String) -> Unit>(relaxed = true)
+        val onConfirmPasswordChange = mockk<(String) -> Unit>(relaxed = true)
+        show(RegistrationState(), onPasswordChange, onConfirmPasswordChange)
 
-        composeTestRule.setContent {
-            PasswordSetupScreen(
-                basicInfo = BasicRegistrationInfo("John", "Doe", "john@example.com", "1990-01-01"),
-                selectedPreferences = emptyList(),
-                authViewModel = authViewModel,
-                navigateLogin = {}
-            )
-        }
+        composeTestRule.onNodeWithText("New password").performTextInput("Password123!")
+        composeTestRule.onNodeWithText("Confirm new password").performTextInput("Password123!")
 
-        // Fill password that meets criteria (8 chars, upper, lower, digit, special)
-        val validPass = "Password123!"
-        composeTestRule.onNodeWithText("New password").performTextInput(validPass)
-        composeTestRule.onNodeWithText("Confirm new password").performTextInput(validPass)
+        verify { onPasswordChange("Password123!") }
+        verify { onConfirmPasswordChange("Password123!") }
+    }
 
-        // The button text in scaffold for last step is likely "Register" or "Finish"
-        // Checking PasswordSetupScreen code, it calls submitPassword on button click.
-        // Assuming button text is "Register" or similar.
+    @Test
+    fun passwordSetupScreen_showsMismatchMessage() {
+        show(RegistrationState(password = "Password123!", confirmPassword = "Other", confirmPasswordError = "Passwords do not match"))
+
+        composeTestRule.onNodeWithText("Passwords do not match").assertExists()
     }
 }

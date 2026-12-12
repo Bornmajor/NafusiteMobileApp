@@ -6,8 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import com.majasociet.nafusitemobileapp.features.auth.domain.model.BasicRegistrationInfo
-import io.mockk.confirmVerified
+import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.RegistrationState
 import io.mockk.mockk
 import io.mockk.verify
 import org.junit.Rule
@@ -18,49 +17,54 @@ class BasicInfoRegistrationScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    private fun show(state: RegistrationState, onNext: () -> Unit = {}, onFirstNameChange: (String) -> Unit = {}) {
+        composeTestRule.setContent {
+            BasicInfoRegistrationContent(
+                state = state,
+                onFirstNameChange = onFirstNameChange,
+                onLastNameChange = {},
+                onEmailChange = {},
+                onDateOfBirthChange = {},
+                onNext = onNext,
+            )
+        }
+    }
+
     @Test
     fun basicInfoScreen_initialState_buttonIsDisabled() {
-        composeTestRule.setContent {
-            BasicInfoRegistrationScreen(onNextClick = {})
-        }
+        show(RegistrationState())
 
-        // The button is in the scaffold, assuming it has text "Next" or similar
-        // Based on AuthOnboardingScaffold (which I should check, but usually it has a 'Next' button)
-        // Let's check for the text "Next"
         composeTestRule.onNodeWithText("Next").assertIsNotEnabled()
     }
 
     @Test
-    fun basicInfoScreen_fillingAllFields_enablesButton() {
-        composeTestRule.setContent {
-            BasicInfoRegistrationScreen(onNextClick = {})
-        }
+    fun basicInfoScreen_completeState_enablesButtonAndTriggersNext() {
+        val onNext = mockk<() -> Unit>(relaxed = true)
+        show(
+            RegistrationState(firstName = "John", lastName = "Doe", email = "john@example.com", dateOfBirth = "01/01/1990"),
+            onNext = onNext
+        )
 
-        composeTestRule.onNodeWithText("First Name").performTextInput("John")
-        composeTestRule.onNodeWithText("Last Name").performTextInput("Doe")
-        composeTestRule.onNodeWithText("Email").performTextInput("john.doe@example.com")
-        // Date picker might be tricky to test without seeing implementation, 
-        // but it sets dateOfBirth state.
-        // Assuming AppDatePicker shows the label and we can interact.
-        composeTestRule.onNodeWithText("Date of Birth").performClick()
-        // ... interaction with date picker ...
-        // Since we can't easily interact with the picker in a generic way without more info,
-        // let's assume valid data leads to enabled button.
+        composeTestRule.onNodeWithText("Next").assertIsEnabled().performClick()
+
+        verify(exactly = 1) { onNext() }
     }
-    
+
     @Test
-    fun basicInfoScreen_validInput_triggersNextClick() {
-        val onNextClick = mockk<(BasicRegistrationInfo) -> Unit>(relaxed = true)
-        
-        composeTestRule.setContent {
-            BasicInfoRegistrationScreen(onNextClick = onNextClick)
-        }
+    fun basicInfoScreen_typing_reportsTheChange() {
+        val onFirstNameChange = mockk<(String) -> Unit>(relaxed = true)
+        show(RegistrationState(), onFirstNameChange = onFirstNameChange)
 
         composeTestRule.onNodeWithText("First Name").performTextInput("John")
-        composeTestRule.onNodeWithText("Last Name").performTextInput("Doe")
-        composeTestRule.onNodeWithText("Email").performTextInput("john@example.com")
-        
-        // Simulating date selection - this is hard without the specific implementation of AppDatePicker
-        // For now, let's test what we can.
+
+        verify { onFirstNameChange("John") }
+    }
+
+    @Test
+    fun basicInfoScreen_showsFieldMessages() {
+        show(RegistrationState(emailError = "Invalid email address", firstNameError = "First name must be a single word"))
+
+        composeTestRule.onNodeWithText("Invalid email address").assertExists()
+        composeTestRule.onNodeWithText("First name must be a single word").assertExists()
     }
 }

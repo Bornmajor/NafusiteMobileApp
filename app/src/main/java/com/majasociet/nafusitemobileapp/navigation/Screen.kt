@@ -4,7 +4,6 @@ package com.majasociet.nafusitemobileapp.navigation
 
 import androidx.annotation.DrawableRes
 import com.majasociet.nafusitemobileapp.R
-import com.majasociet.nafusitemobileapp.features.auth.domain.model.BasicRegistrationInfo
 import kotlinx.serialization.Serializable
 
 // Sub-graphs are now represented as simple serializable data structures
@@ -58,25 +57,15 @@ sealed class Screen(
     object BasicInfoRegistrationScreen
     /**
      * Registration step for choosing product interests.
-     *
-     * @param registrationInfo details entered in the previous step
      */
     @Serializable
-    data class UserPreferenceSelectionScreen(
-        val registrationInfo: BasicRegistrationInfo
-    )
+    object UserPreferenceSelectionScreen
 
     /**
      * Final registration step for choosing a password.
-     *
-     * @param registrationInfo details entered in the first step
-     * @param selectedPreferences product interests chosen in the second step
      */
     @Serializable
-    data class PasswordSetupScreen(
-        val registrationInfo: BasicRegistrationInfo,
-        val selectedPreferences: List<String>
-    )
+    object PasswordSetupScreen
 
     /**
      * Login screen.

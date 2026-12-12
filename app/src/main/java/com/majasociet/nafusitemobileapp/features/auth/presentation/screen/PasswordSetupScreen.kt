@@ -7,25 +7,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.majasociet.nafusitemobileapp.features.auth.domain.model.BasicRegistrationInfo
 import com.majasociet.nafusitemobileapp.features.auth.presentation.components.AuthOnboardingScaffold
-import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthViewModel
-import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthEffect
+import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.RegistrationState
+import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.RegistrationViewModel
+import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.RegistrationEffect
 import com.majasociet.nafusitemobileapp.shared.components.CollectEffects
 import com.majasociet.nafusitemobileapp.shared.components.PasswordTextField
 import com.majasociet.nafusitemobileapp.shared.components.PasswordValidationBox
 import com.majasociet.nafusitemobileapp.shared.utils.ToastUtils
-import com.majasociet.nafusitemobileapp.shared.utils.ValidationUtils
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
-import kotlinx.coroutines.flow.collectLatest
 
 /**
  * Data and callbacks for the stateless password setup layout.
@@ -48,71 +41,66 @@ data class PasswordSetupContentState(
 )
 
 /**
- * Stateful wrapper: reads state from ViewModel and maps to UI state.
- * @param basicInfo - basic registration info
- * @param selectedPreferences - selected preferences
- * @param authViewModel - auth view model
- * @param navigateLogin - navigate to login screen
+ * Registration step 3: password and confirmation. The values live in the ViewModel, which also creates the account.
+ *
+ * @param viewModel the registration form
+ * @param navigateLogin called once the account is created
  */
 @Composable
 fun PasswordSetupScreen(
-    basicInfo: BasicRegistrationInfo,
-    selectedPreferences: List<String>,
-    authViewModel: AuthViewModel,
+    viewModel: RegistrationViewModel,
     navigateLogin: () -> Unit
 ) {
-    var password by remember { mutableStateOf("") }
-    var confirmPassword by remember { mutableStateOf("") }
-
-    var passwordError by remember { mutableStateOf("") }
-    var confirmPasswordError by remember { mutableStateOf("") }
-
-    val isFormValid = ValidationUtils.isValidPassword(password) &&
-            password.isNotEmpty() &&
-            password == confirmPassword &&
-            confirmPassword.isNotEmpty()
-
-    val authState = authViewModel.state.collectAsStateWithLifecycle().value
+    val state = viewModel.state.collectAsStateWithLifecycle().value
     val context = LocalContext.current
 
-    /**
-     * Validates the password and confirmation and, when valid, submits the registration.
-     */
-    fun submitPassword() {
-        authViewModel.registerUser(
-            email = basicInfo.email,
-            password = password,
-            firstName = basicInfo.firstName,
-            lastName = basicInfo.lastName,
-            dateOfBirth = basicInfo.dateOfBirth,
-            selectedPreferences = selectedPreferences,
-        )
-    }
-
-    CollectEffects(authViewModel.effects) { effect ->
+    CollectEffects(viewModel.effects) { effect ->
         when (effect) {
-            is AuthEffect.Registered -> navigateLogin()
-            is AuthEffect.RegistrationFailed -> ToastUtils.show(context, effect.message)
+            is RegistrationEffect.Registered -> navigateLogin()
+            is RegistrationEffect.RegistrationFailed -> ToastUtils.show(context, effect.message)
             else -> Unit
         }
     }
 
-    val contentState = PasswordSetupContentState(
-        password = password,
-        confirmPassword = confirmPassword,
-        passwordError = passwordError,
-        confirmPasswordError = confirmPasswordError,
-        onPasswordChange = { password = it },
-        onConfirmPasswordChange = { confirmPassword = it }
+    PasswordSetupScreenContent(
+        state = state,
+        onPasswordChange = viewModel::onPasswordChange,
+        onConfirmPasswordChange = viewModel::onConfirmPasswordChange,
+        onSubmit = viewModel::submitRegistration,
     )
+}
 
+/**
+ * Stateless layout of registration step 3 with its Register button.
+ *
+ * @param state the typed passwords and messages
+ * @param onPasswordChange called when the password changes
+ * @param onConfirmPasswordChange called when the confirmation changes
+ * @param onSubmit called when the user taps the button
+ */
+@Composable
+fun PasswordSetupScreenContent(
+    state: RegistrationState,
+    onPasswordChange: (String) -> Unit,
+    onConfirmPasswordChange: (String) -> Unit,
+    onSubmit: () -> Unit,
+) {
     AuthOnboardingScaffold(
         currentStep = 3,
-        bottomAction = { submitPassword() },
-        isButtonLoading = authState.isLoading,
-        canProceed = isFormValid,
+        bottomAction = onSubmit,
+        isButtonLoading = state.isLoading,
+        canProceed = state.passwordReady,
         content = {
-            PasswordSetupContent(state = contentState)
+            PasswordSetupContent(
+                state = PasswordSetupContentState(
+                    password = state.password,
+                    confirmPassword = state.confirmPassword,
+                    passwordError = "",
+                    confirmPasswordError = state.confirmPasswordError,
+                    onPasswordChange = onPasswordChange,
+                    onConfirmPasswordChange = onConfirmPasswordChange
+                )
+            )
         }
     )
 }

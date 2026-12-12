@@ -37,61 +37,6 @@ class AuthViewModel @Inject constructor(
     val effects: Flow<AuthEffect> = _effects.flow
 
     /**
-     * Register user
-     * @param email - user email
-     * @param firstName - user first name
-     * @param lastName - user last name
-     * @param dateOfBirth - user date of birth
-     * @param password - user password
-     */
-    fun registerUser(
-        email:String,
-        firstName:String,
-        lastName: String,
-        dateOfBirth:String,
-        password:String,
-        selectedPreferences: List<String>
-    ){
-        //Show loader
-        _state.update {
-            it.copy(
-                isLoading = true
-            )
-        }
-
-        viewModelScope.launch {
-            val result = authRepository.registerNewUser(
-                email = email,
-                firstName = firstName,
-                lastName = lastName,
-                dateOfBirth = dateOfBirth,
-                password = password,
-                preferences = selectedPreferences
-            )
-
-            result.onSuccess {
-                _state.update {
-                    it.copy(
-                      isLoading = false
-                    )
-                }
-                _effects.send(AuthEffect.Registered)
-            }
-
-            result.onFailure { exception ->
-                Timber.e(exception, "Auth request failed")
-                _state.update {
-                    it.copy(
-                        isLoading = false
-                    )
-                }
-                _effects.send(AuthEffect.RegistrationFailed(exception.userMessage))
-
-            }
-        }
-    }
-
-    /**
      * Updates the typed email, clears its message, and remembers it across process death.
      * @param email text in the email field
      */

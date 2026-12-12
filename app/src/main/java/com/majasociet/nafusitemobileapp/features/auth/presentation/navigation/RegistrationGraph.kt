@@ -4,8 +4,6 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
-import androidx.navigation.toRoute
-import com.majasociet.nafusitemobileapp.features.auth.domain.model.BasicRegistrationInfo
 import com.majasociet.nafusitemobileapp.features.auth.presentation.screen.AppSplashScreen
 import com.majasociet.nafusitemobileapp.features.auth.presentation.screen.BasicInfoRegistrationScreen
 import com.majasociet.nafusitemobileapp.features.auth.presentation.screen.PasswordSetupScreen
@@ -16,8 +14,12 @@ import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.Aut
 import com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel.ProfileViewModel
 import com.majasociet.nafusitemobileapp.navigation.RegistrationGraph
 import com.majasociet.nafusitemobileapp.navigation.Screen
-import com.majasociet.nafusitemobileapp.navigation.CustomNavTypes
-import kotlin.reflect.typeOf
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.compose.composable
+import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.RegistrationViewModel
 
 /**
  * Adds the registration flow to the nav graph: welcome, basic info, preference selection, password setup and login.
@@ -59,55 +61,41 @@ fun NavGraphBuilder.registrationGraph(
             )
         }
 
-        composable<Screen.BasicInfoRegistrationScreen> {
+        composable<Screen.BasicInfoRegistrationScreen> { stepEntry ->
             BasicInfoRegistrationScreen(
-                //Pass BasicInfo details to UserPreferenceSelectionScreen
-                onNextClick = { basicInfo ->
-                        navController.navigate(Screen.UserPreferenceSelectionScreen(
-                            registrationInfo = basicInfo
-                        ))
-
-                }
+                viewModel = rememberRegistrationViewModel(navController, stepEntry),
+                navigateNext = { navController.navigate(Screen.UserPreferenceSelectionScreen) }
             )
         }
 
-        composable<Screen.UserPreferenceSelectionScreen>(
-            typeMap = mapOf(typeOf<BasicRegistrationInfo>() to CustomNavTypes.BasicRegistrationInfoType)
-        ) { backStackEntry ->
-            //Extract incoming data class args using toRoute()
-            val args = backStackEntry.toRoute<Screen.UserPreferenceSelectionScreen>()
-            val basicInfo = args.registrationInfo
-
+        composable<Screen.UserPreferenceSelectionScreen> { stepEntry ->
             UserPreferenceSelectionScreen(
-               onPreferenceConfirm = { preferences ->
-                   navController.navigate(Screen.PasswordSetupScreen(
-                       selectedPreferences = preferences,
-                       registrationInfo = basicInfo
-                   ))
-               }
-
-
+                viewModel = rememberRegistrationViewModel(navController, stepEntry),
+                navigateNext = { navController.navigate(Screen.PasswordSetupScreen) }
             )
         }
 
-        composable<Screen.PasswordSetupScreen>(
-            typeMap = mapOf(
-                typeOf<BasicRegistrationInfo>() to CustomNavTypes.BasicRegistrationInfoType,
-                typeOf<List<String>>() to CustomNavTypes.StringListType
-            )
-        ) { backStackEntry ->
-            val args = backStackEntry.toRoute<Screen.PasswordSetupScreen>()
-            val basicInfo = args.registrationInfo
-            val selectedPreferences = args.selectedPreferences
-
+        composable<Screen.PasswordSetupScreen> { stepEntry ->
             PasswordSetupScreen(
-                basicInfo = basicInfo,
-                selectedPreferences = selectedPreferences,
-                navigateLogin = {
-                    navController.navigate(Screen.LoginScreen)
-                },
-                authViewModel = authViewModel
+                viewModel = rememberRegistrationViewModel(navController, stepEntry),
+                navigateLogin = { navController.navigate(Screen.LoginScreen) }
             )
         }
     }
+}
+
+/**
+ * The one registration ViewModel shared by every step. It is tied to the registration graph, not to a single
+ * step, so going back keeps what was typed and no step needs navigation arguments.
+ *
+ * @param navController controller that owns the graph
+ * @param stepEntry the back stack entry of the step being shown
+ */
+@Composable
+private fun rememberRegistrationViewModel(
+    navController: NavHostController,
+    stepEntry: NavBackStackEntry
+): RegistrationViewModel {
+    val graphEntry = remember(stepEntry) { navController.getBackStackEntry<RegistrationGraph>() }
+    return hiltViewModel(graphEntry)
 }

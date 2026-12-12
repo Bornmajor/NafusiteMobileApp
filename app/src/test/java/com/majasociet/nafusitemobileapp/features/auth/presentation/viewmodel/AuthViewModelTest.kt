@@ -47,50 +47,6 @@ class AuthViewModelTest {
     }
 
     @Test
-    fun `registerUser success should emit SubmitRegistrationSuccess event`() = runTest {
-        // Given
-        val email = "test@example.com"
-        val firstName = "John"
-        val lastName = "Doe"
-        val dob = "1990-01-01"
-        val password = "password123"
-        val preferences = listOf("Tech", "Science")
-
-        coEvery {
-            authRepository.registerNewUser(email, firstName, lastName, dob, password, preferences)
-        } returns Result.success(Unit)
-
-        // When & Then
-        viewModel.effects.test {
-            viewModel.registerUser(email, firstName, lastName, dob, password, preferences)
-            val event = awaitItem()
-            assert(event is AuthEffect.Registered)
-        }
-
-        viewModel.state.test {
-            // Initial state
-            assertEquals(false, awaitItem().isLoading)
-        }
-    }
-
-    @Test
-    fun `registerUser failure should emit SubmitRegistrationFailure event`() = runTest {
-        // Given
-        val errorMessage = "Registration failed"
-        coEvery {
-            authRepository.registerNewUser(any(), any(), any(), any(), any(), any())
-        } returns Result.failure(UserFacingException(errorMessage))
-
-        // When & Then
-        viewModel.effects.test {
-            viewModel.registerUser("test@example.com", "John", "Doe", "1990-01-01", "password", emptyList())
-            val event = awaitItem()
-            assert(event is AuthEffect.RegistrationFailed)
-            assertEquals(errorMessage, (event as AuthEffect.RegistrationFailed).message)
-        }
-    }
-
-    @Test
     fun `loginUser success should update state and emit SubmitLoginSuccess event`() = runTest {
         // Given
         val email = "test@example.com"
