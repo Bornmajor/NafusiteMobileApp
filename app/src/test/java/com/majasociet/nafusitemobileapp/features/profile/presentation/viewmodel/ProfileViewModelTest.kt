@@ -3,7 +3,7 @@ package com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel
 import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
 import android.net.Uri
 import app.cash.turbine.test
-import com.majasociet.nafusitemobileapp.features.profile.domain.models.User
+import com.majasociet.nafusitemobileapp.features.profile.domain.model.User
 import com.majasociet.nafusitemobileapp.features.profile.domain.repository.ProfileRepository
 import io.mockk.coEvery
 import io.mockk.mockk

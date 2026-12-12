@@ -10,8 +10,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
-import com.majasociet.nafusitemobileapp.features.carts.presentation.viewmodel.CartQuickViewModel
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
+import com.majasociet.nafusitemobileapp.features.cart.presentation.viewmodel.CartQuickViewModel
 import com.majasociet.nafusitemobileapp.features.products.presentation.components.ProductGrid
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.CategoryProductsState
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.CategoryProductsViewModel

@@ -4,8 +4,8 @@ import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.majasociet.nafusitemobileapp.features.carts.domain.model.MAX_CART_QUANTITY
-import com.majasociet.nafusitemobileapp.features.carts.domain.repository.CartRepository
+import com.majasociet.nafusitemobileapp.features.cart.domain.model.MAX_CART_QUANTITY
+import com.majasociet.nafusitemobileapp.features.cart.domain.repository.CartRepository
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import com.majasociet.nafusitemobileapp.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel

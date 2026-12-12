@@ -1,7 +1,7 @@
 package com.majasociet.nafusitemobileapp.features.products.domain.search
 
-import com.majasociet.nafusitemobileapp.features.products.domain.models.Category
-import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Category
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

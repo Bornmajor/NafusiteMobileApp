@@ -42,8 +42,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.majasociet.nafusitemobileapp.R
-import com.majasociet.nafusitemobileapp.features.carts.domain.model.MAX_CART_QUANTITY
-import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
+import com.majasociet.nafusitemobileapp.features.cart.domain.model.MAX_CART_QUANTITY
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 import com.majasociet.nafusitemobileapp.features.products.presentation.components.LikeButton
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductDetailState
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductDetailViewModel

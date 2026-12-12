@@ -6,7 +6,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
-import com.majasociet.nafusitemobileapp.features.auth.domain.models.BasicRegistrationInfo
+import com.majasociet.nafusitemobileapp.features.auth.domain.model.BasicRegistrationInfo
 import com.majasociet.nafusitemobileapp.features.auth.presentation.AppSplashScreen
 import com.majasociet.nafusitemobileapp.features.auth.presentation.BasicInfoRegistrationScreen
 import com.majasociet.nafusitemobileapp.features.auth.presentation.PasswordSetupScreen

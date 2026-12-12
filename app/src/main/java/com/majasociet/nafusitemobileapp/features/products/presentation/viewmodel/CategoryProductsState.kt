@@ -1,6 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel
 
-import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 
 /**
  * UI State for the products of a single category.

@@ -3,7 +3,7 @@ package com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmode
 import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import com.majasociet.nafusitemobileapp.features.wishlist.domain.repository.WishlistRepository
 import dagger.hilt.android.lifecycle.HiltViewModel

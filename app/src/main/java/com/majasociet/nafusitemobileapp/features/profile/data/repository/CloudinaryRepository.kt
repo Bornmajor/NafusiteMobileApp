@@ -7,7 +7,7 @@ import javax.inject.Inject
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import android.net.Uri
-import com.majasociet.nafusitemobileapp.features.profile.data.remote.api.CloudinaryApiService
+import com.majasociet.nafusitemobileapp.features.profile.data.service.CloudinaryService
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
@@ -21,7 +21,7 @@ import java.io.FileOutputStream
  * @param context The application context.
  */
 class CloudinaryRepository @Inject constructor(
-    private val cloudinaryApiService: CloudinaryApiService,
+    private val cloudinaryApiService: CloudinaryService,
     @ApplicationContext private val context: Context
 ) {
     companion object {

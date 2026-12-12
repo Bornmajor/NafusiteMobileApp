@@ -1,7 +1,7 @@
 package com.majasociet.nafusitemobileapp.features.profile.domain.repository
 
 import android.net.Uri
-import com.majasociet.nafusitemobileapp.features.profile.domain.models.User
+import com.majasociet.nafusitemobileapp.features.profile.domain.model.User
 
 /**
  * Reads and updates the user's profile and uploads profile pictures. Failures are returned as [Result.failure] rather than thrown.

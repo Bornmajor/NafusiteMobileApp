@@ -1,7 +1,7 @@
 package com.majasociet.nafusitemobileapp.features.products.domain.search
 
-import com.majasociet.nafusitemobileapp.features.products.domain.models.Category
-import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Category
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 
 /**
  * Finds products that match every word of [query] in their name, description or category title.

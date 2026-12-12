@@ -10,11 +10,11 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthViewModel
-import com.majasociet.nafusitemobileapp.features.carts.presentation.viewmodel.CartQuickViewModel
+import com.majasociet.nafusitemobileapp.features.cart.presentation.viewmodel.CartQuickViewModel
 import com.majasociet.nafusitemobileapp.features.home.presentation.components.CategoryGroup
 import com.majasociet.nafusitemobileapp.features.home.presentation.components.HorizontalScrollableCategory
-import com.majasociet.nafusitemobileapp.features.products.domain.models.Category
-import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Category
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductsState
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductsViewModel
 import com.majasociet.nafusitemobileapp.shared.components.AppLoaderUI

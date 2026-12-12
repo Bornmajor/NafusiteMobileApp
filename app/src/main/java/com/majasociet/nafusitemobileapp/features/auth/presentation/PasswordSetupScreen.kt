@@ -15,7 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.majasociet.nafusitemobileapp.features.auth.domain.models.BasicRegistrationInfo
+import com.majasociet.nafusitemobileapp.features.auth.domain.model.BasicRegistrationInfo
 import com.majasociet.nafusitemobileapp.features.auth.presentation.components.AuthOnboardingScaffold
 import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthViewModel
 import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.UIEvent

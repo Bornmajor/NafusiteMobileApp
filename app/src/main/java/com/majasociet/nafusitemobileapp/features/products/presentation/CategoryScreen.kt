@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.majasociet.nafusitemobileapp.R
-import com.majasociet.nafusitemobileapp.features.products.domain.models.Category
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Category
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.CategoriesState
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.CategoriesViewModel
 import com.majasociet.nafusitemobileapp.shared.components.AppButton
