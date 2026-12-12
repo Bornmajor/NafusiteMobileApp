@@ -1,4 +1,4 @@
-package com.majasociet.nafusitemobileapp.features.products.presentation
+package com.majasociet.nafusitemobileapp.features.products.presentation.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

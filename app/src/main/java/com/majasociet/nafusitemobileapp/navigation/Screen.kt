@@ -116,7 +116,7 @@ sealed class Screen(
      * Cart tab.
      */
     @Serializable
-    object CartProductsScreen: Screen(
+    object CartScreen: Screen(
         label = "Cart",
         iconRes = R.drawable.baseline_shopping_cart_24
     )
@@ -157,7 +157,7 @@ sealed class Screen(
      * @param categoryTitle title shown in the top bar
      */
     @Serializable
-    data class ListProductsByCategoryScreen(
+    data class CategoryProductsScreen(
         val categoryId: String,
         val categoryTitle: String
     )

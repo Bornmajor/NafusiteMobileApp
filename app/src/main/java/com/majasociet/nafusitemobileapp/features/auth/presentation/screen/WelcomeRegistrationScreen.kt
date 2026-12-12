@@ -1,4 +1,4 @@
-package com.majasociet.nafusitemobileapp.features.auth.presentation
+package com.majasociet.nafusitemobileapp.features.auth.presentation.screen
 
 import android.net.Uri
 import androidx.compose.foundation.background

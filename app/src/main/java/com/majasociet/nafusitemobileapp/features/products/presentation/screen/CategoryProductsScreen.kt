@@ -1,84 +1,83 @@
-package com.majasociet.nafusitemobileapp.features.wishlist.presentation
+package com.majasociet.nafusitemobileapp.features.products.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 import com.majasociet.nafusitemobileapp.features.cart.presentation.viewmodel.CartQuickViewModel
 import com.majasociet.nafusitemobileapp.features.products.presentation.components.ProductGrid
-import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel.WishlistState
+import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.CategoryProductsState
+import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.CategoryProductsViewModel
 import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel.WishlistViewModel
+import com.majasociet.nafusitemobileapp.shared.components.MessageToasts
 import com.majasociet.nafusitemobileapp.shared.components.AppButton
 import com.majasociet.nafusitemobileapp.shared.components.AppLoaderUI
-import com.majasociet.nafusitemobileapp.shared.components.BottomTabScreenScaffold
+import com.majasociet.nafusitemobileapp.shared.components.BackNavScaffold
 import com.majasociet.nafusitemobileapp.shared.components.ErrorMessage
-import com.majasociet.nafusitemobileapp.shared.components.MessageToasts
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 
 /**
- * The wishlist tab: the products the signed-in user saved.
+ * Lists the products of one category in a grid.
  */
 @Composable
-fun WishListScreen(
-    navigateToSearch: () -> Unit,
-    navigateToProfile: () -> Unit,
+fun CategoryProductsScreen(
+    navigateBack: () -> Unit,
     navigateToProduct: (Product) -> Unit,
-    viewModel: WishlistViewModel = hiltViewModel(),
+    viewModel: CategoryProductsViewModel = hiltViewModel(),
+    wishlistViewModel: WishlistViewModel = hiltViewModel(),
     cartViewModel: CartQuickViewModel = hiltViewModel(),
-    navigateToCart: () -> Unit = {},
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle().value
+    val wishlistState = wishlistViewModel.state.collectAsStateWithLifecycle().value
 
-    MessageToasts(viewModel.messages)
+    MessageToasts(wishlistViewModel.messages)
     MessageToasts(cartViewModel.messages)
 
-    BottomTabScreenScaffold(
-        navigateToProfile = navigateToProfile,
-        navigateToSearch = navigateToSearch,
-        title = "Wishlist",
-        navigateToCart = navigateToCart,
-        content = {
-            WishlistContent(
-                state = state,
-                onRetry = viewModel::loadCatalog,
-                onSelectProduct = navigateToProduct,
-                onToggleLike = { product -> viewModel.toggle(product.id) },
-                onAddToCart = { product -> cartViewModel.add(product.id) }
-            )
-        }
-    )
+    BackNavScaffold(
+        title = state.categoryTitle,
+        navigateBack = navigateBack
+    ) {
+        CategoryProductsContent(
+            state = state,
+            onRetry = viewModel::load,
+            onSelectProduct = navigateToProduct,
+            likedIds = wishlistState.likedIds,
+            onToggleLike = { product -> wishlistViewModel.toggle(product.id) },
+            onAddToCart = { product -> cartViewModel.add(product.id) }
+        )
+    }
 }
 
 /**
- * Stateless wishlist layout: a loader, an error with retry, an empty message or the product grid.
+ * Stateless layout: a loader, an error with retry, an empty message or the product grid.
  *
- * @param state wishlist state to display
+ * @param state products state to display
  * @param onRetry called when the user taps "Try again"
  * @param onSelectProduct called when a product is tapped
+ * @param likedIds ids of wishlisted products
  * @param onToggleLike called when a heart is tapped
  * @param onAddToCart called when a cart icon is tapped
  */
 @Composable
-fun WishlistContent(
-    state: WishlistState,
+fun CategoryProductsContent(
+    state: CategoryProductsState,
     onRetry: () -> Unit,
     onSelectProduct: (Product) -> Unit,
-    onToggleLike: (Product) -> Unit,
+    likedIds: Set<String> = emptySet(),
+    onToggleLike: (Product) -> Unit = {},
     onAddToCart: (Product) -> Unit = {},
 ) {
     when {
         state.isLoading -> AppLoaderUI(
             modifier = Modifier.fillMaxSize(),
-            message = "Loading your wishlist..."
+            message = "Loading products..."
         )
 
         state.error != null -> Column(
@@ -91,25 +90,20 @@ fun WishlistContent(
         }
 
         state.products.isEmpty() -> Column(
-            modifier = Modifier.fillMaxSize().padding(AppTheme.spacing.large),
+            modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "Your wishlist is empty",
-                style = MaterialTheme.typography.titleMedium
-            )
-            Text(
-                text = "Tap the heart on a product to save it here.",
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center
+                text = "No products in this category yet",
+                style = MaterialTheme.typography.bodyLarge
             )
         }
 
         else -> ProductGrid(
             products = state.products,
             onSelectProduct = onSelectProduct,
-            likedIds = state.likedIds,
+            likedIds = likedIds,
             onToggleLike = onToggleLike,
             onAddToCart = onAddToCart,
             modifier = Modifier.fillMaxSize()

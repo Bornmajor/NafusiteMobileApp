@@ -11,7 +11,7 @@ import com.majasociet.nafusitemobileapp.features.products.navigation.productsGra
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductsViewModel
 import com.majasociet.nafusitemobileapp.features.profile.navigation.profileGraph
 import com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel.ProfileViewModel
-import com.majasociet.nafusitemobileapp.features.search.presentation.SearchScreen
+import com.majasociet.nafusitemobileapp.features.search.presentation.screen.SearchScreen
 
 
 /**

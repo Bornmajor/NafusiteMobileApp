@@ -5,12 +5,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.navigation
-import com.majasociet.nafusitemobileapp.features.profile.presentation.ProfileMainScreen
+import com.majasociet.nafusitemobileapp.features.profile.presentation.screen.ProfileMainScreen
 import com.majasociet.nafusitemobileapp.navigation.ProfileGraph
 import com.majasociet.nafusitemobileapp.navigation.Screen
 import androidx.navigation.compose.composable
 import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthViewModel
-import com.majasociet.nafusitemobileapp.features.profile.presentation.UpdateProfileScreen
+import com.majasociet.nafusitemobileapp.features.profile.presentation.screen.UpdateProfileScreen
 import com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel.ProfileViewModel
 
 

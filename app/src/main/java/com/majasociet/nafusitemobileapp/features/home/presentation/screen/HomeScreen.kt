@@ -1,4 +1,4 @@
-package com.majasociet.nafusitemobileapp.features.home.presentation
+package com.majasociet.nafusitemobileapp.features.home.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize

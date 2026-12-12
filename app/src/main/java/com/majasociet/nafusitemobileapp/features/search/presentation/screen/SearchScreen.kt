@@ -1,4 +1,4 @@
-package com.majasociet.nafusitemobileapp.features.search.presentation
+package com.majasociet.nafusitemobileapp.features.search.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

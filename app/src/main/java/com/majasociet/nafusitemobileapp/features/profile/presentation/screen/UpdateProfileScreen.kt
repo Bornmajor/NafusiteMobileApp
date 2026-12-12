@@ -1,4 +1,4 @@
-package com.majasociet.nafusitemobileapp.features.profile.presentation
+package com.majasociet.nafusitemobileapp.features.profile.presentation.screen
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult

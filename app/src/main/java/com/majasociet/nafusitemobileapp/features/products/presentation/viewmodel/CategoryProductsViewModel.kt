@@ -24,9 +24,9 @@ class CategoryProductsViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val categoryId: String =
-        savedStateHandle[Screen.ListProductsByCategoryScreen::categoryId.name] ?: ""
+        savedStateHandle[Screen.CategoryProductsScreen::categoryId.name] ?: ""
     private val categoryTitle: String =
-        savedStateHandle[Screen.ListProductsByCategoryScreen::categoryTitle.name] ?: ""
+        savedStateHandle[Screen.CategoryProductsScreen::categoryTitle.name] ?: ""
 
     private val _state = MutableStateFlow(CategoryProductsState(categoryTitle = categoryTitle))
     val state = _state.asStateFlow()

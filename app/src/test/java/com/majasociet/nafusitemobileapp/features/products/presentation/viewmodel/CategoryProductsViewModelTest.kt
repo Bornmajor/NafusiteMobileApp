@@ -33,8 +33,8 @@ class CategoryProductsViewModelTest {
 
     private fun savedState() = SavedStateHandle(
         mapOf(
-            Screen.ListProductsByCategoryScreen::categoryId.name to "rings",
-            Screen.ListProductsByCategoryScreen::categoryTitle.name to "Rings"
+            Screen.CategoryProductsScreen::categoryId.name to "rings",
+            Screen.CategoryProductsScreen::categoryTitle.name to "Rings"
         )
     )
 

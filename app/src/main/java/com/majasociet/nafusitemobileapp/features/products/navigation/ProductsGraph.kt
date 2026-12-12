@@ -4,9 +4,9 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
-import com.majasociet.nafusitemobileapp.features.products.presentation.CategoryScreen
-import com.majasociet.nafusitemobileapp.features.products.presentation.ListProductsByCategoryScreen
-import com.majasociet.nafusitemobileapp.features.products.presentation.ProductDetailScreen
+import com.majasociet.nafusitemobileapp.features.products.presentation.screen.CategoryScreen
+import com.majasociet.nafusitemobileapp.features.products.presentation.screen.CategoryProductsScreen
+import com.majasociet.nafusitemobileapp.features.products.presentation.screen.ProductDetailScreen
 import com.majasociet.nafusitemobileapp.navigation.ProductsGraph
 import com.majasociet.nafusitemobileapp.navigation.Screen
 
@@ -27,7 +27,7 @@ fun NavGraphBuilder.productsGraph(
                 navigateBack = { navController.popBackStack() },
                 navigateToCategory = { category ->
                     navController.navigate(
-                        Screen.ListProductsByCategoryScreen(
+                        Screen.CategoryProductsScreen(
                             categoryId = category.id,
                             categoryTitle = category.title
                         )
@@ -35,8 +35,8 @@ fun NavGraphBuilder.productsGraph(
                 }
             )
         }
-        composable<Screen.ListProductsByCategoryScreen> {
-            ListProductsByCategoryScreen(
+        composable<Screen.CategoryProductsScreen> {
+            CategoryProductsScreen(
                 navigateBack = { navController.popBackStack() },
                 navigateToProduct = { product ->
                     navController.navigate(Screen.ProductDetailScreen(product.id))
@@ -47,7 +47,7 @@ fun NavGraphBuilder.productsGraph(
             ProductDetailScreen(
                 navigateBack = { navController.popBackStack() },
                 navigateToCart = {
-                    navController.navigate(Screen.CartProductsScreen) {
+                    navController.navigate(Screen.CartScreen) {
                         popUpTo(navController.graph.startDestinationId) { saveState = true }
                         launchSingleTop = true
                         restoreState = true

@@ -1,4 +1,4 @@
-package com.majasociet.nafusitemobileapp.features.cart.presentation
+package com.majasociet.nafusitemobileapp.features.cart.presentation.screen
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +41,7 @@ import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
  * The cart tab: products the signed-in user added, with quantity controls and a total.
  */
 @Composable
-fun CartProductsScreen(
+fun CartScreen(
     navigateToSearch: () -> Unit,
     navigateToProfile: () -> Unit,
     navigateToProduct: (Product) -> Unit,

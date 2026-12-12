@@ -1,4 +1,4 @@
-package com.majasociet.nafusitemobileapp.features.auth.presentation
+package com.majasociet.nafusitemobileapp.features.auth.presentation.screen
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
