@@ -57,7 +57,8 @@ class ProfileViewModel @Inject constructor(
                 _state.update {
                     it.copy(
                         isLoading = false,
-                        user = fetchedUser
+                        user = fetchedUser,
+                        form = ProfileForm(firstName = fetchedUser.firstName, lastName = fetchedUser.lastName)
                     )
                 }
             }.onFailure { exception ->
@@ -73,11 +74,35 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
+    /** @param value text in the first name field */
+    fun onFirstNameChange(value: String) = _state.update { it.copy(form = it.form.copy(firstName = value)) }
+
+    /** @param value text in the last name field */
+    fun onLastNameChange(value: String) = _state.update { it.copy(form = it.form.copy(lastName = value)) }
+
+    /** @param uri the photo picked from the gallery */
+    fun onImagePicked(uri: Uri) = _state.update { it.copy(form = it.form.copy(imageUri = uri)) }
+
     /**
-     * Update user profile
-     * @param user - user profile
+     * Saves the typed names and the picked photo onto the loaded profile. Does nothing until the profile is
+     * loaded and both names are filled in.
      */
-    fun updateProfileWithImage(user: User, imageUri: Uri?) {
+    fun saveProfile() {
+        val current = _state.value
+        val loaded = current.user ?: return
+        if (!current.form.canSave) return
+        updateProfileWithImage(
+            user = loaded.copy(firstName = current.form.firstName, lastName = current.form.lastName),
+            imageUri = current.form.imageUri
+        )
+    }
+
+    /**
+     * Uploads the new photo when there is one, then saves the profile.
+     * @param user - user profile with the edited fields
+     * @param imageUri - new photo, null when unchanged
+     */
+    private fun updateProfileWithImage(user: User, imageUri: Uri?) {
         _state.update { it.copy(isLoading = true) }
 
         viewModelScope.launch {
@@ -100,7 +125,7 @@ class ProfileViewModel @Inject constructor(
             val updateResult = profileRepository.updateUserProfile(finalUser)
 
             updateResult.onSuccess {
-                _state.update { it.copy(isLoading = false, user = finalUser) }
+                _state.update { it.copy(isLoading = false, user = finalUser, form = it.form.copy(imageUri = null)) }
                 _effects.send(ProfileEffect.ProfileUpdated)
             }.onFailure { exception ->
                 Timber.e(exception, "Profile request failed")

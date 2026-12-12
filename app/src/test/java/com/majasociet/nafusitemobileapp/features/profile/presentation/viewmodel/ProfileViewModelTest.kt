@@ -7,6 +7,8 @@ import com.majasociet.nafusitemobileapp.features.profile.domain.model.User
 import com.majasociet.nafusitemobileapp.features.profile.domain.repository.ProfileRepository
 import io.mockk.coEvery
 import io.mockk.mockk
+import io.mockk.coVerify
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -73,63 +75,97 @@ class ProfileViewModelTest {
         assertEquals(false, viewModel.state.value.isLoading)
     }
 
-    @Test
-    fun `updateProfileWithImage without image success`() = runTest {
-        // Given
-        val user = User(id = "user123", firstName = "John")
-        coEvery { profileRepository.updateUserProfile(user) } returns Result.success(Unit)
+    private fun TestScope.loadUser(user: User) {
+        coEvery { profileRepository.getUserProfile(user.id) } returns Result.success(user)
+        viewModel.getUserProfile(user.id)
+        advanceUntilIdle()
+    }
 
-        // When & Then
+    @Test
+    fun `loading the profile fills the form`() = runTest {
+        loadUser(User(id = "user123", firstName = "John", lastName = "Doe"))
+
+        assertEquals("John", viewModel.state.value.form.firstName)
+        assertEquals("Doe", viewModel.state.value.form.lastName)
+        assertEquals(true, viewModel.state.value.form.canSave)
+    }
+
+    @Test
+    fun `typing updates the form and an empty name disables save`() = runTest {
+        loadUser(User(id = "user123", firstName = "John", lastName = "Doe"))
+
+        viewModel.onFirstNameChange("")
+        assertEquals(false, viewModel.state.value.form.canSave)
+
+        viewModel.onFirstNameChange("Jane")
+        assertEquals("Jane", viewModel.state.value.form.firstName)
+        assertEquals(true, viewModel.state.value.form.canSave)
+    }
+
+    @Test
+    fun `saveProfile without a photo saves the edited names`() = runTest {
+        val user = User(id = "user123", firstName = "John", lastName = "Doe", email = "j@d.com")
+        loadUser(user)
+        val edited = user.copy(firstName = "Jane")
+        coEvery { profileRepository.updateUserProfile(edited) } returns Result.success(Unit)
+
+        viewModel.onFirstNameChange("Jane")
         viewModel.effects.test {
-            viewModel.updateProfileWithImage(user, null)
-            val event = awaitItem()
-            assert(event is ProfileEffect.ProfileUpdated)
+            viewModel.saveProfile()
+            assertEquals(ProfileEffect.ProfileUpdated, awaitItem())
         }
 
-        assertEquals(user, viewModel.state.value.user)
+        assertEquals(edited, viewModel.state.value.user)
         assertEquals(false, viewModel.state.value.isLoading)
     }
 
     @Test
-    fun `updateProfileWithImage with image success`() = runTest {
-        // Given
-        val user = User(id = "user123", firstName = "John")
+    fun `saveProfile with a photo uploads it first and then clears the picked photo`() = runTest {
+        val user = User(id = "user123", firstName = "John", lastName = "Doe")
+        loadUser(user)
         val imageUri: Uri = mockk()
-        val cloudinaryUrl = "https://cloudinary.com/image.jpg"
-        val updatedUser = user.copy(profileImgUrl = cloudinaryUrl)
+        val url = "https://cloudinary.com/image.jpg"
+        val updated = user.copy(profileImgUrl = url)
+        coEvery { profileRepository.uploadProfileImage(imageUri) } returns Result.success(url)
+        coEvery { profileRepository.updateUserProfile(updated) } returns Result.success(Unit)
 
-        coEvery { profileRepository.uploadProfileImage(imageUri) } returns Result.success(cloudinaryUrl)
-        coEvery { profileRepository.updateUserProfile(updatedUser) } returns Result.success(Unit)
-
-        // When & Then
+        viewModel.onImagePicked(imageUri)
         viewModel.effects.test {
-            viewModel.updateProfileWithImage(user, imageUri)
-            val event = awaitItem()
-            assert(event is ProfileEffect.ProfileUpdated)
+            viewModel.saveProfile()
+            assertEquals(ProfileEffect.ProfileUpdated, awaitItem())
         }
 
-        assertEquals(updatedUser, viewModel.state.value.user)
+        assertEquals(updated, viewModel.state.value.user)
+        assertEquals(null, viewModel.state.value.form.imageUri)
+    }
+
+    @Test
+    fun `saveProfile with a failed upload reports the friendly message`() = runTest {
+        val user = User(id = "user123", firstName = "John", lastName = "Doe")
+        loadUser(user)
+        val imageUri: Uri = mockk()
+        coEvery { profileRepository.uploadProfileImage(imageUri) } returns Result.failure(UserFacingException("Upload failed"))
+
+        viewModel.onImagePicked(imageUri)
+        viewModel.effects.test {
+            viewModel.saveProfile()
+            assertEquals(ProfileEffect.UpdateFailed("Upload failed"), awaitItem())
+        }
+
+        assertEquals("Upload failed", viewModel.state.value.error)
         assertEquals(false, viewModel.state.value.isLoading)
     }
 
     @Test
-    fun `updateProfileWithImage image upload failure emits error event`() = runTest {
-        // Given
-        val user = User(id = "user123", firstName = "John")
-        val imageUri: Uri = mockk()
-        val errorMessage = "Upload failed"
+    fun `saveProfile does nothing before the profile is loaded or with an empty name`() = runTest {
+        viewModel.saveProfile()
+        advanceUntilIdle()
+        coVerify(exactly = 0) { profileRepository.updateUserProfile(any()) }
 
-        coEvery { profileRepository.uploadProfileImage(imageUri) } returns Result.failure(UserFacingException(errorMessage))
-
-        // When & Then
-        viewModel.effects.test {
-            viewModel.updateProfileWithImage(user, imageUri)
-            val event = awaitItem()
-            assert(event is ProfileEffect.UpdateFailed)
-            assertEquals(errorMessage, (event as ProfileEffect.UpdateFailed).message)
-        }
-
-        assertEquals(errorMessage, viewModel.state.value.error)
-        assertEquals(false, viewModel.state.value.isLoading)
+        loadUser(User(id = "user123", firstName = "John", lastName = "Doe"))
+        viewModel.onLastNameChange("")
+        viewModel.saveProfile()
+        advanceUntilIdle()
+        coVerify(exactly = 0) { profileRepository.updateUserProfile(any()) }
     }
 }
