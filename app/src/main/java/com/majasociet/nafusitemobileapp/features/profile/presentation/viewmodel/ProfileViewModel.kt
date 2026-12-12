@@ -1,7 +1,7 @@
 package com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel
 
 import timber.log.Timber
-import com.majasociet.nafusitemobileapp.shared.errors.toUserMessage
+import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import android.net.Uri
@@ -66,10 +66,10 @@ class ProfileViewModel @Inject constructor(
                 _profileState.update {
                     it.copy(
                         isLoading = false,
-                        error = exception.toUserMessage("We couldn't load your profile.")
+                        error = exception.userMessage
                     )
                 }
-                _profileEvent.emit(ProfileEvent.FailureFetchProfile(exception.toUserMessage("We couldn't load your profile.")))
+                _profileEvent.emit(ProfileEvent.FailureFetchProfile(exception.userMessage))
             }
         }
     }
@@ -82,43 +82,34 @@ class ProfileViewModel @Inject constructor(
         _profileState.update { it.copy(isLoading = true) }
 
         viewModelScope.launch {
-            try {
-                // 1. If there's a new image, upload it first
-                val finalUser = if (imageUri != null) {
-                    val uploadResult = profileRepository.uploadProfileImage(imageUri)
+            // 1. If there's a new image, upload it first
+            val finalUser = if (imageUri != null) {
+                val uploadResult = profileRepository.uploadProfileImage(imageUri)
 
-                    uploadResult.getOrElse { error ->
-                        _profileState.update { it.copy(isLoading = false, error = error.toUserMessage("We couldn't upload your photo.")) }
-                        _profileEvent.emit(ProfileEvent.FailureProfileUpdate(error.toUserMessage("We couldn't upload your photo.")))
-                        return@launch
-                    }.let { cloudinaryUrl ->
-                        user.copy(profileImgUrl = cloudinaryUrl)
-                    }
-                } else {
-                    user
+                uploadResult.getOrElse { error ->
+                    _profileState.update { it.copy(isLoading = false, error = error.userMessage) }
+                    _profileEvent.emit(ProfileEvent.FailureProfileUpdate(error.userMessage))
+                    return@launch
+                }.let { cloudinaryUrl ->
+                    user.copy(profileImgUrl = cloudinaryUrl)
                 }
+            } else {
+                user
+            }
 
-                // 2. Now update Firebase with the user (including new image URL if uploaded)
-                val updateResult = profileRepository.updateUserProfile(finalUser)
+            // 2. Now update Firebase with the user (including new image URL if uploaded)
+            val updateResult = profileRepository.updateUserProfile(finalUser)
 
-                updateResult.onSuccess {
-                    _profileState.update { it.copy(isLoading = false, user = finalUser) }
-                    _profileEvent.emit(ProfileEvent.SuccessProfileUpdate)
-                }.onFailure { exception ->
-                    Timber.e(exception, "Profile request failed")
-                    _profileState.update { it.copy(isLoading = false, error = exception.toUserMessage("We couldn't save your changes.")) }
-                    _profileEvent.emit(ProfileEvent.FailureProfileUpdate(exception.toUserMessage("We couldn't save your changes.")))
-                }
-
-            } catch (e: Exception) {
-                Timber.e(e, "Profile update failed")
-                _profileState.update { it.copy(isLoading = false, error = e.toUserMessage("We couldn't save your changes.")) }
-                _profileEvent.emit(ProfileEvent.FailureProfileUpdate(e.toUserMessage("We couldn't save your changes.")))
+            updateResult.onSuccess {
+                _profileState.update { it.copy(isLoading = false, user = finalUser) }
+                _profileEvent.emit(ProfileEvent.SuccessProfileUpdate)
+            }.onFailure { exception ->
+                Timber.e(exception, "Profile request failed")
+                _profileState.update { it.copy(isLoading = false, error = exception.userMessage) }
+                _profileEvent.emit(ProfileEvent.FailureProfileUpdate(exception.userMessage))
             }
         }
     }
-
-
 }
 
 /**

@@ -1,6 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel
 
-import com.majasociet.nafusitemobileapp.shared.errors.toUserMessage
+import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -58,7 +58,7 @@ class ProductDetailViewModel @Inject constructor(
                 .onSuccess { _messages.emit("Added to cart") }
                 .onFailure { exception ->
                     Timber.e(exception, "Failed to add $productId to the cart")
-                    _messages.emit(exception.toUserMessage("Couldn't add to your cart."))
+                    _messages.emit(exception.userMessage)
                 }
         }
     }

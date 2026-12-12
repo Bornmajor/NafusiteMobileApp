@@ -21,28 +21,55 @@ internal const val NO_ACCESS_MESSAGE = "You don't have access to that."
 internal const val NOT_AVAILABLE_MESSAGE = "That item is no longer available."
 
 /**
- * Turns any exception into text that is safe and friendly to show to a user.
- * Firebase and network errors are mapped to fixed messages, [UserFacingException]s keep their own
- * message, and everything else falls back to [fallback]. The raw exception is never shown, so log it
- * separately (for example with Timber) before calling this.
+ * Turns any exception into a [UserFacingException] with a friendly message and an [ErrorKind].
+ * Firebase and network errors are mapped to fixed messages, a [UserFacingException] is returned unchanged,
+ * and everything else gets [fallback]. The raw exception is kept as the cause for logging and is never
+ * shown.
  *
  * Wrong password and unknown account share one message on purpose, so the app does not reveal which
  * emails have accounts.
  *
  * @param fallback message for errors that have no specific mapping
+ * @return an exception that is safe to show to a user
+ */
+fun Throwable.toUserFacing(fallback: String = GENERIC_ERROR_MESSAGE): UserFacingException = when (this) {
+    is UserFacingException ->
+        if (message.isNullOrBlank()) UserFacingException(fallback, kind, this) else this
+    // Must come before the credentials case: a weak password is a kind of invalid credential
+    is FirebaseAuthWeakPasswordException ->
+        UserFacingException(WEAK_PASSWORD_MESSAGE, ErrorKind.WeakPassword, this)
+    is FirebaseAuthInvalidCredentialsException,
+    is FirebaseAuthInvalidUserException ->
+        UserFacingException(INVALID_LOGIN_MESSAGE, ErrorKind.InvalidCredentials, this)
+    is FirebaseAuthUserCollisionException ->
+        UserFacingException(EMAIL_TAKEN_MESSAGE, ErrorKind.EmailTaken, this)
+    is FirebaseTooManyRequestsException ->
+        UserFacingException(TOO_MANY_ATTEMPTS_MESSAGE, ErrorKind.TooManyAttempts, this)
+    is FirebaseNetworkException, is IOException ->
+        UserFacingException(NO_CONNECTION_MESSAGE, ErrorKind.Network, this)
+    is NoSuchElementException ->
+        UserFacingException(NOT_AVAILABLE_MESSAGE, ErrorKind.NotFound, this)
+    is DatabaseException ->
+        if (message?.contains("permission", ignoreCase = true) == true) {
+            UserFacingException(NO_ACCESS_MESSAGE, ErrorKind.NoAccess, this)
+        } else {
+            UserFacingException(fallback, ErrorKind.Unknown, this)
+        }
+    else -> UserFacingException(fallback, ErrorKind.Unknown, this)
+}
+
+/**
+ * Same as [toUserFacing] but returns only the text.
+ *
+ * @param fallback message for errors that have no specific mapping
  * @return a user-facing message
  */
-fun Throwable.toUserMessage(fallback: String = GENERIC_ERROR_MESSAGE): String = when (this) {
-    is UserFacingException -> message?.takeIf { it.isNotBlank() } ?: fallback
-    // Must come before the credentials case: a weak password is a kind of invalid credential
-    is FirebaseAuthWeakPasswordException -> WEAK_PASSWORD_MESSAGE
-    is FirebaseAuthInvalidCredentialsException,
-    is FirebaseAuthInvalidUserException -> INVALID_LOGIN_MESSAGE
-    is FirebaseAuthUserCollisionException -> EMAIL_TAKEN_MESSAGE
-    is FirebaseTooManyRequestsException -> TOO_MANY_ATTEMPTS_MESSAGE
-    is FirebaseNetworkException, is IOException -> NO_CONNECTION_MESSAGE
-    is NoSuchElementException -> NOT_AVAILABLE_MESSAGE
-    is DatabaseException ->
-        if (message?.contains("permission", ignoreCase = true) == true) NO_ACCESS_MESSAGE else fallback
-    else -> fallback
-}
+fun Throwable.toUserMessage(fallback: String = GENERIC_ERROR_MESSAGE): String =
+    toUserFacing(fallback).message ?: fallback
+
+/**
+ * The text to show for a failure that came back from a repository. Repositories already return a
+ * [UserFacingException], so this just reads its message; anything else gets the generic text as a safety net.
+ */
+val Throwable.userMessage: String
+    get() = (this as? UserFacingException)?.message?.takeIf { it.isNotBlank() } ?: GENERIC_ERROR_MESSAGE

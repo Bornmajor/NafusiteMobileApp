@@ -14,6 +14,8 @@ import io.mockk.unmockkStatic
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.test.runTest
+import com.majasociet.nafusitemobileapp.shared.errors.ErrorKind
+import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -107,7 +109,7 @@ class ProductsRepositoryImplTest {
 
         // Then
         assertTrue(result.isFailure)
-        assertEquals("Database error", result.exceptionOrNull()?.message)
+        assertEquals("We couldn't load the products. Please try again.", result.exceptionOrNull()?.message)
     }
 
     @Test
@@ -190,6 +192,7 @@ class ProductsRepositoryImplTest {
 
         // Then
         assertTrue(result.isFailure)
-        assertTrue(result.exceptionOrNull() is NoSuchElementException)
+        assertTrue(result.exceptionOrNull() is UserFacingException)
+        assertEquals(ErrorKind.NotFound, (result.exceptionOrNull() as UserFacingException).kind)
     }
 }

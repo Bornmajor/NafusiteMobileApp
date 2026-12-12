@@ -1,7 +1,7 @@
 package com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel
 
 import timber.log.Timber
-import com.majasociet.nafusitemobileapp.shared.errors.toUserMessage
+import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import androidx.lifecycle.ViewModel
@@ -80,7 +80,7 @@ class AuthViewModel @Inject constructor(
                         isLoading = false
                     )
                 }
-                _uiEvent.emit(UIEvent.SubmitRegistrationFailure(exception.toUserMessage("We couldn't create your account. Please try again.")))
+                _uiEvent.emit(UIEvent.SubmitRegistrationFailure(exception.userMessage))
 
             }
         }
@@ -123,7 +123,7 @@ class AuthViewModel @Inject constructor(
                         isLoading = false
                     )
                 }
-                _uiEvent.emit(UIEvent.SubmitLoginFailure(exception.toUserMessage("We couldn't sign you in. Please try again.")))
+                _uiEvent.emit(UIEvent.SubmitLoginFailure(exception.userMessage))
             }
         }
 

@@ -8,6 +8,8 @@ import com.majasociet.nafusitemobileapp.shared.auth.NotSignedInException
 import com.majasociet.nafusitemobileapp.shared.firebase.observeSnapshots
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import com.majasociet.nafusitemobileapp.shared.errors.mapErrors
+import com.majasociet.nafusitemobileapp.shared.errors.safeCall
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -32,18 +34,15 @@ class WishlistRepositoryImpl @Inject constructor(
                     snapshot.children.mapNotNull { it.key }.toSet()
                 }
             }
-        }
+        }.mapErrors("We couldn't load your wishlist.")
 
-    override suspend fun setWishlisted(productId: String, wishlisted: Boolean): Result<Unit> {
-        val userId = currentUser.currentUserId() ?: return Result.failure(NotSignedInException())
-        return try {
+    override suspend fun setWishlisted(productId: String, wishlisted: Boolean): Result<Unit> =
+        safeCall("We couldn't update your wishlist. Please try again.") {
+            val userId = currentUser.currentUserId() ?: throw NotSignedInException()
             val item = wishlistRef(userId).child(productId)
             if (wishlisted) item.setValue(true).await() else item.removeValue().await()
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
+            Unit
         }
-    }
 
     /**
      * Database location of a user's wishlist.

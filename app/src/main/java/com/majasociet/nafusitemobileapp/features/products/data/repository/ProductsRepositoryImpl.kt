@@ -6,70 +6,49 @@ import com.majasociet.nafusitemobileapp.features.products.data.models.toDomain
 import com.majasociet.nafusitemobileapp.features.products.domain.models.Category
 import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
+import com.majasociet.nafusitemobileapp.shared.errors.ErrorKind
+import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
+import com.majasociet.nafusitemobileapp.shared.errors.safeCall
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
 /**
  * Products repository implementation: every call reads the Realtime Database.
  * There is no caching yet; see docs/TODO.md for the in-memory cache with a Mutex that can be restored.
+ * Failures come back as a user-facing exception with a friendly message.
  * @param database - firebase database
  */
 class ProductsRepositoryImpl @Inject constructor(
     private val database: FirebaseDatabase,
 ): ProductsRepository {
 
-    override suspend fun getCategories(): Result<List<Category>> {
-        return try {
-            // Fetch the snapshot using Coroutine tasks await extension
+    override suspend fun getCategories(): Result<List<Category>> =
+        safeCall("We couldn't load the categories. Please try again.") {
             val snapshot = database.reference.child("categories").get().await()
-            val categoryList = mutableListOf<Category>()
-
-            for (childSnapshot in snapshot.children) {
-                // 1. Parse the inner fields (e.g., title: "Bracelets")
-                val title = childSnapshot.child("title").getValue(String::class.java) ?: ""
-
-                // 2. Grab the actual node key slug ("bracelets", "rings")
-                val id = childSnapshot.key ?: ""
-
-                categoryList.add(Category(id = id, title = title))
+            snapshot.children.map { child ->
+                // The node key is the slug ("bracelets", "rings"); the title is an inner field
+                Category(
+                    id = child.key ?: "",
+                    title = child.child("title").getValue(String::class.java) ?: ""
+                )
             }
-
-            Result.success(categoryList)
-        } catch (e: Exception) {
-            Result.failure(e)
         }
-    }
 
-    override suspend fun getProducts(): Result<List<Product>> {
-        return try {
+    override suspend fun getProducts(): Result<List<Product>> =
+        safeCall("We couldn't load the products. Please try again.") {
             val snapshot = database.reference.child("products").get().await()
-            val productList = mutableListOf<Product>()
-
-            for (childSnapshot in snapshot.children) {
-                // Parse the JSON directly into our database model
-                val dto = childSnapshot.getValue(ProductDto::class.java)
-
-                if (dto != null) {
-                    // Attach the node key (e.g. "prod_212e61...") as the product id
-                    productList.add(dto.toDomain(id = childSnapshot.key ?: ""))
-                }
+            snapshot.children.mapNotNull { child ->
+                // Parse the JSON into our database model and attach the node key as the id
+                child.getValue(ProductDto::class.java)?.toDomain(id = child.key ?: "")
             }
-            Result.success(productList)
-        } catch (e: Exception) {
-            Result.failure(e)
         }
-    }
 
-    override suspend fun getProductById(productId: String): Result<Product> {
-        return try {
+    override suspend fun getProductById(productId: String): Result<Product> =
+        safeCall("We couldn't load that product. Please try again.") {
             // Read just this product's node instead of the whole catalog
             val snapshot = database.reference.child("products").child(productId).get().await()
             val dto = snapshot.getValue(ProductDto::class.java)
-                ?: return Result.failure(NoSuchElementException("Product not found"))
-
-            Result.success(dto.toDomain(id = snapshot.key ?: productId))
-        } catch (e: Exception) {
-            Result.failure(e)
+                ?: throw UserFacingException("That item is no longer available.", ErrorKind.NotFound)
+            dto.toDomain(id = snapshot.key ?: productId)
         }
-    }
 }

@@ -79,4 +79,24 @@ class UserMessagesTest {
         assertFalse(message.contains("NullPointer"))
         assertEquals("Custom fallback", RuntimeException("boom").toUserMessage("Custom fallback"))
     }
+
+    
+    fun `each mapping carries the matching kind`() {
+        assertEquals(ErrorKind.InvalidCredentials, mockk<FirebaseAuthInvalidCredentialsException>().toUserFacing().kind)
+        assertEquals(ErrorKind.InvalidCredentials, mockk<FirebaseAuthInvalidUserException>().toUserFacing().kind)
+        assertEquals(ErrorKind.WeakPassword, mockk<FirebaseAuthWeakPasswordException>().toUserFacing().kind)
+        assertEquals(ErrorKind.EmailTaken, mockk<FirebaseAuthUserCollisionException>().toUserFacing().kind)
+        assertEquals(ErrorKind.TooManyAttempts, mockk<FirebaseTooManyRequestsException>().toUserFacing().kind)
+        assertEquals(ErrorKind.Network, UnknownHostException("x").toUserFacing().kind)
+        assertEquals(ErrorKind.NotFound, NoSuchElementException().toUserFacing().kind)
+        assertEquals(ErrorKind.NoAccess, DatabaseException("Permission denied").toUserFacing().kind)
+        assertEquals(ErrorKind.NotSignedIn, NotSignedInException().toUserFacing().kind)
+        assertEquals(ErrorKind.Unknown, RuntimeException("boom").toUserFacing().kind)
+    }
+
+    
+    fun `userMessage reads a user facing message and hides everything else`() {
+        assertEquals("Hello", UserFacingException("Hello").userMessage)
+        assertEquals(GENERIC_ERROR_MESSAGE, RuntimeException("raw").userMessage)
+    }
 }
