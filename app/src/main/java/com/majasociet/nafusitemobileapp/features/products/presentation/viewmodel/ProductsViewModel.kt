@@ -7,9 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import kotlinx.coroutines.async
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -24,11 +22,9 @@ class ProductsViewModel @Inject constructor(
     private val productsRepository: ProductsRepository
 ): ViewModel() {
 
-    private val _productsState = MutableStateFlow<ProductsState>(ProductsState())
-    val productsState = _productsState.asStateFlow()
+    private val _state = MutableStateFlow<ProductsState>(ProductsState())
+    val state = _state.asStateFlow()
 
-    private val _productEvent = MutableSharedFlow<ProductsEvent>()
-    val productEvent = _productEvent.asSharedFlow()
 
     init {
         Timber.d("ShopViewModel initialized. Fetching concurrent shop data...")
@@ -40,7 +36,7 @@ class ProductsViewModel @Inject constructor(
      */
     private fun loadShopContent() {
         // Set loading to true once at the start
-        _productsState.update { it.copy(isLoading = true, error = null) }
+        _state.update { it.copy(isLoading = true, error = null) }
 
         viewModelScope.launch {
             try {
@@ -53,14 +49,13 @@ class ProductsViewModel @Inject constructor(
                 val productsResult = productsDeferred.await()
 
                 // 3. Process the results together safely
-                var categoriesList = _productsState.value.categories
-                var productsList = _productsState.value.products
+                var categoriesList = _state.value.categories
+                var productsList = _state.value.products
                 var errorMessage: String? = null
 
                 categoriesResult.onSuccess { categoriesList = it }
                 categoriesResult.onFailure { exception ->
                     errorMessage = exception.userMessage
-                    _productEvent.emit(ProductsEvent.FailureFetchCategories("Failed to load categories"))
                     Timber.e(exception, exception.localizedMessage)
                 }
 
@@ -68,12 +63,11 @@ class ProductsViewModel @Inject constructor(
                 productsResult.onFailure { exception ->
                     // Keep existing error if categories already failed, or use this one
                     if (errorMessage == null) errorMessage = exception.userMessage
-                    _productEvent.emit(ProductsEvent.FailureFetchProducts("Failed to load products"))
                     Timber.e(exception, exception.localizedMessage)
                 }
 
                 // 4. Update the UI state exactly ONCE
-                _productsState.update {
+                _state.update {
                     it.copy(
                         isLoading = false,
                         categories = categoriesList,
@@ -84,7 +78,7 @@ class ProductsViewModel @Inject constructor(
 
             } catch (e: Exception) {
                 // Catch any unexpected coroutine exceptions
-                _productsState.update { it.copy(isLoading = false, error = "An unexpected error occurred") }
+                _state.update { it.copy(isLoading = false, error = "An unexpected error occurred") }
                 Timber.e(e, "Exception inside loadShopContent")
             }
         }
@@ -93,10 +87,3 @@ class ProductsViewModel @Inject constructor(
     // You can safely delete the standalone fetchCategories() and fetchProducts() functions now!
 }
 
-/**
- * One-off events from catalog loading, used to show an error message.
- */
-sealed interface ProductsEvent{
-    data class FailureFetchCategories(val message: String): ProductsEvent
-    data class FailureFetchProducts(val message: String): ProductsEvent
-}

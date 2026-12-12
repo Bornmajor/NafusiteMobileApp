@@ -153,10 +153,10 @@ class CartViewModelTest {
         val viewModel = createViewModel()
         advanceUntilIdle()
 
-        viewModel.messages.test {
+        viewModel.effects.test {
             viewModel.changeQuantity("1", 1)
             advanceUntilIdle()
-            assertEquals("Please sign in to continue.", awaitItem())
+            assertEquals(CartEffect.ShowMessage("Please sign in to continue."), awaitItem())
         }
     }
 

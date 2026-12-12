@@ -70,10 +70,19 @@ Firebase  ->  Repository (data)  ->  ViewModel  ->  Compose screen
   stateful wrapper and a stateless `...Content` composable, so the layout can be previewed and tested with
   plain state objects.
 - **Events out:** clicks and text input call ViewModel functions. ViewModels never hold UI references.
-- **One-off events** such as toasts use a `SharedFlow` of messages (`MessageToasts`), and navigation is
-  triggered by callbacks passed down from the nav graph.
-- **Errors:** repositories return `Result<T>` instead of throwing, and ViewModels turn failures into
-  user-facing messages and log the cause with Timber.
+- **One-off effects** (a toast, "go to the next screen") are a sealed `<Name>Effect` sent through an
+  `EffectChannel`, exposed as `effects: Flow<...>`. A Channel keeps an effect until a collector appears and
+  delivers it exactly once, so it is neither lost nor repeated after a rotation (a `StateFlow` would replay it).
+  Screens collect them with `CollectEffects`, which only runs while the screen is visible. Navigation is a
+  callback passed down from the nav graph, called by the screen when it receives the effect.
+- **Errors:** repositories map every failure to a `UserFacingException` (friendly message plus an `ErrorKind`)
+  through `safeCall` and return `Result<T>`, so ViewModels only read `exception.userMessage`.
+- **Shape of a ViewModel:** `val state: StateFlow<XState>` and, where it has one-time things,
+  `val effects: Flow<XEffect>`.
+- **Forms and the keyboard:** the app draws edge to edge, so the window is not resized for the keyboard.
+  Form content uses `Modifier.formScroll()` (scroll plus `imePadding()`), and bottom action buttons are lifted
+  with `imePadding()`. Do not stack it on a parent that already uses `safeDrawingPadding()`; pass
+  `withImePadding = false` there.
 
 ## Dependency injection
 

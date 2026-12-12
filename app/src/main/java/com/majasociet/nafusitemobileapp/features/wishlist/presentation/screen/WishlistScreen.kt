@@ -21,7 +21,9 @@ import com.majasociet.nafusitemobileapp.shared.components.AppButton
 import com.majasociet.nafusitemobileapp.shared.components.AppLoaderUI
 import com.majasociet.nafusitemobileapp.shared.components.BottomTabScreenScaffold
 import com.majasociet.nafusitemobileapp.shared.components.ErrorMessage
-import com.majasociet.nafusitemobileapp.shared.components.MessageToasts
+import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel.WishlistEffect
+import com.majasociet.nafusitemobileapp.features.cart.presentation.viewmodel.CartEffect
+import com.majasociet.nafusitemobileapp.shared.components.ToastEffects
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 
 /**
@@ -38,8 +40,8 @@ fun WishlistScreen(
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle().value
 
-    MessageToasts(viewModel.messages)
-    MessageToasts(cartViewModel.messages)
+    ToastEffects(viewModel.effects) { (it as? WishlistEffect.ShowMessage)?.text }
+    ToastEffects(cartViewModel.effects) { (it as? CartEffect.ShowMessage)?.text }
 
     BottomTabScreenScaffold(
         navigateToProfile = navigateToProfile,

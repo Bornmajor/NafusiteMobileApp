@@ -1,5 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel
 
+import com.majasociet.nafusitemobileapp.shared.effects.EffectChannel
 import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -9,10 +10,8 @@ import com.majasociet.nafusitemobileapp.features.cart.domain.repository.CartRepo
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import com.majasociet.nafusitemobileapp.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
@@ -36,9 +35,10 @@ class ProductDetailViewModel @Inject constructor(
     private val _state = MutableStateFlow(ProductDetailState())
     val state = _state.asStateFlow()
 
-    // Short messages for the UI to show as toasts
-    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 1)
-    val messages: SharedFlow<String> = _messages.asSharedFlow()
+    private val _effects = EffectChannel<ProductDetailEffect>()
+
+    /** One-time effects for the screen, such as a toast. */
+    val effects: Flow<ProductDetailEffect> = _effects.flow
 
     init {
         load()
@@ -49,16 +49,16 @@ class ProductDetailViewModel @Inject constructor(
     fun addToCart(quantity: Int = 1) {
         val current = _state.value.quantityInCart
         if (current >= MAX_CART_QUANTITY) {
-            _messages.tryEmit("You've reached the limit for this item.")
+            _effects.send(ProductDetailEffect.ShowMessage("You've reached the limit for this item."))
             return
         }
         val target = (current + quantity.coerceAtLeast(1)).coerceAtMost(MAX_CART_QUANTITY)
         viewModelScope.launch {
             cartRepository.setQuantity(productId, target)
-                .onSuccess { _messages.emit("Added to cart") }
+                .onSuccess { _effects.send(ProductDetailEffect.ShowMessage("Added to cart")) }
                 .onFailure { exception ->
                     Timber.e(exception, "Failed to add $productId to the cart")
-                    _messages.emit(exception.userMessage)
+                    _effects.send(ProductDetailEffect.ShowMessage(exception.userMessage))
                 }
         }
     }

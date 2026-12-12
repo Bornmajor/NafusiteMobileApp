@@ -124,10 +124,10 @@ class WishlistViewModelTest {
         val viewModel = WishlistViewModel(wishlistRepository, productsRepository)
         advanceUntilIdle()
 
-        viewModel.messages.test {
+        viewModel.effects.test {
             viewModel.toggle("1")
             advanceUntilIdle()
-            assertEquals("Please sign in to continue.", awaitItem())
+            assertEquals(WishlistEffect.ShowMessage("Please sign in to continue."), awaitItem())
         }
     }
 

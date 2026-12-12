@@ -1,5 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.cart.presentation.viewmodel
 
+import com.majasociet.nafusitemobileapp.shared.effects.EffectChannel
 import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -10,10 +11,8 @@ import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
@@ -33,9 +32,10 @@ class CartViewModel @Inject constructor(
     private val _state = MutableStateFlow(CartState())
     val state = _state.asStateFlow()
 
-    // Short messages for the UI to show as toasts
-    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 1)
-    val messages: SharedFlow<String> = _messages.asSharedFlow()
+    private val _effects = EffectChannel<CartEffect>()
+
+    /** One-time effects for the screen, such as a toast. */
+    val effects: Flow<CartEffect> = _effects.flow
 
     private var catalog: List<Product> = emptyList()
     private var quantities: Map<String, Int> = emptyMap()
@@ -90,7 +90,7 @@ class CartViewModel @Inject constructor(
             cartRepository.setQuantity(productId, quantity)
                 .onFailure { exception ->
                     Timber.e(exception, "Failed to update the cart")
-                    _messages.emit(exception.userMessage)
+                    _effects.send(CartEffect.ShowMessage(exception.userMessage))
                 }
         }
     }

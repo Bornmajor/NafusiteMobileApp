@@ -1,5 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel
 
+import com.majasociet.nafusitemobileapp.shared.effects.EffectChannel
 import timber.log.Timber
 import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -7,9 +8,8 @@ import javax.inject.Inject
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.majasociet.nafusitemobileapp.features.auth.domain.repository.AuthRepository
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -24,12 +24,12 @@ class AuthViewModel @Inject constructor(
 ): ViewModel() {
 
     // immutable state flow for auth state only access via model
-   private val _authState = MutableStateFlow<AuthState>(AuthState())
-    //For collecting UI events
-    private val _uiEvent = MutableSharedFlow<UIEvent>()
+   private val _state = MutableStateFlow<AuthState>(AuthState())
+    // One-time effects: navigation and toasts
+    private val _effects = EffectChannel<AuthEffect>()
 
-    val authState = _authState.asStateFlow() // expose immutable state flow to UI
-    val uiEvent = _uiEvent.asSharedFlow() // expose immutable event flow to UI
+    val state = _state.asStateFlow() // expose immutable state flow to UI
+    val effects: Flow<AuthEffect> = _effects.flow
 
     /**
      * Register user
@@ -48,7 +48,7 @@ class AuthViewModel @Inject constructor(
         selectedPreferences: List<String>
     ){
         //Show loader
-        _authState.update {
+        _state.update {
             it.copy(
                 isLoading = true
             )
@@ -65,22 +65,22 @@ class AuthViewModel @Inject constructor(
             )
 
             result.onSuccess {
-                _authState.update {
+                _state.update {
                     it.copy(
                       isLoading = false
                     )
                 }
-                _uiEvent.emit(UIEvent.SubmitRegistrationSuccess)
+                _effects.send(AuthEffect.Registered)
             }
 
             result.onFailure { exception ->
                 Timber.e(exception, "Auth request failed")
-                _authState.update {
+                _state.update {
                     it.copy(
                         isLoading = false
                     )
                 }
-                _uiEvent.emit(UIEvent.SubmitRegistrationFailure(exception.userMessage))
+                _effects.send(AuthEffect.RegistrationFailed(exception.userMessage))
 
             }
         }
@@ -95,7 +95,7 @@ class AuthViewModel @Inject constructor(
         email: String,
         password:String
     ){
-        _authState.update{
+        _state.update{
             it.copy(
                 isLoading = true
             )
@@ -107,23 +107,23 @@ class AuthViewModel @Inject constructor(
             )
 
             result.onSuccess { userId ->
-                _authState.update {
+                _state.update {
                     it.copy(
                         isLoading = false,
                         isLogin = true
                     )
                 }
-                _uiEvent.emit(UIEvent.SubmitLoginSuccess(userId))
+                _effects.send(AuthEffect.LoggedIn(userId))
             }
 
             result.onFailure { exception ->
                 Timber.e(exception, "Auth request failed")
-                _authState.update {
+                _state.update {
                     it.copy(
                         isLoading = false
                     )
                 }
-                _uiEvent.emit(UIEvent.SubmitLoginFailure(exception.userMessage))
+                _effects.send(AuthEffect.LoginFailed(exception.userMessage))
             }
         }
 
@@ -134,7 +134,7 @@ class AuthViewModel @Inject constructor(
      */
     fun logoutUser(){
         authRepository.logout()
-        _authState.update {
+        _state.update {
             it.copy(
                 isLogin = false
             )
@@ -143,13 +143,3 @@ class AuthViewModel @Inject constructor(
 
 }
 
-// Declare all possible UI events
-/**
- * One-off events the auth screens react to, such as navigating after success or showing an error toast.
- */
-sealed interface UIEvent{
-    object SubmitRegistrationSuccess: UIEvent
-    data class SubmitRegistrationFailure(val message: String): UIEvent
-    data class SubmitLoginSuccess(val userId:String): UIEvent
-    data class SubmitLoginFailure(val message: String): UIEvent
-}

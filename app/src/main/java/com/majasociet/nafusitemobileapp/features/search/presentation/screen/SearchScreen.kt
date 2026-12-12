@@ -38,7 +38,9 @@ import com.majasociet.nafusitemobileapp.features.products.presentation.component
 import com.majasociet.nafusitemobileapp.features.search.presentation.viewmodel.SearchState
 import com.majasociet.nafusitemobileapp.features.search.presentation.viewmodel.SearchViewModel
 import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel.WishlistViewModel
-import com.majasociet.nafusitemobileapp.shared.components.MessageToasts
+import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel.WishlistEffect
+import com.majasociet.nafusitemobileapp.features.cart.presentation.viewmodel.CartEffect
+import com.majasociet.nafusitemobileapp.shared.components.ToastEffects
 import com.majasociet.nafusitemobileapp.shared.components.AppButton
 import com.majasociet.nafusitemobileapp.shared.components.AppLoaderUI
 import com.majasociet.nafusitemobileapp.shared.components.ErrorMessage
@@ -60,8 +62,8 @@ fun SearchScreen(
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    MessageToasts(wishlistViewModel.messages)
-    MessageToasts(cartViewModel.messages)
+    ToastEffects(wishlistViewModel.effects) { (it as? WishlistEffect.ShowMessage)?.text }
+    ToastEffects(cartViewModel.effects) { (it as? CartEffect.ShowMessage)?.text }
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()

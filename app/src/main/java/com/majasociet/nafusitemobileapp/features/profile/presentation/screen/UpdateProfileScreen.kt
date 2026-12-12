@@ -23,7 +23,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.majasociet.nafusitemobileapp.features.profile.domain.model.User
 import com.majasociet.nafusitemobileapp.features.profile.presentation.components.ProfileAvatar
 import com.majasociet.nafusitemobileapp.features.profile.presentation.components.ProfileScaffold
-import com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel.ProfileEvent
+import com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel.ProfileEffect
+import com.majasociet.nafusitemobileapp.shared.components.CollectEffects
 import com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel.ProfileViewModel
 import com.majasociet.nafusitemobileapp.shared.components.AppButton
 import com.majasociet.nafusitemobileapp.shared.components.CustomTextField
@@ -71,7 +72,7 @@ fun UpdateProfileScreen(
     navigateBack: () -> Unit,
     navigateToSearch: () -> Unit
 ) {
-    val profileState = profileViewModel.profileState.collectAsStateWithLifecycle().value
+    val profileState = profileViewModel.state.collectAsStateWithLifecycle().value
 
     var firstName by remember { mutableStateOf(profileState.user?.firstName ?: "") }
     var lastName by remember { mutableStateOf(profileState.user?.lastName ?: "") }
@@ -90,17 +91,11 @@ fun UpdateProfileScreen(
 
     val context = LocalContext.current
 
-    LaunchedEffect(profileViewModel.profileEvent) {
-        profileViewModel.profileEvent.collectLatest { event ->
-            when (event) {
-                is ProfileEvent.SuccessProfileUpdate -> {
-                    ToastUtils.show(context, "Profile updated successfully")
-                }
-                is ProfileEvent.FailureProfileUpdate -> {
-                    ToastUtils.show(context, event.message)
-                }
-                else -> Unit
-            }
+    CollectEffects(profileViewModel.effects) { effect ->
+        when (effect) {
+            is ProfileEffect.ProfileUpdated -> ToastUtils.show(context, "Profile updated successfully")
+            is ProfileEffect.UpdateFailed -> ToastUtils.show(context, effect.message)
+            else -> Unit
         }
     }
 
