@@ -1,12 +1,12 @@
 package com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel
 
-import com.majasociet.nafusitemobileapp.shared.effects.EffectChannel
-import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import com.majasociet.nafusitemobileapp.features.wishlist.domain.repository.WishlistRepository
+import com.majasociet.nafusitemobileapp.features.wishlist.domain.usecase.ObserveWishlistItems
+import com.majasociet.nafusitemobileapp.shared.effects.EffectChannel
+import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -19,13 +19,14 @@ import timber.log.Timber
 import javax.inject.Inject
 
 /**
- * Keeps the saved product ids in sync with the database and turns them into products for the wishlist screen.
- * Screens that show product cards also use it to fill and toggle the hearts.
+ * Shows the saved products for the wishlist screen and keeps the saved ids for the hearts on product cards.
+ * Both come from [ObserveWishlistItems], which joins the wishlist with the shared catalog, so they update live.
  */
 @HiltViewModel
 class WishlistViewModel @Inject constructor(
     private val wishlistRepository: WishlistRepository,
-    private val productsRepository: ProductsRepository
+    private val productsRepository: ProductsRepository,
+    private val observeWishlistItems: ObserveWishlistItems,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(WishlistState())
@@ -36,11 +37,10 @@ class WishlistViewModel @Inject constructor(
     /** One-time effects for the screen, such as a toast. */
     val effects: Flow<WishlistEffect> = _effects.flow
 
-    private var catalog: List<Product> = emptyList()
-    private var listenJob: Job? = null
+    private var observeJob: Job? = null
 
     init {
-        loadCatalog()
+        observe()
     }
 
     /**
@@ -60,40 +60,35 @@ class WishlistViewModel @Inject constructor(
     }
 
     /**
-     * Loads the catalog used to turn saved ids into products; called again by the retry button.
+     * Tries again after a failure: restarts the shared catalog listener and this screen's collection.
      */
-    fun loadCatalog() {
-        _state.update { it.copy(isLoading = true, error = null) }
-        observeWishlist()
-        viewModelScope.launch {
-            productsRepository.getProducts()
-                .onSuccess { products ->
-                    catalog = products
-                    _state.update { it.copy(isLoading = false, products = savedProducts(it.likedIds)) }
-                }
-                .onFailure { exception ->
-                    Timber.e(exception, "Failed to load products for the wishlist")
-                    _state.update { it.copy(isLoading = false, error = exception.userMessage) }
-                }
-        }
+    fun retry() {
+        productsRepository.retryCatalog()
+        observe()
     }
 
     /**
-     * Listens to the wishlist and updates the saved ids and products when it changes.
+     * Collects the wishlist items and mirrors them into the state.
      */
-    private fun observeWishlist() {
-        // Restart the listener: a failed Firebase listener ends and would otherwise stay dead
-        listenJob?.cancel()
-        listenJob = viewModelScope.launch {
-            wishlistRepository.observeWishlist()
+    private fun observe() {
+        _state.update { it.copy(isLoading = true, error = null) }
+        observeJob?.cancel()
+        observeJob = viewModelScope.launch {
+            observeWishlistItems()
                 .catch { exception ->
-                    _state.update { it.copy(error = exception.userMessage) }
+                    _state.update { it.copy(isLoading = false, error = exception.userMessage) }
                 }
-                .collect { ids ->
-                    _state.update { it.copy(likedIds = ids, products = savedProducts(ids)) }
+                .collect { result ->
+                    result
+                        .onSuccess { items ->
+                            _state.update {
+                                it.copy(isLoading = false, error = null, likedIds = items.likedIds, products = items.products)
+                            }
+                        }
+                        .onFailure { exception ->
+                            _state.update { it.copy(isLoading = false, error = exception.userMessage) }
+                        }
                 }
         }
     }
-
-    private fun savedProducts(ids: Set<String>): List<Product> = catalog.filter { it.id in ids }
 }

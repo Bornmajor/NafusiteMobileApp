@@ -8,7 +8,9 @@ import com.majasociet.nafusitemobileapp.features.products.domain.repository.Prod
 import com.majasociet.nafusitemobileapp.features.products.domain.search.searchProducts
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.async
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.catch
+import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
@@ -33,6 +35,7 @@ class SearchViewModel @Inject constructor(
     private val queryInput = MutableStateFlow("")
     private var products: List<Product> = emptyList()
     private var categories: List<Category> = emptyList()
+    private var observeJob: Job? = null
 
     init {
         loadCatalog()
@@ -50,27 +53,36 @@ class SearchViewModel @Inject constructor(
     }
 
     /**
-     * Loads products and categories to search in; called again by the retry button.
+     * Starts listening to the shared catalog to search in.
      */
     fun loadCatalog() {
         _state.update { it.copy(isLoading = true, error = null) }
-        viewModelScope.launch {
-            val productsResult = async { productsRepository.getProducts() }
-            val categoriesResult = async { productsRepository.getCategories() }
-
-            productsResult.await()
-                .onSuccess { loaded ->
-                    products = loaded
-                    // Category titles only improve matching, so a failure here is not fatal
-                    categories = categoriesResult.await().getOrDefault(emptyList())
-                    _state.update { it.copy(isLoading = false) }
-                    updateResults()
-                }
-                .onFailure { exception ->
-                    Timber.e(exception, "Failed to load the catalog for search")
-                    _state.update { it.copy(isLoading = false, error = "Couldn't load products. Please try again.") }
+        observeJob?.cancel()
+        observeJob = viewModelScope.launch {
+            productsRepository.observeCatalog()
+                .catch { exception -> _state.update { it.copy(isLoading = false, error = exception.userMessage) } }
+                .collect { result ->
+                    result
+                        .onSuccess { catalog ->
+                            products = catalog.products
+                            categories = catalog.categories
+                            _state.update { it.copy(isLoading = false, error = null) }
+                            updateResults()
+                        }
+                        .onFailure { exception ->
+                            Timber.e(exception, "Failed to load the catalog for search")
+                            _state.update { it.copy(isLoading = false, error = exception.userMessage) }
+                        }
                 }
         }
+    }
+
+    /**
+     * Retry button: restarts the shared catalog listener, then listens again.
+     */
+    fun retry() {
+        productsRepository.retryCatalog()
+        loadCatalog()
     }
 
     /**

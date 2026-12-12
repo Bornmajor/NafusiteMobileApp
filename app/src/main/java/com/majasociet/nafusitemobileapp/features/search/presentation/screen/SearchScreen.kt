@@ -114,7 +114,7 @@ fun SearchScreen(
     ) { innerPadding ->
         SearchContent(
             state = state,
-            onRetry = viewModel::loadCatalog,
+            onRetry = viewModel::retry,
             onSelectProduct = navigateToProduct,
             likedIds = wishlistState.likedIds,
             onToggleLike = { product -> wishlistViewModel.toggle(product.id) },

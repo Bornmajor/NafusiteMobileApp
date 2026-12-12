@@ -54,7 +54,7 @@ fun CategoryScreen(
     ) {
         CategoriesContent(
             state = state,
-            onRetry = viewModel::load,
+            onRetry = viewModel::retry,
             onSelectCategory = navigateToCategory
         )
     }

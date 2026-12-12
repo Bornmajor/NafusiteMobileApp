@@ -1,10 +1,15 @@
 package com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel
 
+import com.majasociet.nafusitemobileapp.features.products.domain.model.Catalog
+import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
+import io.mockk.Runs
+import io.mockk.just
+import io.mockk.every
+import kotlinx.coroutines.flow.MutableStateFlow
 import app.cash.turbine.test
 import com.majasociet.nafusitemobileapp.features.products.domain.model.Category
 import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
-import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -24,9 +29,11 @@ class ProductsViewModelTest {
 
     private val productsRepository: ProductsRepository = mockk()
     private val testDispatcher = StandardTestDispatcher()
+    private val catalog = MutableStateFlow(Result.success(Catalog(emptyList(), emptyList())))
 
     @Before
     fun setUp() {
+        every { productsRepository.observeCatalog() } returns catalog
         Dispatchers.setMain(testDispatcher)
     }
 
@@ -41,8 +48,7 @@ class ProductsViewModelTest {
         val categories = listOf(Category("1", "Category 1"))
         val products = listOf(Product("1", "Product 1"))
         
-        coEvery { productsRepository.getCategories() } returns Result.success(categories)
-        coEvery { productsRepository.getProducts() } returns Result.success(products)
+        catalog.value = Result.success(Catalog(categories, products))
 
         // When
         val viewModel = ProductsViewModel(productsRepository)
@@ -56,34 +62,28 @@ class ProductsViewModelTest {
     }
 
     @Test
-    fun `init updates state with error when categories fetch fails`() = runTest {
-        // Given
-        coEvery { productsRepository.getCategories() } returns Result.failure(UserFacingException("We couldn't load the shop. Please try again."))
-        coEvery { productsRepository.getProducts() } returns Result.success(emptyList())
+    fun `shows a friendly error when the catalog fails`() = runTest {
+        catalog.value = Result.failure(UserFacingException("We couldn't load the shop. Please try again."))
 
-        // When
         val viewModel = ProductsViewModel(productsRepository)
-        
         advanceUntilIdle()
 
-        // Then
         assertEquals("We couldn't load the shop. Please try again.", viewModel.state.value.error)
         assertEquals(false, viewModel.state.value.isLoading)
     }
 
     @Test
-    fun `init updates state with error when products fetch fails`() = runTest {
-        // Given
-        coEvery { productsRepository.getCategories() } returns Result.success(emptyList())
-        coEvery { productsRepository.getProducts() } returns Result.failure(UserFacingException("We couldn't load the shop. Please try again."))
-
-        // When
+    fun `retry restarts the shared listener and recovers`() = runTest {
+        every { productsRepository.retryCatalog() } just Runs
+        catalog.value = Result.failure(UserFacingException("Offline"))
         val viewModel = ProductsViewModel(productsRepository)
-
         advanceUntilIdle()
 
-        // Then
-        assertEquals("We couldn't load the shop. Please try again.", viewModel.state.value.error)
-        assertEquals(false, viewModel.state.value.isLoading)
+        catalog.value = Result.success(Catalog(emptyList(), listOf(Product("1", "Ring"))))
+        viewModel.retry()
+        advanceUntilIdle()
+
+        assertEquals(null, viewModel.state.value.error)
+        assertEquals(1, viewModel.state.value.products.size)
     }
 }

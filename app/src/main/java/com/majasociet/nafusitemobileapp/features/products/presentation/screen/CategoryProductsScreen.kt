@@ -48,7 +48,7 @@ fun CategoryProductsScreen(
     ) {
         CategoryProductsContent(
             state = state,
-            onRetry = viewModel::load,
+            onRetry = viewModel::retry,
             onSelectProduct = navigateToProduct,
             likedIds = wishlistState.likedIds,
             onToggleLike = { product -> wishlistViewModel.toggle(product.id) },
