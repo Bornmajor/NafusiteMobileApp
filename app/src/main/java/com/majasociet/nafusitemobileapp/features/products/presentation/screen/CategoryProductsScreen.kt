@@ -16,7 +16,9 @@ import com.majasociet.nafusitemobileapp.features.products.presentation.component
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.CategoryProductsState
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.CategoryProductsViewModel
 import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel.WishlistViewModel
+import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel.WishlistEffect
 import com.majasociet.nafusitemobileapp.shared.components.MessageToasts
+import com.majasociet.nafusitemobileapp.shared.components.ToastEffects
 import com.majasociet.nafusitemobileapp.shared.components.AppButton
 import com.majasociet.nafusitemobileapp.shared.components.AppLoaderUI
 import com.majasociet.nafusitemobileapp.shared.components.BackNavScaffold
@@ -37,7 +39,7 @@ fun CategoryProductsScreen(
     val state = viewModel.state.collectAsStateWithLifecycle().value
     val wishlistState = wishlistViewModel.state.collectAsStateWithLifecycle().value
 
-    MessageToasts(wishlistViewModel.messages)
+    ToastEffects(wishlistViewModel.effects) { (it as? WishlistEffect.ShowMessage)?.text }
     MessageToasts(cartViewModel.messages)
 
     BackNavScaffold(

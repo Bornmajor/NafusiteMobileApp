@@ -51,7 +51,9 @@ import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel
 import com.majasociet.nafusitemobileapp.shared.components.AppButton
 import com.majasociet.nafusitemobileapp.shared.components.AppLoaderUI
 import com.majasociet.nafusitemobileapp.shared.components.ErrorMessage
+import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel.WishlistEffect
 import com.majasociet.nafusitemobileapp.shared.components.MessageToasts
+import com.majasociet.nafusitemobileapp.shared.components.ToastEffects
 import com.majasociet.nafusitemobileapp.shared.utils.formatPrice
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 
@@ -69,7 +71,7 @@ fun ProductDetailScreen(
     val state = viewModel.state.collectAsStateWithLifecycle().value
     val wishlistState = wishlistViewModel.state.collectAsStateWithLifecycle().value
 
-    MessageToasts(wishlistViewModel.messages)
+    ToastEffects(wishlistViewModel.effects) { (it as? WishlistEffect.ShowMessage)?.text }
     MessageToasts(viewModel.messages)
 
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
