@@ -79,6 +79,10 @@ Firebase  ->  Repository (data)  ->  ViewModel  ->  Compose screen
   through `safeCall` and return `Result<T>`, so ViewModels only read `exception.userMessage`.
 - **Shape of a ViewModel:** `val state: StateFlow<XState>` and, where it has one-time things,
   `val effects: Flow<XEffect>`.
+- **Forms and the keyboard:** the app draws edge to edge, so the window is not resized for the keyboard.
+  Form content uses `Modifier.formScroll()` (scroll plus `imePadding()`), and bottom action buttons are lifted
+  with `imePadding()`. Do not stack it on a parent that already uses `safeDrawingPadding()`; pass
+  `withImePadding = false` there.
 
 ## Dependency injection
 

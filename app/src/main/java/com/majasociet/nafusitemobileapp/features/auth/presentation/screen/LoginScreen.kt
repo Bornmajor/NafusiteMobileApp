@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -160,6 +161,7 @@ fun LoginScreenContent(state: LoginScreenContentState) {
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .imePadding() // shrink the area when the keyboard opens so the form can scroll above it
             .padding(AppTheme.spacing.medium),
         contentAlignment = Alignment.Center
     ) {

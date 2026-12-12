@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,6 +21,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.majasociet.nafusitemobileapp.R
 import com.majasociet.nafusitemobileapp.shared.components.AppButton
+import com.majasociet.nafusitemobileapp.shared.components.formScroll
 import com.majasociet.nafusitemobileapp.shared.components.SegmentedStepper
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 
@@ -44,7 +46,10 @@ fun AuthOnboardingScaffold(
 
         bottomBar = {
             Box(
-                modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars).padding(AppTheme.spacing.medium)
+                modifier = Modifier
+                    .imePadding() // lift the button above the keyboard
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(AppTheme.spacing.medium)
             ){
                 AppButton(
                     isLoading = isButtonLoading,
@@ -61,6 +66,8 @@ fun AuthOnboardingScaffold(
             modifier = Modifier.fillMaxSize()
                 .padding(innerPadding)
                 .padding(AppTheme.spacing.medium)
+                // the bottom bar already makes room for the keyboard, so only scroll here
+                .formScroll(withImePadding = false)
         ) {
             SegmentedStepper(
                 totalSteps = 3,

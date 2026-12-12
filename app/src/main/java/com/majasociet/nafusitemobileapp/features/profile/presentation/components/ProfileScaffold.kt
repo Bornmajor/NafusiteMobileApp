@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.majasociet.nafusitemobileapp.R
 import com.majasociet.nafusitemobileapp.shared.components.AppButton
 import com.majasociet.nafusitemobileapp.shared.components.SegmentedStepper
+import com.majasociet.nafusitemobileapp.shared.components.formScroll
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 
 /**
@@ -83,6 +84,8 @@ fun ProfileScaffold(
             modifier = Modifier.fillMaxSize()
                 .padding(innerPadding)
                 .padding(AppTheme.spacing.medium)
+                // safeDrawingPadding() above already covers the keyboard, so only scroll here
+                .formScroll(withImePadding = false)
         ) {
             content()
         }
