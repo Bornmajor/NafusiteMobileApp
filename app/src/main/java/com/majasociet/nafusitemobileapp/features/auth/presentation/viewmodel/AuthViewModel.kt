@@ -1,5 +1,7 @@
 package com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel
 
+import timber.log.Timber
+import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import androidx.lifecycle.ViewModel
@@ -72,12 +74,13 @@ class AuthViewModel @Inject constructor(
             }
 
             result.onFailure { exception ->
+                Timber.e(exception, "Auth request failed")
                 _authState.update {
                     it.copy(
                         isLoading = false
                     )
                 }
-                _uiEvent.emit(UIEvent.SubmitRegistrationFailure(exception.localizedMessage ?:"An unexpected error occurred."))
+                _uiEvent.emit(UIEvent.SubmitRegistrationFailure(exception.userMessage))
 
             }
         }
@@ -114,12 +117,13 @@ class AuthViewModel @Inject constructor(
             }
 
             result.onFailure { exception ->
+                Timber.e(exception, "Auth request failed")
                 _authState.update {
                     it.copy(
                         isLoading = false
                     )
                 }
-                _uiEvent.emit(UIEvent.SubmitLoginFailure(exception.localizedMessage ?: "An unexpected error occurred."))
+                _uiEvent.emit(UIEvent.SubmitLoginFailure(exception.userMessage))
             }
         }
 

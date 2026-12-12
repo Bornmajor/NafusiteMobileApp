@@ -136,6 +136,6 @@ class WishlistRepositoryImplTest {
 
         val result = repository.setWishlisted("p1", true)
 
-        assertEquals("Permission denied", result.exceptionOrNull()?.message)
+        assertEquals("We couldn't update your wishlist. Please try again.", result.exceptionOrNull()?.message)
     }
 }

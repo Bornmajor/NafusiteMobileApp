@@ -9,6 +9,8 @@ import com.majasociet.nafusitemobileapp.shared.auth.NotSignedInException
 import com.majasociet.nafusitemobileapp.shared.firebase.observeSnapshots
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import com.majasociet.nafusitemobileapp.shared.errors.mapErrors
+import com.majasociet.nafusitemobileapp.shared.errors.safeCall
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -39,22 +41,19 @@ class CartRepositoryImpl @Inject constructor(
                     }
                 }
             }
-        }
+        }.mapErrors("We couldn't load your cart.")
 
-    override suspend fun setQuantity(productId: String, quantity: Int): Result<Unit> {
-        val userId = currentUser.currentUserId() ?: return Result.failure(NotSignedInException())
-        return try {
+    override suspend fun setQuantity(productId: String, quantity: Int): Result<Unit> =
+        safeCall("We couldn't update your cart. Please try again.") {
+            val userId = currentUser.currentUserId() ?: throw NotSignedInException()
             val item = cartRef(userId).child(productId)
             if (quantity <= 0) {
                 item.removeValue().await()
             } else {
                 item.setValue(quantity.coerceAtMost(MAX_CART_QUANTITY)).await()
             }
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
+            Unit
         }
-    }
 
     /**
      * Database location of a user's cart.

@@ -1,5 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.carts.presentation.viewmodel
 
+import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.majasociet.nafusitemobileapp.features.carts.domain.model.CartLine
@@ -8,6 +9,7 @@ import com.majasociet.nafusitemobileapp.features.carts.domain.repository.CartRep
 import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -37,9 +39,9 @@ class CartViewModel @Inject constructor(
 
     private var catalog: List<Product> = emptyList()
     private var quantities: Map<String, Int> = emptyMap()
+    private var listenJob: Job? = null
 
     init {
-        observeCart()
         loadCatalog()
     }
 
@@ -63,6 +65,7 @@ class CartViewModel @Inject constructor(
      */
     fun loadCatalog() {
         _state.update { it.copy(isLoading = true, error = null) }
+        observeCart()
         viewModelScope.launch {
             productsRepository.getProducts()
                 .onSuccess { products ->
@@ -71,7 +74,7 @@ class CartViewModel @Inject constructor(
                 }
                 .onFailure { exception ->
                     Timber.e(exception, "Failed to load products for the cart")
-                    _state.update { it.copy(isLoading = false, error = "Couldn't load your cart. Please try again.") }
+                    _state.update { it.copy(isLoading = false, error = exception.userMessage) }
                 }
         }
     }
@@ -87,7 +90,7 @@ class CartViewModel @Inject constructor(
             cartRepository.setQuantity(productId, quantity)
                 .onFailure { exception ->
                     Timber.e(exception, "Failed to update the cart")
-                    _messages.emit(exception.localizedMessage ?: "Couldn't update your cart.")
+                    _messages.emit(exception.userMessage)
                 }
         }
     }
@@ -96,11 +99,12 @@ class CartViewModel @Inject constructor(
      * Listens to the cart and rebuilds the lines whenever it changes.
      */
     private fun observeCart() {
-        viewModelScope.launch {
+        // Restart the listener: a failed Firebase listener ends and would otherwise stay dead
+        listenJob?.cancel()
+        listenJob = viewModelScope.launch {
             cartRepository.observeCart()
                 .catch { exception ->
-                    Timber.e(exception, "Cart listener failed")
-                    _state.update { it.copy(error = "Couldn't load your cart. Please try again.") }
+                    _state.update { it.copy(error = exception.userMessage) }
                 }
                 .collect { map ->
                     quantities = map

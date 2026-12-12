@@ -4,8 +4,8 @@ import com.majasociet.nafusitemobileapp.features.products.domain.models.Category
 import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
 
 /**
- * Products repository interface.
- * Successful catalog results are cached in memory, so later calls do not hit the network again.
+ * Products repository interface: the catalog of categories and products.
+ * Each call reads from the data source; nothing is cached yet.
  */
 interface ProductsRepository {
     /**

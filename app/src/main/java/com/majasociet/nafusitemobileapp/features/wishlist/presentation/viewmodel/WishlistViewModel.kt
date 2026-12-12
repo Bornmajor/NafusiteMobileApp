@@ -1,11 +1,13 @@
 package com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel
 
+import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import com.majasociet.nafusitemobileapp.features.wishlist.domain.repository.WishlistRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -35,9 +37,9 @@ class WishlistViewModel @Inject constructor(
     val messages: SharedFlow<String> = _messages.asSharedFlow()
 
     private var catalog: List<Product> = emptyList()
+    private var listenJob: Job? = null
 
     init {
-        observeWishlist()
         loadCatalog()
     }
 
@@ -52,7 +54,7 @@ class WishlistViewModel @Inject constructor(
             wishlistRepository.setWishlisted(productId, wishlisted)
                 .onFailure { exception ->
                     Timber.e(exception, "Failed to update the wishlist")
-                    _messages.emit(exception.localizedMessage ?: "Couldn't update your wishlist.")
+                    _messages.emit(exception.userMessage)
                 }
         }
     }
@@ -62,6 +64,7 @@ class WishlistViewModel @Inject constructor(
      */
     fun loadCatalog() {
         _state.update { it.copy(isLoading = true, error = null) }
+        observeWishlist()
         viewModelScope.launch {
             productsRepository.getProducts()
                 .onSuccess { products ->
@@ -70,7 +73,7 @@ class WishlistViewModel @Inject constructor(
                 }
                 .onFailure { exception ->
                     Timber.e(exception, "Failed to load products for the wishlist")
-                    _state.update { it.copy(isLoading = false, error = "Couldn't load your wishlist. Please try again.") }
+                    _state.update { it.copy(isLoading = false, error = exception.userMessage) }
                 }
         }
     }
@@ -79,11 +82,12 @@ class WishlistViewModel @Inject constructor(
      * Listens to the wishlist and updates the saved ids and products when it changes.
      */
     private fun observeWishlist() {
-        viewModelScope.launch {
+        // Restart the listener: a failed Firebase listener ends and would otherwise stay dead
+        listenJob?.cancel()
+        listenJob = viewModelScope.launch {
             wishlistRepository.observeWishlist()
                 .catch { exception ->
-                    Timber.e(exception, "Wishlist listener failed")
-                    _state.update { it.copy(error = "Couldn't load your wishlist. Please try again.") }
+                    _state.update { it.copy(error = exception.userMessage) }
                 }
                 .collect { ids ->
                     _state.update { it.copy(likedIds = ids, products = savedProducts(ids)) }

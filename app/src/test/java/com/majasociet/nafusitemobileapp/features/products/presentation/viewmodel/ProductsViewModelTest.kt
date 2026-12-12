@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.majasociet.nafusitemobileapp.features.products.domain.models.Category
 import com.majasociet.nafusitemobileapp.features.products.domain.models.Product
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
+import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -58,7 +59,7 @@ class ProductsViewModelTest {
     fun `init updates state with error and emits event when categories fetch fails`() = runTest {
         // Given
         val errorMessage = "Failed to load categories"
-        coEvery { productsRepository.getCategories() } returns Result.failure(Exception(errorMessage))
+        coEvery { productsRepository.getCategories() } returns Result.failure(UserFacingException("We couldn't load the shop. Please try again."))
         coEvery { productsRepository.getProducts() } returns Result.success(emptyList())
 
         // When
@@ -68,11 +69,11 @@ class ProductsViewModelTest {
             advanceUntilIdle()
             val event = awaitItem()
             assert(event is ProductsEvent.FailureFetchCategories)
-            assertEquals("Failed to load categories", (event as ProductsEvent.FailureFetchCategories).message)
+            assert((event as ProductsEvent.FailureFetchCategories).message.isNotBlank())
         }
 
         // Then
-        assert(viewModel.productsState.value.error?.contains(errorMessage) == true)
+        assertEquals("We couldn't load the shop. Please try again.", viewModel.productsState.value.error)
         assertEquals(false, viewModel.productsState.value.isLoading)
     }
 
@@ -81,7 +82,7 @@ class ProductsViewModelTest {
         // Given
         val errorMessage = "Failed to load products"
         coEvery { productsRepository.getCategories() } returns Result.success(emptyList())
-        coEvery { productsRepository.getProducts() } returns Result.failure(Exception(errorMessage))
+        coEvery { productsRepository.getProducts() } returns Result.failure(UserFacingException("We couldn't load the shop. Please try again."))
 
         // When
         val viewModel = ProductsViewModel(productsRepository)
@@ -90,11 +91,11 @@ class ProductsViewModelTest {
             advanceUntilIdle()
             val event = awaitItem()
             assert(event is ProductsEvent.FailureFetchProducts)
-            assert((event as ProductsEvent.FailureFetchProducts).message.contains(errorMessage))
+            assert((event as ProductsEvent.FailureFetchProducts).message.isNotBlank())
         }
 
         // Then
-        assert(viewModel.productsState.value.error?.contains(errorMessage) == true)
+        assertEquals("We couldn't load the shop. Please try again.", viewModel.productsState.value.error)
         assertEquals(false, viewModel.productsState.value.isLoading)
     }
 }

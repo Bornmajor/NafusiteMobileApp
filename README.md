@@ -33,7 +33,7 @@ checkout, orders and M-PESA payments are planned.
 **Works today**
 - **Onboarding:** welcome screen, multi-step registration with validation, and product preference selection.
 - **Authentication:** email and password sign-up and login with Firebase Authentication. Logout fully signs out.
-- **Catalog:** categories and products loaded from Firebase Realtime Database, cached in memory.
+- **Catalog:** categories and products loaded from Firebase Realtime Database.
 - **Discovery:** home screen grouped by category, an all-categories grid, products by category, and live search.
 - **Product detail:** large image, price, description, quantity stepper and add to cart.
 - **Wishlist:** tap the heart anywhere to save a product, per user and synced in real time.

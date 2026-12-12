@@ -85,7 +85,7 @@ class AuthRepositoryImplTest {
 
         // Then
         assertTrue(result.isFailure)
-        assertEquals("Auth error", result.exceptionOrNull()?.message)
+        assertEquals("We couldn't create your account. Please try again.", result.exceptionOrNull()?.message)
     }
 
     @Test

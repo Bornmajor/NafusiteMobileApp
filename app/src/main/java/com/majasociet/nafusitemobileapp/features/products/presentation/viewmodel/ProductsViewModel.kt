@@ -1,5 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel
 
+import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import androidx.lifecycle.ViewModel
@@ -58,7 +59,7 @@ class ProductsViewModel @Inject constructor(
 
                 categoriesResult.onSuccess { categoriesList = it }
                 categoriesResult.onFailure { exception ->
-                    errorMessage = "Failed to load categories: ${exception.localizedMessage}"
+                    errorMessage = exception.userMessage
                     _productEvent.emit(ProductsEvent.FailureFetchCategories("Failed to load categories"))
                     Timber.e(exception, exception.localizedMessage)
                 }
@@ -66,8 +67,8 @@ class ProductsViewModel @Inject constructor(
                 productsResult.onSuccess { productsList = it }
                 productsResult.onFailure { exception ->
                     // Keep existing error if categories already failed, or use this one
-                    if (errorMessage == null) errorMessage = "Failed to load products : ${exception.localizedMessage}"
-                    _productEvent.emit(ProductsEvent.FailureFetchProducts("Failed to load products: ${exception.localizedMessage}" ))
+                    if (errorMessage == null) errorMessage = exception.userMessage
+                    _productEvent.emit(ProductsEvent.FailureFetchProducts("Failed to load products"))
                     Timber.e(exception, exception.localizedMessage)
                 }
 

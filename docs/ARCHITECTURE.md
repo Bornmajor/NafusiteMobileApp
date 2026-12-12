@@ -82,11 +82,13 @@ Two small pieces keep Firebase out of the rest of the code:
 - `DatabaseReference.observeSnapshots()` turns a `ValueEventListener` into a cold `Flow`, removing the
   listener when collection stops.
 
-## Catalog caching and search
+## Catalog loading and search
 
-`ProductsRepositoryImpl` keeps the catalog in memory after the first successful load (failures are not
-cached), so product detail, category lists, search, wishlist and cart reuse one fetch. Search is a pure
-function in `domain` (`ProductSearch`) that is unit tested separately from the UI.
+`ProductsRepositoryImpl` reads the catalog from Firebase on every call; a single product is read directly
+from `products/{id}`. There is no cache for now, so screens that need the catalog each load it themselves.
+The in-memory cache with a `Mutex` was removed on purpose and is recorded in [TODO.md](TODO.md) so it can
+be restored. Search is a pure function in `domain` (`ProductSearch`) that is unit tested separately from
+the UI.
 
 ## Testing
 

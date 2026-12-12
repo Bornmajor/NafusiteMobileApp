@@ -141,6 +141,6 @@ class CartRepositoryImplTest {
 
         val result = repository.setQuantity("p1", 1)
 
-        assertEquals("Permission denied", result.exceptionOrNull()?.message)
+        assertEquals("We couldn't update your cart. Please try again.", result.exceptionOrNull()?.message)
     }
 }

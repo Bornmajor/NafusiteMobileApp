@@ -1,5 +1,7 @@
 package com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel
 
+import timber.log.Timber
+import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import android.net.Uri
@@ -60,13 +62,14 @@ class ProfileViewModel @Inject constructor(
                     )
                 }
             }.onFailure { exception ->
+                Timber.e(exception, "Profile request failed")
                 _profileState.update {
                     it.copy(
                         isLoading = false,
-                        error = exception.localizedMessage?: "An error occurred"
+                        error = exception.userMessage
                     )
                 }
-                _profileEvent.emit(ProfileEvent.FailureFetchProfile(exception.localizedMessage ?: "An error occurred"))
+                _profileEvent.emit(ProfileEvent.FailureFetchProfile(exception.userMessage))
             }
         }
     }
@@ -79,41 +82,34 @@ class ProfileViewModel @Inject constructor(
         _profileState.update { it.copy(isLoading = true) }
 
         viewModelScope.launch {
-            try {
-                // 1. If there's a new image, upload it first
-                val finalUser = if (imageUri != null) {
-                    val uploadResult = profileRepository.uploadProfileImage(imageUri)
+            // 1. If there's a new image, upload it first
+            val finalUser = if (imageUri != null) {
+                val uploadResult = profileRepository.uploadProfileImage(imageUri)
 
-                    uploadResult.getOrElse { error ->
-                        _profileState.update { it.copy(isLoading = false, error = error.message) }
-                        _profileEvent.emit(ProfileEvent.FailureProfileUpdate(error.message ?: "Image upload failed"))
-                        return@launch
-                    }.let { cloudinaryUrl ->
-                        user.copy(profileImgUrl = cloudinaryUrl)
-                    }
-                } else {
-                    user
+                uploadResult.getOrElse { error ->
+                    _profileState.update { it.copy(isLoading = false, error = error.userMessage) }
+                    _profileEvent.emit(ProfileEvent.FailureProfileUpdate(error.userMessage))
+                    return@launch
+                }.let { cloudinaryUrl ->
+                    user.copy(profileImgUrl = cloudinaryUrl)
                 }
+            } else {
+                user
+            }
 
-                // 2. Now update Firebase with the user (including new image URL if uploaded)
-                val updateResult = profileRepository.updateUserProfile(finalUser)
+            // 2. Now update Firebase with the user (including new image URL if uploaded)
+            val updateResult = profileRepository.updateUserProfile(finalUser)
 
-                updateResult.onSuccess {
-                    _profileState.update { it.copy(isLoading = false, user = finalUser) }
-                    _profileEvent.emit(ProfileEvent.SuccessProfileUpdate)
-                }.onFailure { exception ->
-                    _profileState.update { it.copy(isLoading = false, error = exception.message) }
-                    _profileEvent.emit(ProfileEvent.FailureProfileUpdate(exception.message ?: "Update failed"))
-                }
-
-            } catch (e: Exception) {
-                _profileState.update { it.copy(isLoading = false, error = e.message) }
-                _profileEvent.emit(ProfileEvent.FailureProfileUpdate(e.message ?: "An error occurred"))
+            updateResult.onSuccess {
+                _profileState.update { it.copy(isLoading = false, user = finalUser) }
+                _profileEvent.emit(ProfileEvent.SuccessProfileUpdate)
+            }.onFailure { exception ->
+                Timber.e(exception, "Profile request failed")
+                _profileState.update { it.copy(isLoading = false, error = exception.userMessage) }
+                _profileEvent.emit(ProfileEvent.FailureProfileUpdate(exception.userMessage))
             }
         }
     }
-
-
 }
 
 /**

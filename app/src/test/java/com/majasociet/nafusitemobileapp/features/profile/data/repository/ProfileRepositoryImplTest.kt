@@ -84,7 +84,7 @@ class ProfileRepositoryImplTest {
 
         // Then
         assertTrue(result.isFailure)
-        assertEquals("User not found", result.exceptionOrNull()?.message)
+        assertEquals("We couldn't find your profile.", result.exceptionOrNull()?.message)
     }
 
     @Test
@@ -116,7 +116,7 @@ class ProfileRepositoryImplTest {
 
         // Then
         assertTrue(result.isFailure)
-        assertEquals("Cannot update profile: User ID is blank", result.exceptionOrNull()?.message)
+        assertEquals("We couldn't save your profile. Please try again.", result.exceptionOrNull()?.message)
     }
 
     @Test
