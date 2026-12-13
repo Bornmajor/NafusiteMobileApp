@@ -27,7 +27,7 @@ Ideas and removed features to bring back later. Items are roughly in the order w
 2. Checkout and orders (done): checkout screen, `OrderRepository`, Orders tab with history, detail, live status and cancel
    a. Delivery location with county and area (done, `feat/delivery-location`)
    b. Two-step checkout with a review screen and a delivery fee per county (done, `feat/checkout-review`)
-   c. Order progress tracker on the order detail and list screens (next, `feat/order-progress`)
+   c. Order progress tracker on the order detail and list screens (done, `feat/order-progress`)
 3. Google Pay in test mode: `PaymentRepository`, pay for a pending order
 4. Cart and price edge cases: product removed or repriced before ordering
 

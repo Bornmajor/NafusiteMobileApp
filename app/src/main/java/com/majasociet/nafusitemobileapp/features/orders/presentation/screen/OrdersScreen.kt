@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil3.compose.AsyncImage
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -132,8 +136,24 @@ private fun OrderCard(order: Order, onClick: () -> Unit) {
                     style = MaterialTheme.typography.labelLarge
                 )
             }
-            Text("$itemCount ${if (itemCount == 1) "item" else "items"}")
-            Text(formatPrice(order.total), style = MaterialTheme.typography.titleMedium)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                order.items.firstOrNull()?.let {
+                    AsyncImage(
+                        model = it.imageUrl,
+                        contentDescription = it.name,
+                        modifier = Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(order.items.firstOrNull()?.name ?: "Order", maxLines = 1, style = MaterialTheme.typography.bodyMedium)
+                    Text("$itemCount ${if (itemCount == 1) "item" else "items"}", style = MaterialTheme.typography.bodySmall)
+                }
+                Text(formatPrice(order.total), style = MaterialTheme.typography.titleMedium)
+            }
         }
     }
 }
