@@ -85,7 +85,9 @@ still pending. Nothing else can be changed from the app. The list of a customer'
 }
 ```
 
-Merge these two blocks into your existing rules. Then add the delivery fee by hand in the console, for example
+**Do not paste this block on its own as your whole rules**: it only covers `orders` and `config`, so everything
+else (products, categories, the user data) would be refused. Merge it into your existing rules, or paste the
+"Complete example" at the end of this file instead. Then add the delivery fee by hand in the console, for example
 `config/delivery/fee` = `300`. Without it checkout uses a fee of 0.
 
 **Development only.** These rules cannot check that the totals match the real product prices, or that the
