@@ -55,6 +55,13 @@ class CartRepositoryImpl @Inject constructor(
             Unit
         }
 
+    override suspend fun clear(): Result<Unit> =
+        safeCall("We couldn't empty your cart.") {
+            val userId = currentUser.currentUserId() ?: throw NotSignedInException()
+            cartRef(userId).removeValue().await()
+            Unit
+        }
+
     /**
      * Database location of a user's cart.
      *

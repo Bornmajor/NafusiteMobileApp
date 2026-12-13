@@ -24,7 +24,7 @@ Ideas and removed features to bring back later. Items are roughly in the order w
 ## Roadmap: one feature per branch
 
 1. Delivery addresses (done)
-2. Checkout and orders: checkout screen, `OrderRepository`, Orders tab with history, detail, live status and cancel
+2. Checkout and orders (done): checkout screen, `OrderRepository`, Orders tab with history, detail, live status and cancel
 3. Google Pay in test mode: `PaymentRepository`, pay for a pending order
 4. Cart and price edge cases: product removed or repriced before ordering
 
@@ -51,7 +51,6 @@ production access. Do not ship it to users until the production items below are 
   Google's brand guidelines.
 
 **Before it can be tested end to end**
-- Order model, delivery address and a checkout screen (cart to checkout to order), in KES.
 - A backend that takes the Google Pay token and charges it with the gateway secret. The secret must never
   be in the APK. The backend also checks the amount against real prices, records the order, and handles
   webhooks and refunds. The same backend is needed for M-PESA.

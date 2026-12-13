@@ -53,3 +53,45 @@ If your existing rules already grant access to `users/$uid` (for profile data), 
 | `users/{uid}/wishlist/{productId}` | `true` |
 | `users/{uid}/cart/{productId}` | quantity, 1 to 99 |
 | `users/{uid}/addresses/{id}` | `{label, recipientName, phone, town, street, primary, createdAt}` |
+
+## Orders and store settings
+
+Orders live at the top level, not under the user, so they need their own block next to `users`. A customer
+can create an order for themselves as pending payment, read only their own orders, and cancel while it is
+still pending. Nothing else can be changed from the app. The list of a customer's orders is a query on
+`userId`, so the rules allow a read of `orders` only for that exact query, and `.indexOn` keeps it fast.
+
+```json
+{
+  "rules": {
+    "orders": {
+      ".indexOn": ["userId"],
+      ".read": "auth != null && query.orderByChild == 'userId' && query.equalTo == auth.uid",
+      "$orderId": {
+        ".read": "auth != null && data.child('userId').val() === auth.uid",
+        ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'PENDING_PAYMENT' && newData.child('payment/status').val() === 'PENDING') || (data.exists() && data.child('userId').val() === auth.uid && data.child('status').val() === 'PENDING_PAYMENT' && newData.child('status').val() === 'CANCELLED' && newData.child('total').val() === data.child('total').val() && newData.child('userId').val() === data.child('userId').val() && newData.child('payment/status').val() === data.child('payment/status').val()))",
+        ".validate": "newData.hasChildren(['userId', 'status', 'items', 'subtotal', 'deliveryFee', 'total', 'address', 'payment', 'createdAt', 'updatedAt'])",
+        "subtotal": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "deliveryFee": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "total": { ".validate": "newData.isNumber() && newData.val() >= 0" }
+      }
+    },
+    "config": {
+      ".read": "auth != null",
+      ".write": false
+    }
+  }
+}
+```
+
+Merge these two blocks into your existing rules. Then add the delivery fee by hand in the console, for example
+`config/delivery/fee` = `300`. Without it checkout uses a fee of 0.
+
+**Development only.** These rules cannot check that the totals match the real product prices, or that the
+payment is real, so a customer who edits the app could write a cheaper order. A backend must place orders and
+confirm payment before real customers use the app.
+
+| Path | Value |
+| --- | --- |
+| `orders/{orderId}` | `{userId, status, items[], subtotal, deliveryFee, total, address{}, payment{}, createdAt, updatedAt}` |
+| `config/delivery/fee` | whole shillings, edited by hand |

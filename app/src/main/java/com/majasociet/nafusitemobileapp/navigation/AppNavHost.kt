@@ -8,6 +8,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.majasociet.nafusitemobileapp.features.addresses.presentation.navigation.addressesGraph
 import com.majasociet.nafusitemobileapp.features.auth.presentation.navigation.registrationGraph
+import com.majasociet.nafusitemobileapp.features.orders.presentation.navigation.ordersGraph
 import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.AuthViewModel
 import com.majasociet.nafusitemobileapp.features.products.presentation.navigation.productsGraph
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductsViewModel
@@ -53,6 +54,9 @@ fun AppNavHost(
 
         // Delivery addresses
         addressesGraph(navController = navController)
+
+        // Checkout and order detail
+        ordersGraph(navController = navController)
 
         // Search screen
         composable<Screen.SearchScreen> {

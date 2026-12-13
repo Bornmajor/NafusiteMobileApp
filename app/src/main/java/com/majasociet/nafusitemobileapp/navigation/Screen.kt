@@ -94,6 +94,18 @@ sealed class Screen(
     @Serializable
     object UpdateProfileScreen
     /**
+     * Checkout: review the cart, pick an address and place the order.
+     */
+    @Serializable
+    object CheckoutScreen
+    /**
+     * Detail of one order.
+     *
+     * @param orderId id of the order to show
+     */
+    @Serializable
+    data class OrderDetailScreen(val orderId: String)
+    /**
      * List of the customer's saved delivery addresses.
      */
     @Serializable
@@ -122,7 +134,7 @@ sealed class Screen(
         iconRes = R.drawable.baseline_shopping_cart_24
     )
     /**
-     * Orders tab, a placeholder until orders are built.
+     * Orders tab with the customer's order history.
      */
     @Serializable
     object OrdersScreen: Screen(

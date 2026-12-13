@@ -19,7 +19,7 @@ com.majasociet.nafusitemobileapp
 │   ├── profile     # profile and settings
 │   ├── home        # home tab
 │   ├── addresses   # saved delivery addresses
-│   └── orders      # placeholder, planned
+│   └── orders      # order model, checkout, order history and detail
 │       └── <each feature>   (every folder is optional, but the names are fixed)
 │           ├── presentation
 │           │   ├── navigation  # <Name>Graph.kt, the feature's nav graph
@@ -120,7 +120,8 @@ Realtime Database, with the catalog read-only for the app and user data private 
 | `users/{uid}/wishlist/{productId}` | `true` |
 | `users/{uid}/cart/{productId}` | quantity, 1 to 99 |
 | `users/{uid}/addresses/{id}` | delivery address: label, recipientName, phone (+254…), town, street, `primary` (default flag), createdAt |
-| `orders/{orderId}` | planned: order with item snapshots, address snapshot, payment, status (domain model exists, not wired yet) |
+| `orders/{orderId}` | order: userId, status, items (name, image and price copied at purchase), subtotal, deliveryFee, total, address copy, payment, timestamps. The customer's list is a query on `userId` |
+| `config/delivery/fee` | flat delivery fee in whole shillings, edited by hand in the console; 0 when missing |
 
 Security rules for the per-user paths are in [FIREBASE_RULES.md](FIREBASE_RULES.md).
 
@@ -157,4 +158,4 @@ the UI.
   Firebase.
 - **Per-user data under `users/{uid}`** lets one owner-only rule protect carts and wishlists.
 - **Known gaps:** the Cloudinary API secret is compiled into the app (development only, see the README),
-  the release APK is debug-signed, and checkout, orders and payments are not built yet.
+  the release APK is debug-signed, and payments are not built yet. Orders are written straight to Firebase by the app, which is for development only: a backend must take over placing orders, pricing and payment before real customers use the app.

@@ -46,6 +46,7 @@ fun CartScreen(
     navigateToSearch: () -> Unit,
     navigateToProfile: () -> Unit,
     navigateToProduct: (Product) -> Unit,
+    navigateToCheckout: () -> Unit,
     viewModel: CartViewModel = hiltViewModel(),
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle().value
@@ -62,7 +63,8 @@ fun CartScreen(
                 onRetry = viewModel::retry,
                 onSelectProduct = navigateToProduct,
                 onChangeQuantity = viewModel::changeQuantity,
-                onRemove = viewModel::remove
+                onRemove = viewModel::remove,
+                onCheckout = navigateToCheckout
             )
         }
     )
@@ -76,6 +78,7 @@ fun CartScreen(
  * @param onSelectProduct called when a line's image is tapped
  * @param onChangeQuantity called with the product id and +1 or -1 from the stepper
  * @param onRemove called with the product id when Remove is tapped
+ * @param onCheckout called when Checkout is tapped
  */
 @Composable
 fun CartContent(
@@ -84,6 +87,7 @@ fun CartContent(
     onSelectProduct: (Product) -> Unit,
     onChangeQuantity: (productId: String, delta: Int) -> Unit,
     onRemove: (productId: String) -> Unit,
+    onCheckout: () -> Unit,
 ) {
     when {
         state.isLoading -> AppLoaderUI(
@@ -129,7 +133,7 @@ fun CartContent(
                 }
             }
             HorizontalDivider()
-            CartSummary(state = state)
+            CartSummary(state = state, onCheckout = onCheckout)
         }
     }
 }
@@ -189,7 +193,7 @@ private fun CartLineRow(
  * @param state cart state providing the total and item count
  */
 @Composable
-private fun CartSummary(state: CartState) {
+private fun CartSummary(state: CartState, onCheckout: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(AppTheme.spacing.medium),
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)
@@ -208,11 +212,9 @@ private fun CartSummary(state: CartState) {
                 color = MaterialTheme.colorScheme.primary
             )
         }
-        // Disabled until checkout exists
         AppButton(
-            text = "Checkout (coming soon)",
-            onClick = {},
-            disabled = true,
+            text = "Checkout",
+            onClick = onCheckout,
             modifier = Modifier.fillMaxWidth()
         )
     }
