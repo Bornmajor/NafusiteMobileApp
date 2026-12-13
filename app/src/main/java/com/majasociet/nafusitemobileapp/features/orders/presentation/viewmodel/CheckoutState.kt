@@ -37,5 +37,5 @@ data class CheckoutState(
 
     /** True when an order can be placed now. */
     val canPlace: Boolean
-        get() = !isLoading && error == null && !isPlacing && lines.isNotEmpty() && selectedAddress != null
+        get() = !isLoading && error == null && !isPlacing && lines.isNotEmpty() && selectedAddress?.isComplete == true
 }

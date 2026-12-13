@@ -20,6 +20,7 @@ import com.majasociet.nafusitemobileapp.shared.components.AppLoaderUI
 import com.majasociet.nafusitemobileapp.shared.components.CollectEffects
 import com.majasociet.nafusitemobileapp.shared.components.CustomTextField
 import com.majasociet.nafusitemobileapp.shared.components.ErrorMessage
+import com.majasociet.nafusitemobileapp.shared.components.SuggestionTextField
 import com.majasociet.nafusitemobileapp.shared.utils.ToastUtils
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 import androidx.compose.ui.platform.LocalContext
@@ -59,8 +60,9 @@ fun AddressFormScreen(
                 onLabelChange = viewModel::onLabelChange,
                 onRecipientNameChange = viewModel::onRecipientNameChange,
                 onPhoneChange = viewModel::onPhoneChange,
-                onTownChange = viewModel::onTownChange,
-                onStreetChange = viewModel::onStreetChange,
+                onCountyChange = viewModel::onCountyChange,
+                onAreaChange = viewModel::onAreaChange,
+                onAdditionalInfoChange = viewModel::onAdditionalInfoChange,
                 onRetry = viewModel::retryLoad,
             )
         },
@@ -88,8 +90,9 @@ fun AddressFormContent(
     onLabelChange: (String) -> Unit,
     onRecipientNameChange: (String) -> Unit,
     onPhoneChange: (String) -> Unit,
-    onTownChange: (String) -> Unit,
-    onStreetChange: (String) -> Unit,
+    onCountyChange: (String) -> Unit,
+    onAreaChange: (String) -> Unit,
+    onAdditionalInfoChange: (String) -> Unit,
     onRetry: () -> Unit,
 ) {
     Column(
@@ -133,20 +136,30 @@ fun AddressFormContent(
                     placeholder = "0712 345 678",
                     error = error(AddressError.PHONE_INVALID)
                 )
-                CustomTextField(
-                    value = state.form.town,
-                    onValueChange = onTownChange,
+                SuggestionTextField(
+                    value = state.form.county,
+                    onValueChange = onCountyChange,
+                    options = state.countyOptions,
+                    label = "County",
+                    placeholder = "Choose a county",
+                    error = error(AddressError.COUNTY_INVALID)
+                )
+                SuggestionTextField(
+                    value = state.form.area,
+                    onValueChange = onAreaChange,
+                    options = state.areaOptions,
                     label = "Town or area",
-                    placeholder = "Nairobi",
-                    error = error(AddressError.TOWN_BLANK)
+                    placeholder = "e.g. Kilimani",
+                    error = error(AddressError.AREA_BLANK),
+                    enabled = state.form.county.isNotBlank()
                 )
                 CustomTextField(
-                    value = state.form.street,
-                    onValueChange = onStreetChange,
-                    label = "Street, building or landmark",
-                    placeholder = "Moi Avenue, near...",
+                    value = state.form.additionalInfo,
+                    onValueChange = onAdditionalInfoChange,
+                    label = "Additional info (optional)",
+                    placeholder = "Building, floor, landmark",
                     maxLines = 3,
-                    error = error(AddressError.STREET_BLANK)
+                    error = ""
                 )
             }
         }

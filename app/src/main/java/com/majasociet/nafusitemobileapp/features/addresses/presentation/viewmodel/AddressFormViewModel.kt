@@ -39,8 +39,9 @@ class AddressFormViewModel @Inject constructor(
                 label = savedState[LABEL] ?: "",
                 recipientName = savedState[NAME] ?: "",
                 phone = savedState[PHONE] ?: "",
-                town = savedState[TOWN] ?: "",
-                street = savedState[STREET] ?: "",
+                county = savedState[COUNTY] ?: "",
+                area = savedState[AREA] ?: "",
+                additionalInfo = savedState[INFO] ?: "",
             ),
         )
     )
@@ -79,11 +80,20 @@ class AddressFormViewModel @Inject constructor(
     /** @param value text in the phone field */
     fun onPhoneChange(value: String) = edit(PHONE, value) { it.copy(phone = value) }
 
-    /** @param value text in the town field */
-    fun onTownChange(value: String) = edit(TOWN, value) { it.copy(town = value) }
+    /**
+     * @param value text in the county field. Changing the county clears the area, because the area suggestions
+     * belong to the county.
+     */
+    fun onCountyChange(value: String) {
+        if (value != _state.value.form.county) onAreaChange("")
+        edit(COUNTY, value) { it.copy(county = value) }
+    }
 
-    /** @param value text in the street field */
-    fun onStreetChange(value: String) = edit(STREET, value) { it.copy(street = value) }
+    /** @param value text in the town or area field */
+    fun onAreaChange(value: String) = edit(AREA, value) { it.copy(area = value) }
+
+    /** @param value text in the additional info field */
+    fun onAdditionalInfoChange(value: String) = edit(INFO, value) { it.copy(additionalInfo = value) }
 
     /** Reloads the address to edit after a failed load. */
     fun retryLoad() {
@@ -123,15 +133,17 @@ class AddressFormViewModel @Inject constructor(
                         label = address.label,
                         recipientName = address.recipientName,
                         phone = address.phone,
-                        town = address.town,
-                        street = address.street,
+                        county = address.county,
+                        area = address.area,
+                        additionalInfo = address.additionalInfo,
                     )
                     savedState[PREFILLED] = true
                     savedState[LABEL] = form.label
                     savedState[NAME] = form.recipientName
                     savedState[PHONE] = form.phone
-                    savedState[TOWN] = form.town
-                    savedState[STREET] = form.street
+                    savedState[COUNTY] = form.county
+                    savedState[AREA] = form.area
+                    savedState[INFO] = form.additionalInfo
                     _state.update { it.copy(isLoading = false, form = form) }
                 }
                 .onFailure { error -> _state.update { it.copy(isLoading = false, loadError = error.userMessage) } }
@@ -148,8 +160,9 @@ class AddressFormViewModel @Inject constructor(
         const val LABEL = "label"
         const val NAME = "recipientName"
         const val PHONE = "phone"
-        const val TOWN = "town"
-        const val STREET = "street"
+        const val COUNTY = "county"
+        const val AREA = "area"
+        const val INFO = "additionalInfo"
         const val PREFILLED = "prefilled"
     }
 }

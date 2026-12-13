@@ -145,7 +145,7 @@ fun OrderDetailContent(
 
                 Text("Delivery address", style = MaterialTheme.typography.titleSmall)
                 Text("${order.address.recipientName}, ${order.address.phone}")
-                Text("${order.address.street}, ${order.address.town}")
+                Text(order.address.location)
                 HorizontalDivider()
 
                 Text("Payment", style = MaterialTheme.typography.titleSmall)

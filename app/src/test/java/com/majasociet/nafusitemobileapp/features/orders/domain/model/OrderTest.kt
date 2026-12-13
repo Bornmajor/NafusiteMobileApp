@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-internal fun sampleAddress() = Address("a1", "Home", "Amina Otieno", "+254712345678", "Nairobi", "Moi Avenue")
+internal fun sampleAddress() = Address("a1", "Home", "Amina Otieno", "+254712345678", "Nairobi", "Kilimani", "Block B, 3rd floor")
 
 internal fun sampleOrder(status: OrderStatus = OrderStatus.PENDING_PAYMENT) = Order(
     id = "o1",

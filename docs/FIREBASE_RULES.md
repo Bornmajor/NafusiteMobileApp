@@ -26,12 +26,13 @@ Add the `users` block below to your existing rules and keep your other rules as 
         },
         "addresses": {
           "$addressId": {
-            ".validate": "newData.hasChildren(['recipientName', 'phone', 'town', 'street', 'primary', 'createdAt'])",
+            ".validate": "newData.hasChildren(['recipientName', 'phone', 'primary', 'createdAt'])",
             "label": { ".validate": "newData.isString() && newData.val().length <= 40" },
             "recipientName": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
             "phone": { ".validate": "newData.isString() && newData.val().matches(/^\\+254[17][0-9]{8}$/)" },
-            "town": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
-            "street": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200" },
+            "county": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" },
+            "area": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
+            "additionalInfo": { ".validate": "newData.isString() && newData.val().length <= 200" },
             "primary": { ".validate": "newData.isBoolean()" },
             "createdAt": { ".validate": "newData.isNumber()" },
             "$other": { ".validate": false }
@@ -52,7 +53,7 @@ If your existing rules already grant access to `users/$uid` (for profile data), 
 | --- | --- |
 | `users/{uid}/wishlist/{productId}` | `true` |
 | `users/{uid}/cart/{productId}` | quantity, 1 to 99 |
-| `users/{uid}/addresses/{id}` | `{label, recipientName, phone, town, street, primary, createdAt}` |
+| `users/{uid}/addresses/{id}` | `{label, recipientName, phone, county, area, additionalInfo, primary, createdAt}` |
 
 ## Orders and store settings
 
@@ -84,7 +85,9 @@ still pending. Nothing else can be changed from the app. The list of a customer'
 }
 ```
 
-Merge these two blocks into your existing rules. Then add the delivery fee by hand in the console, for example
+**Do not paste this block on its own as your whole rules**: it only covers `orders` and `config`, so everything
+else (products, categories, the user data) would be refused. Merge it into your existing rules, or paste the
+"Complete example" at the end of this file instead. Then add the delivery fee by hand in the console, for example
 `config/delivery/fee` = `300`. Without it checkout uses a fee of 0.
 
 **Development only.** These rules cannot check that the totals match the real product prices, or that the
@@ -118,19 +121,59 @@ which is fine for development only: product management belongs to the backend an
           "$productId": {
             ".validate": "newData.val() === true"
           }
+        },
+        "addresses": {
+          "$addressId": {
+            ".validate": "newData.hasChildren(['recipientName', 'phone', 'primary', 'createdAt'])",
+            "label": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "recipientName": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+            },
+            "phone": {
+              ".validate": "newData.isString() && newData.val().matches(/^\\+254[17][0-9]{8}$/)"
+            },
+            "county": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+            },
+            "area": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+            },
+            "additionalInfo": {
+              ".validate": "newData.isString() && newData.val().length <= 200"
+            },
+            "primary": {
+              ".validate": "newData.isBoolean()"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
         }
       }
     },
     "orders": {
-      ".indexOn": ["userId"],
+      ".indexOn": [
+        "userId"
+      ],
       ".read": "auth != null && query.orderByChild == 'userId' && query.equalTo == auth.uid",
       "$orderId": {
         ".read": "auth != null && data.child('userId').val() === auth.uid",
         ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'PENDING_PAYMENT' && newData.child('payment/status').val() === 'PENDING') || (data.exists() && data.child('userId').val() === auth.uid && data.child('status').val() === 'PENDING_PAYMENT' && newData.child('status').val() === 'CANCELLED' && newData.child('total').val() === data.child('total').val() && newData.child('userId').val() === data.child('userId').val() && newData.child('payment/status').val() === data.child('payment/status').val()))",
         ".validate": "newData.hasChildren(['userId', 'status', 'items', 'subtotal', 'deliveryFee', 'total', 'address', 'payment', 'createdAt', 'updatedAt'])",
-        "subtotal": { ".validate": "newData.isNumber() && newData.val() >= 0" },
-        "deliveryFee": { ".validate": "newData.isNumber() && newData.val() >= 0" },
-        "total": { ".validate": "newData.isNumber() && newData.val() >= 0" }
+        "subtotal": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "deliveryFee": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "total": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        }
       }
     },
     "config": {

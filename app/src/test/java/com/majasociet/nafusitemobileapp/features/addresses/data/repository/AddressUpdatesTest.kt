@@ -11,7 +11,7 @@ import org.junit.Test
 
 class AddressUpdatesTest {
 
-    private val input = AddressInput(" Home ", " Amina ", "0712 345 678", " Nairobi ", " Moi Avenue ")
+    private val input = AddressInput(" Home ", " Amina ", "0712 345 678", " Nairobi ", " Kilimani ", " Block B ")
 
     private fun stored(id: String, primary: Boolean = false, createdAt: Long = 0) =
         StoredAddress(id, SavedAddressRemote(primary = primary, createdAt = createdAt))
@@ -25,8 +25,11 @@ class AddressUpdatesTest {
                 "new1/label" to "Home",
                 "new1/recipientName" to "Amina",
                 "new1/phone" to "+254712345678",
-                "new1/town" to "Nairobi",
-                "new1/street" to "Moi Avenue",
+                "new1/county" to "Nairobi",
+                "new1/area" to "Kilimani",
+                "new1/additionalInfo" to "Block B",
+                "new1/town" to null,
+                "new1/street" to null,
                 "new1/primary" to true,
                 "new1/createdAt" to 50L,
             ),
@@ -45,7 +48,7 @@ class AddressUpdatesTest {
     fun `editing changes only the typed fields, not default or created time`() {
         val updates = AddressUpdates.forSave(listOf(stored("a", primary = true)), "a", "unused", input, 50).getOrThrow()
 
-        assertEquals(setOf("a/label", "a/recipientName", "a/phone", "a/town", "a/street"), updates.keys)
+        assertEquals(setOf("a/label", "a/recipientName", "a/phone", "a/county", "a/area", "a/additionalInfo", "a/town", "a/street"), updates.keys)
     }
 
     @Test
@@ -61,6 +64,20 @@ class AddressUpdatesTest {
 
         assertTrue(AddressUpdates.forSave(full, null, "new", input, 0).isFailure)
         assertTrue(AddressUpdates.forSave(full, "a1", "new", input, 0).isSuccess)
+    }
+
+    @Test
+    fun `a county that is not on the list fails`() {
+        assertTrue(AddressUpdates.forSave(emptyList(), null, "n", input.copy(county = "Atlantis"), 0).isFailure)
+    }
+
+    @Test
+    fun `editing an old address removes its town and street`() {
+        val updates = AddressUpdates.forSave(listOf(stored("a")), "a", "x", input, 0).getOrThrow()
+
+        assertEquals(null, updates["a/town"])
+        assertEquals(null, updates["a/street"])
+        assertTrue(updates.containsKey("a/town") && updates.containsKey("a/street"))
     }
 
     @Test

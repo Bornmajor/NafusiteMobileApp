@@ -39,4 +39,14 @@ class OrderRemoteTest {
 
         assertEquals(PaymentStatus.PENDING, payment.status)
     }
+
+    @Test
+    fun `an order placed before counties still shows its town and street`() {
+        val old = sampleOrder().toRemote().let { it.copy(address = it.address.copy(county = "", area = "", additionalInfo = "", town = "Nairobi", street = "Moi Avenue")) }
+
+        val address = old.toDomain("o1").address
+
+        assertEquals("Nairobi", address.area)
+        assertEquals("Moi Avenue", address.additionalInfo)
+    }
 }
