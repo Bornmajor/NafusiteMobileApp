@@ -19,6 +19,17 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.majasociet.nafusitemobileapp.features.settings.domain.model.ThemeMode
+import com.majasociet.nafusitemobileapp.features.settings.presentation.components.ThemeDialog
+import com.majasociet.nafusitemobileapp.features.settings.presentation.components.label
+import com.majasociet.nafusitemobileapp.features.settings.presentation.viewmodel.SettingsEffect
+import com.majasociet.nafusitemobileapp.features.settings.presentation.viewmodel.SettingsViewModel
+import com.majasociet.nafusitemobileapp.shared.components.CollectEffects
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -41,6 +52,8 @@ import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
  * @param onEditProfile called when "Edit profile" is tapped
  * @param onAddresses called when "Delivery addresses" is tapped
  * @param onOrders called when "My orders" is tapped
+ * @param themeLabel name of the theme in use, shown on the Theme row
+ * @param onTheme called when the Theme row is tapped
  * @param onLogout called when "Logout" is tapped
  */
 @Immutable
@@ -51,6 +64,8 @@ data class ProfileMainScreenContentState(
     val onEditProfile: () -> Unit,
     val onAddresses: () -> Unit,
     val onOrders: () -> Unit,
+    val themeLabel: String,
+    val onTheme: () -> Unit,
     val onLogout: () -> Unit
 )
 
@@ -65,8 +80,18 @@ fun ProfileMainScreen(
     logout: () -> Unit,
     profileViewModel: ProfileViewModel,
     navigateBack: () -> Unit,
-    navigateToSearch: () -> Unit
+    navigateToSearch: () -> Unit,
+    settingsViewModel: SettingsViewModel = hiltViewModel(),
 ) {
+    val settings = settingsViewModel.state.collectAsStateWithLifecycle().value
+    var showThemeDialog by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    CollectEffects(settingsViewModel.effects) { effect ->
+        when (effect) {
+            is SettingsEffect.ShowMessage -> ToastUtils.show(context, effect.text)
+        }
+    }
+
     val profileState = profileViewModel.state.collectAsStateWithLifecycle().value
     val user = profileState.user
 
@@ -77,8 +102,21 @@ fun ProfileMainScreen(
         onEditProfile = navigateEditProfile,
         onAddresses = navigateAddresses,
         onOrders = navigateOrders,
+        themeLabel = (settings.themeMode ?: ThemeMode.SYSTEM).label(),
+        onTheme = { showThemeDialog = true },
         onLogout = logout
     )
+
+    if (showThemeDialog) {
+        ThemeDialog(
+            selected = settings.themeMode ?: ThemeMode.SYSTEM,
+            onSelect = {
+                settingsViewModel.onThemeSelected(it)
+                showThemeDialog = false
+            },
+            onDismiss = { showThemeDialog = false }
+        )
+    }
 
     ProfileScaffold(
         navigateBack = navigateBack,
@@ -156,8 +194,8 @@ fun ProfileMainScreenContent(
             ProfileItem(
                 icon = R.drawable.baseline_bedtime_24,
                 title = "Theme",
-                onClick = comingSoon,
-                action = { ValueWithCaret(value = "System", onClick = comingSoon) }
+                onClick = state.onTheme,
+                action = { ValueWithCaret(value = state.themeLabel, onClick = state.onTheme) }
             )
             ProfileItem(
                 icon = R.drawable.baseline_language_24,

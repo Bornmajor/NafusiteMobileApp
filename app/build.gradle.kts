@@ -79,6 +79,7 @@ dependencies {
     implementation(libs.retrofit2.retrofit)
     implementation(libs.retrofit2.converter.gson)
     implementation(libs.coil3.compose)
+    implementation(libs.androidx.datastore.preferences)
     implementation(libs.coil3.network.okhttp)
     implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
     implementation(libs.kotlinx.serialization.json)
