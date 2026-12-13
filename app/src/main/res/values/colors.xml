@@ -8,4 +8,6 @@
     <color name="black">#FF000000</color>
     <color name="ic_launcher_background">#FFFFFFFF</color>
     <color name="white">#FFFFFFFF</color>
+    <!-- Splash and window background before the app draws; matches the light theme background. Dark twin in values-night -->
+    <color name="splash_background">#FFFFFBFE</color>
 </resources>
