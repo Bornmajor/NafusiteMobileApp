@@ -164,6 +164,10 @@ data is dropped first).
   rather than `get()`, which can wait on the network.
 - **Connection state.** `ConnectivityRepository.observeIsOnline()` wraps `.info/connected` and ignores drops shorter
   than 2 seconds, so starting up or a blip does not flash an offline message.
+- **Connection strip.** `ConnectionBannerHost` (in `MainActivity`) shows a slim strip under the status bar: "You're offline.
+Showing saved data." while offline and "Back online" for 2 seconds after reconnecting. It pushes content down instead of
+covering it and takes no space while online. While visible it uses up the status bar inset, so screens below do not
+pad for it twice. The wording and timing live in `toBannerState()`, which has unit tests.
 - **Sign-out.** `SyncKeeper` releases the account's paths and calls `purgeOutstandingWrites()`, so one account's queued
   change is never sent after someone else signs in. Cached data stays on the disk until the app data is cleared; other
   accounts cannot read it because they cannot ask for another user's path.

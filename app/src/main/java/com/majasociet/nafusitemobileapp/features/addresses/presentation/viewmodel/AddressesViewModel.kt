@@ -6,7 +6,6 @@ import com.majasociet.nafusitemobileapp.features.addresses.domain.repository.Add
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.Address
 import com.majasociet.nafusitemobileapp.shared.effects.EffectChannel
 import com.majasociet.nafusitemobileapp.shared.errors.userMessage
-import com.majasociet.nafusitemobileapp.shared.connectivity.ConnectivityRepository
 import com.majasociet.nafusitemobileapp.shared.firebase.WriteOutcome
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -22,7 +21,6 @@ import javax.inject.Inject
 @HiltViewModel
 class AddressesViewModel @Inject constructor(
     private val repository: AddressRepository,
-    private val connectivity: ConnectivityRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AddressesState())
@@ -37,9 +35,6 @@ class AddressesViewModel @Inject constructor(
 
     init {
         observe()
-        viewModelScope.launch {
-            connectivity.observeIsOnline().collect { online -> _state.update { it.copy(isOffline = !online) } }
-        }
     }
 
     /** Starts loading again after a failure. */

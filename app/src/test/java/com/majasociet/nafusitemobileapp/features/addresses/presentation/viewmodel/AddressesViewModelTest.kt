@@ -1,7 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.addresses.presentation.viewmodel
 
 import app.cash.turbine.test
-import com.majasociet.nafusitemobileapp.shared.connectivity.ConnectivityRepository
 import com.majasociet.nafusitemobileapp.shared.firebase.WriteOutcome
 import com.majasociet.nafusitemobileapp.features.addresses.domain.repository.AddressRepository
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.Address
@@ -31,7 +30,6 @@ import org.junit.Test
 class AddressesViewModelTest {
 
     private val repository: AddressRepository = mockk()
-    private val connectivity: ConnectivityRepository = mockk()
     private val addresses = MutableStateFlow(emptyList<Address>())
 
     private val home = Address("a", "Home", "Amina", "+254712345678", "Nairobi", "Kilimani", isDefault = true)
@@ -46,12 +44,7 @@ class AddressesViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private val online = MutableStateFlow(true)
-
-    private fun viewModel(): AddressesViewModel {
-        every { connectivity.observeIsOnline() } returns online
-        return AddressesViewModel(repository, connectivity)
-    }
+    private fun viewModel() = AddressesViewModel(repository)
 
     @Test
     fun `shows the addresses once loaded`() {
@@ -146,16 +139,6 @@ class AddressesViewModelTest {
             assertEquals(AddressesEffect.ShowMessage("Nope"), awaitItem())
         }
         coVerify(exactly = 1) { repository.setDefault("b") }
-    }
-
-    @Test
-    fun `the list knows when the phone is offline`() {
-        val vm = viewModel()
-        assertFalse(vm.state.value.isOffline)
-
-        online.value = false
-
-        assertTrue(vm.state.value.isOffline)
     }
 
     @Test
