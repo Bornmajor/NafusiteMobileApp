@@ -28,8 +28,18 @@ Ideas and removed features to bring back later. Items are roughly in the order w
    a. Delivery location with county and area (done, `feat/delivery-location`)
    b. Two-step checkout with a review screen and a delivery fee per county (done, `feat/checkout-review`)
    c. Order progress tracker on the order detail and list screens (done, `feat/order-progress`)
-3. Google Pay in test mode: `PaymentRepository`, pay for a pending order
-4. Cart and price edge cases: product removed or repriced before ordering
+3. Cart: removed products show as unavailable and block checkout (done, `feat/cart-unavailable-items`); repriced products later
+4. Profile items, one branch each:
+   - Theme setting: System, Light, Dark, saved with DataStore (done, `feat/settings-theme`)
+   - Help and support, Terms, Privacy and About screens with placeholder text, and initials on the profile avatar (done,
+     `feat/legal-screens`). The legal text is sample wording and must be replaced with reviewed text before release
+   - Offline addresses with Firebase disk persistence and `keepSynced` (design to be approved first)
+   - Notifications inbox at `users/{uid}/notifications`. No server for now, so entries are added by hand until the
+     backend can write them and send push
+   - Profile photo upload: use an unsigned Cloudinary preset, remove the API key and secret from the app, and save the
+     profile even when the photo fails (postponed)
+   - Language (Kiswahili) postponed until texts move to `strings.xml`
+5. Google Pay in test mode: `PaymentRepository`, pay for a pending order
 
 Backend (separate Node.js project, later): server-side price checks and charging, stock, admin product and order
 management, Cloudinary upload signing. Until then orders use temporary Firebase-direct code that must not ship to
