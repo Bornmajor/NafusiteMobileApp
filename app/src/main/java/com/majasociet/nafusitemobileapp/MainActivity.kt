@@ -10,7 +10,11 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.majasociet.nafusitemobileapp.features.settings.domain.model.ThemeMode
@@ -70,12 +74,16 @@ class MainActivity : ComponentActivity() {
             }
 
             NafusiteMobileAppTheme(darkTheme = darkTheme) {
-                AppNavHost(
-                    authViewModel = authViewModel,
-                    profileViewModel = profileViewModel,
-                    productsViewModel = productsViewModel,
-                    navController = navController
-                )
+                // Paints the whole window, including behind the status and navigation bars, in the theme's
+                // background. Screens that pad for the system bars would otherwise show the plain window colour there.
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    AppNavHost(
+                        authViewModel = authViewModel,
+                        profileViewModel = profileViewModel,
+                        productsViewModel = productsViewModel,
+                        navController = navController
+                    )
+                }
             }
         }
     }
