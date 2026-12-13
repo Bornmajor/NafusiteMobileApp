@@ -120,6 +120,7 @@ fun OrderDetailContent(
         val order = state.order
         when {
             state.isLoading -> AppLoaderUI(
+                onRetry = onRetry,
                 modifier = Modifier.fillMaxWidth().padding(AppTheme.spacing.large),
                 message = "Loading order..."
             )

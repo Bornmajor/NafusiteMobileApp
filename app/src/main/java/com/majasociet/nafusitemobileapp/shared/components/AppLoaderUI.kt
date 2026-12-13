@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,15 +28,18 @@ import kotlinx.coroutines.delay
 /**
  * Centred progress indicator with a message. It reads the connection state, so every loading screen explains
  * itself without extra code: offline it says so instead of spinning, and after [SLOW_LOADING_MS] online it says
- * the data is taking longer than usual. The data still arrives by itself when the connection returns.
+ * the data is taking longer than usual. In both cases a "Try again" button appears, and the load is retried by itself
+ * when the connection comes back, because a listener that failed or stalled does not always resume on its own.
  *
  * @param modifier modifier for the layout
  * @param message text shown under the indicator while loading normally
+ * @param onRetry restarts the load; when null no button is shown and nothing is retried automatically
  */
 @Composable
 fun AppLoaderUI(
     modifier: Modifier = Modifier,
     message: String = "Loading content",
+    onRetry: (() -> Unit)? = null,
 ){
     val isOnline = LocalIsOnline.current
     var waitedLong by remember { mutableStateOf(false) }
@@ -44,6 +48,18 @@ fun AppLoaderUI(
         waitedLong = true
     }
     val hint = loadingHint(isOnline = isOnline, waitedLong = waitedLong)
+
+    // Load again once the connection returns after this screen was shown offline
+    val latestRetry by rememberUpdatedState(onRetry)
+    var wasOffline by remember { mutableStateOf(false) }
+    LaunchedEffect(isOnline) {
+        if (!isOnline) {
+            wasOffline = true
+        } else if (wasOffline) {
+            wasOffline = false
+            latestRetry?.invoke()
+        }
+    }
 
     Column(
         modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -64,5 +80,8 @@ fun AppLoaderUI(
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center
         )
+        if (hint != LoadingHint.NORMAL && onRetry != null) {
+            AppButton(text = "Try again", onClick = onRetry)
+        }
     }
 }

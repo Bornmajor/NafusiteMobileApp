@@ -94,6 +94,7 @@ fun CartContent(
 ) {
     when {
         state.isLoading -> AppLoaderUI(
+            onRetry = onRetry,
             modifier = Modifier.fillMaxSize(),
             message = "Loading your cart..."
         )

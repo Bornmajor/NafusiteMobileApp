@@ -106,7 +106,7 @@ fun AddressFormContent(
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)
     ) {
         when {
-            state.isLoading -> AppLoaderUI(modifier = Modifier.fillMaxWidth(), message = "Loading address...")
+            state.isLoading -> AppLoaderUI(onRetry = onRetry, modifier = Modifier.fillMaxWidth(), message = "Loading address...")
 
             state.loadError != null -> Column(
                 modifier = Modifier.fillMaxWidth(),

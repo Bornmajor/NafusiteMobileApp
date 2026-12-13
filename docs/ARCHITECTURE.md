@@ -168,7 +168,8 @@ data is dropped first).
   connection returns. So `AppLoaderUI` reads the connection state (`LocalIsOnline`, provided in `MainActivity`) and
   chooses the wording with `loadingHint()`: offline it says "You're offline. We'll load this when you're back." instead
   of spinning, and after 10 seconds online it says "Taking longer than usual...". No screen needs its own code for
-  this, and there is no retry button because the data arrives by itself. One-off reads that fail with "Client is
+  this. In both cases it also shows "Try again" and retries by itself when the connection returns, because a listener
+  that failed or stalled does not always resume. One-off reads that fail with "Client is
   offline" are mapped to the same connection message as login.
 - **Connection strip.** `ConnectionBannerHost` (in `MainActivity`) shows a slim strip under the status bar: "You're offline" while offline and "Back online" for 2 seconds after reconnecting. It pushes content down instead of
 covering it and takes no space while online. While visible it uses up the status bar inset, so screens below do not

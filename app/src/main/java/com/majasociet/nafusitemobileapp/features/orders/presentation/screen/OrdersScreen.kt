@@ -77,7 +77,7 @@ fun OrdersContent(
     onOrderClick: (String) -> Unit,
 ) {
     when {
-        state.isLoading -> AppLoaderUI(modifier = Modifier.fillMaxSize(), message = "Loading your orders...")
+        state.isLoading -> AppLoaderUI(onRetry = onRetry, modifier = Modifier.fillMaxSize(), message = "Loading your orders...")
 
         state.error != null -> Column(
             modifier = Modifier.fillMaxSize(),

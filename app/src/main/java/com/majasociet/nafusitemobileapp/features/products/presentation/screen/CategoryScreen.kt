@@ -75,6 +75,7 @@ fun CategoriesContent(
 ) {
     when {
         state.isLoading -> AppLoaderUI(
+            onRetry = onRetry,
             modifier = Modifier.fillMaxSize(),
             message = "Loading categories..."
         )

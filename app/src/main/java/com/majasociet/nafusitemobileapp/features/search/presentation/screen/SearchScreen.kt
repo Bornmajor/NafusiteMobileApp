@@ -147,6 +147,7 @@ fun SearchContent(
 ) {
     when {
         state.isLoading -> AppLoaderUI(
+            onRetry = onRetry,
             modifier = modifier,
             message = "Loading products..."
         )

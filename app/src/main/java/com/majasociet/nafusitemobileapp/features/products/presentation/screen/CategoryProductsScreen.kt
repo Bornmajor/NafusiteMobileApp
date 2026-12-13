@@ -78,6 +78,7 @@ fun CategoryProductsContent(
 ) {
     when {
         state.isLoading -> AppLoaderUI(
+            onRetry = onRetry,
             modifier = Modifier.fillMaxSize(),
             message = "Loading products..."
         )

@@ -1,8 +1,10 @@
 package com.majasociet.nafusitemobileapp.features.home.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -19,6 +21,7 @@ import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductsViewModel
 import com.majasociet.nafusitemobileapp.shared.components.AppLoaderUI
 import com.majasociet.nafusitemobileapp.shared.components.BottomTabScreenScaffold
+import com.majasociet.nafusitemobileapp.shared.components.AppButton
 import com.majasociet.nafusitemobileapp.shared.components.ErrorMessage
 import com.majasociet.nafusitemobileapp.features.wishlist.presentation.viewmodel.WishlistEffect
 import com.majasociet.nafusitemobileapp.features.cart.presentation.viewmodel.CartEffect
@@ -72,7 +75,8 @@ fun HomeScreen(
             navigateToProduct = navigateToProduct,
             likedIds = wishlistState.likedIds,
             onToggleLike = { product -> wishlistViewModel.toggle(product.id) },
-            onAddToCart = { product -> cartViewModel.add(product.id) }
+            onAddToCart = { product -> cartViewModel.add(product.id) },
+            onRetry = productsViewModel::retry
         )
     }
 }
@@ -87,6 +91,7 @@ fun HomeScreen(
  * @param likedIds ids of wishlisted products, used to fill hearts
  * @param onToggleLike called when a heart is tapped
  * @param onAddToCart called when a cart icon is tapped
+ * @param onRetry called when "Try again" is tapped after a failed or stalled load
  */
 @Composable
 fun HomeScreenContent(
@@ -96,21 +101,27 @@ fun HomeScreenContent(
     navigateToProduct: (Product) -> Unit,
     likedIds: Set<String> = emptySet(),
     onToggleLike: (Product) -> Unit = {},
-    onAddToCart: (Product) -> Unit = {}
+    onAddToCart: (Product) -> Unit = {},
+    onRetry: () -> Unit = {}
 ) {
     when {
         state.isLoading -> {
             AppLoaderUI(
+                onRetry = onRetry,
                 modifier = Modifier.fillMaxSize(),
                 message = "Loading content..."
             )
         }
 
         state.error != null -> {
-            ErrorMessage(
+            Column(
                 modifier = Modifier.fillMaxSize(),
-                message = state.error
-            )
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium, Alignment.CenterVertically)
+            ) {
+                ErrorMessage(message = state.error)
+                AppButton(text = "Try again", onClick = onRetry)
+            }
         }
 
         else -> {
