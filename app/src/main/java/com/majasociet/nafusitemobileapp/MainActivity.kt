@@ -6,7 +6,15 @@ import javax.inject.Inject
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.majasociet.nafusitemobileapp.features.settings.domain.model.ThemeMode
+import com.majasociet.nafusitemobileapp.features.settings.presentation.viewmodel.SettingsViewModel
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.rememberNavController
@@ -26,9 +34,14 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var sessionProvider: SessionProvider
 
+    private val settingsViewModel: SettingsViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Keep the system splash on screen until Firebase says whether someone is signed in
-        installSplashScreen().setKeepOnScreenCondition { sessionProvider.session.value == Session.Loading }
+        // and the saved theme has been read, so a dark theme never flashes light first
+        installSplashScreen().setKeepOnScreenCondition {
+            sessionProvider.session.value == Session.Loading || settingsViewModel.state.value.themeMode == null
+        }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
@@ -40,7 +53,23 @@ class MainActivity : ComponentActivity() {
 
             val navController = rememberNavController()
 
-            NafusiteMobileAppTheme {
+            val themeMode by settingsViewModel.state.collectAsStateWithLifecycle()
+            val darkTheme = when (themeMode.themeMode) {
+                ThemeMode.DARK -> true
+                ThemeMode.LIGHT -> false
+                else -> isSystemInDarkTheme()
+            }
+
+            // Status and navigation bar icons must stay readable on the chosen theme
+            DisposableEffect(darkTheme) {
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) { darkTheme },
+                    navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) { darkTheme },
+                )
+                onDispose { }
+            }
+
+            NafusiteMobileAppTheme(darkTheme = darkTheme) {
                 AppNavHost(
                     authViewModel = authViewModel,
                     profileViewModel = profileViewModel,
