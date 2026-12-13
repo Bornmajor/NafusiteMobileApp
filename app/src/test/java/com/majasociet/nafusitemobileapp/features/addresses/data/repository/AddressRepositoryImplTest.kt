@@ -33,7 +33,7 @@ class AddressRepositoryImplTest {
     private val ref: DatabaseReference = mockk()
     private lateinit var repository: AddressRepositoryImpl
 
-    private val input = AddressInput("Home", "Amina", "0712345678", "Nairobi", "Moi Avenue")
+    private val input = AddressInput("Home", "Amina", "0712345678", "Nairobi", "Kilimani", "Block B")
 
     @Before
     fun setUp() {

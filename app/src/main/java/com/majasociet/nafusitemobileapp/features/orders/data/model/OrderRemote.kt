@@ -38,8 +38,12 @@ data class AddressRemote(
     val label: String = "",
     val recipientName: String = "",
     val phone: String = "",
-    val town: String = "",
-    val street: String = "",
+    val county: String = "",
+    val area: String = "",
+    val additionalInfo: String = "",
+    /** Only read, for orders placed before counties existed. */
+    val town: String? = null,
+    val street: String? = null,
 )
 
 data class PaymentRemote(
@@ -63,7 +67,15 @@ fun OrderRemote.toDomain(id: String): Order = Order(
 
 fun OrderItemRemote.toDomain(): OrderItem = OrderItem(productId, name, imageUrl, unitPrice, quantity)
 
-fun AddressRemote.toDomain(id: String): Address = Address(id, label, recipientName, phone, town, street)
+fun AddressRemote.toDomain(id: String): Address = Address(
+    id = id,
+    label = label,
+    recipientName = recipientName,
+    phone = phone,
+    county = county,
+    area = area.ifBlank { town.orEmpty() },
+    additionalInfo = additionalInfo.ifBlank { street.orEmpty() },
+)
 
 fun PaymentRemote.toDomain(): Payment =
     Payment(PaymentMethod.fromValue(method), PaymentStatus.fromValue(status), reference)
@@ -81,4 +93,4 @@ fun Order.toRemote(): OrderRemote = OrderRemote(
     updatedAt = updatedAt,
 )
 
-fun Address.toRemote(): AddressRemote = AddressRemote(label, recipientName, phone, town, street)
+fun Address.toRemote(): AddressRemote = AddressRemote(label, recipientName, phone, county, area, additionalInfo)

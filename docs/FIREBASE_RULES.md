@@ -26,12 +26,13 @@ Add the `users` block below to your existing rules and keep your other rules as 
         },
         "addresses": {
           "$addressId": {
-            ".validate": "newData.hasChildren(['recipientName', 'phone', 'town', 'street', 'primary', 'createdAt'])",
+            ".validate": "newData.hasChildren(['recipientName', 'phone', 'primary', 'createdAt'])",
             "label": { ".validate": "newData.isString() && newData.val().length <= 40" },
             "recipientName": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
             "phone": { ".validate": "newData.isString() && newData.val().matches(/^\\+254[17][0-9]{8}$/)" },
-            "town": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
-            "street": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200" },
+            "county": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" },
+            "area": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
+            "additionalInfo": { ".validate": "newData.isString() && newData.val().length <= 200" },
             "primary": { ".validate": "newData.isBoolean()" },
             "createdAt": { ".validate": "newData.isNumber()" },
             "$other": { ".validate": false }
@@ -52,7 +53,7 @@ If your existing rules already grant access to `users/$uid` (for profile data), 
 | --- | --- |
 | `users/{uid}/wishlist/{productId}` | `true` |
 | `users/{uid}/cart/{productId}` | quantity, 1 to 99 |
-| `users/{uid}/addresses/{id}` | `{label, recipientName, phone, town, street, primary, createdAt}` |
+| `users/{uid}/addresses/{id}` | `{label, recipientName, phone, county, area, additionalInfo, primary, createdAt}` |
 
 ## Orders and store settings
 

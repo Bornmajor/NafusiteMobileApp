@@ -38,8 +38,8 @@ class AddressFormViewModelTest {
     private val session = MutableStateFlow<Session>(Session.SignedIn("u1"))
     private val sessionProvider: SessionProvider = mockk { every { this@mockk.session } returns this@AddressFormViewModelTest.session }
 
-    private val valid = AddressInput("Home", "Amina", "0712345678", "Nairobi", "Moi Avenue")
-    private val saved = Address("a1", "Work", "Brian", "+254722000111", "Thika", "Main Road", isDefault = true)
+    private val valid = AddressInput("Home", "Amina", "0712345678", "Nairobi", "Kilimani", "Block B")
+    private val saved = Address("a1", "Work", "Brian", "+254722000111", "Kiambu", "Thika", "Gate 4", isDefault = true)
 
     @Before
     fun setUp() {
@@ -57,8 +57,9 @@ class AddressFormViewModelTest {
         onLabelChange(input.label)
         onRecipientNameChange(input.recipientName)
         onPhoneChange(input.phone)
-        onTownChange(input.town)
-        onStreetChange(input.street)
+        onCountyChange(input.county)
+        onAreaChange(input.area)
+        onAdditionalInfoChange(input.additionalInfo)
     }
 
     @Test
@@ -78,7 +79,7 @@ class AddressFormViewModelTest {
         vm.save()
 
         assertEquals(
-            setOf(AddressError.RECIPIENT_BLANK, AddressError.PHONE_INVALID, AddressError.TOWN_BLANK, AddressError.STREET_BLANK),
+            setOf(AddressError.RECIPIENT_BLANK, AddressError.PHONE_INVALID, AddressError.COUNTY_INVALID, AddressError.AREA_BLANK),
             vm.state.value.visibleErrors,
         )
         coVerify(exactly = 0) { repository.save(any(), any()) }
@@ -92,7 +93,7 @@ class AddressFormViewModelTest {
         vm.onPhoneChange("0712345678")
 
         assertFalse(AddressError.PHONE_INVALID in vm.state.value.visibleErrors)
-        assertTrue(AddressError.TOWN_BLANK in vm.state.value.visibleErrors)
+        assertTrue(AddressError.COUNTY_INVALID in vm.state.value.visibleErrors)
     }
 
     @Test
@@ -126,7 +127,7 @@ class AddressFormViewModelTest {
     @Test
     fun `editing loads the address into the form and saves with its id`() = runTest {
         coEvery { repository.getAddress("a1") } returns Result.success(saved)
-        val expected = AddressInput("Work", "Brian", "+254722000111", "Thika", "Main Road")
+        val expected = AddressInput("Work", "Brian", "+254722000111", "Kiambu", "Thika", "Gate 4")
         coEvery { repository.save(expected, "a1") } returns Result.success(Unit)
 
         val vm = viewModel("a1")
@@ -163,10 +164,35 @@ class AddressFormViewModelTest {
         val handle = SavedStateHandle()
         val vm = AddressFormViewModel(repository, profileRepository, sessionProvider, handle)
 
-        vm.onTownChange("Nakuru")
+        vm.onAreaChange("Nakuru")
 
-        assertEquals("Nakuru", handle.get<String>("town"))
+        assertEquals("Nakuru", handle.get<String>("area"))
         assertNotNull(vm.state.value)
+    }
+
+    @Test
+    fun `changing the county clears the area but keeping it does not`() {
+        val vm = viewModel()
+        vm.onCountyChange("Nairobi")
+        vm.onAreaChange("Kilimani")
+
+        vm.onCountyChange("Nairobi")
+        assertEquals("Kilimani", vm.state.value.form.area)
+
+        vm.onCountyChange("Mombasa")
+        assertEquals("", vm.state.value.form.area)
+    }
+
+    @Test
+    fun `suggestions follow the county and what is typed`() {
+        val vm = viewModel()
+        vm.onCountyChange("Nai")
+        assertTrue("Nairobi" in vm.state.value.countyOptions)
+        assertTrue(vm.state.value.areaOptions.isEmpty())
+
+        vm.onCountyChange("Nairobi")
+        vm.onAreaChange("kili")
+        assertEquals(listOf("Kilimani"), vm.state.value.areaOptions)
     }
 
     @Test

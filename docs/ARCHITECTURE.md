@@ -119,7 +119,7 @@ Realtime Database, with the catalog read-only for the app and user data private 
 | `users/{uid}` | profile |
 | `users/{uid}/wishlist/{productId}` | `true` |
 | `users/{uid}/cart/{productId}` | quantity, 1 to 99 |
-| `users/{uid}/addresses/{id}` | delivery address: label, recipientName, phone (+254…), town, street, `primary` (default flag), createdAt |
+| `users/{uid}/addresses/{id}` | delivery address: label, recipientName, phone (+254…), county (one of the 47), area, additionalInfo, `primary` (default flag), createdAt. Older addresses with town and street are still read but need a county before they can be used at checkout |
 | `orders/{orderId}` | order: userId, status, items (name, image and price copied at purchase), subtotal, deliveryFee, total, address copy, payment, timestamps. The customer's list is a query on `userId` |
 | `config/delivery/fee` | flat delivery fee in whole shillings, edited by hand in the console; 0 when missing |
 

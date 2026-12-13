@@ -1,5 +1,7 @@
 package com.majasociet.nafusitemobileapp.features.addresses.presentation.viewmodel
 
+import com.majasociet.nafusitemobileapp.features.orders.domain.model.AreaSuggestions
+import com.majasociet.nafusitemobileapp.features.orders.domain.model.KenyaCounties
 import com.majasociet.nafusitemobileapp.features.orders.domain.validation.AddressError
 import com.majasociet.nafusitemobileapp.features.orders.domain.validation.AddressInput
 import com.majasociet.nafusitemobileapp.features.orders.domain.validation.AddressValidator
@@ -24,6 +26,12 @@ data class AddressFormState(
 ) {
     /** Every problem with the current text, whether or not it is shown yet. */
     val allErrors: Set<AddressError> get() = AddressValidator.validate(form)
+
+    /** Counties matching what is typed in the county field. */
+    val countyOptions: List<String> get() = KenyaCounties.matching(form.county).filter { !it.equals(form.county.trim(), ignoreCase = true) }
+
+    /** Area suggestions for the chosen county and what is typed in the area field. */
+    val areaOptions: List<String> get() = AreaSuggestions.suggest(form.county, form.area)
 
     /** The problems to show next to the fields. */
     val visibleErrors: Set<AddressError> get() = if (showErrors) allErrors else emptySet()

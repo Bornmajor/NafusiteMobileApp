@@ -2,6 +2,7 @@ package com.majasociet.nafusitemobileapp.features.addresses.data.repository
 
 import com.majasociet.nafusitemobileapp.features.addresses.data.model.SavedAddressRemote
 import com.majasociet.nafusitemobileapp.features.addresses.domain.model.MAX_ADDRESSES
+import com.majasociet.nafusitemobileapp.features.orders.domain.model.KenyaCounties
 import com.majasociet.nafusitemobileapp.features.orders.domain.validation.AddressInput
 import com.majasociet.nafusitemobileapp.features.orders.domain.validation.KenyanPhone
 import com.majasociet.nafusitemobileapp.shared.errors.ErrorKind
@@ -32,6 +33,9 @@ internal object AddressUpdates {
     ): Result<Map<String, Any?>> {
         val phone = KenyanPhone.normalize(input.phone)
             ?: return Result.failure(UserFacingException("Enter a valid Kenyan phone number."))
+        if (!KenyaCounties.contains(input.county.trim())) {
+            return Result.failure(UserFacingException("Choose a county from the list."))
+        }
         val key = id ?: newId
         if (id != null) {
             if (existing.none { it.id == id }) return Result.failure(notFound)
@@ -44,8 +48,12 @@ internal object AddressUpdates {
             "$key/label" to input.label.trim(),
             "$key/recipientName" to input.recipientName.trim(),
             "$key/phone" to phone,
-            "$key/town" to input.town.trim(),
-            "$key/street" to input.street.trim(),
+            "$key/county" to input.county.trim(),
+            "$key/area" to input.area.trim(),
+            "$key/additionalInfo" to input.additionalInfo.trim(),
+            // An address saved before counties existed drops its old fields when edited
+            "$key/town" to null,
+            "$key/street" to null,
         )
         if (id == null) {
             updates["$key/primary"] = existing.isEmpty()

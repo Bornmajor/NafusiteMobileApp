@@ -19,7 +19,7 @@ class AddressValidatorTest {
             .forEach { assertNull(it, KenyanPhone.normalize(it)) }
     }
 
-    private val valid = AddressInput("Home", "Amina", "0712345678", "Nairobi", "Moi Avenue")
+    private val valid = AddressInput("Home", "Amina", "0712345678", "Nairobi", "Kilimani", "Block B")
 
     @Test
     fun `valid input has no errors`() {
@@ -32,10 +32,17 @@ class AddressValidatorTest {
     }
 
     @Test
+    fun `county must be on the list and additional info is optional`() {
+        assertTrue(AddressValidator.validate(valid.copy(additionalInfo = "")).isEmpty())
+        assertTrue(AddressValidator.validate(valid.copy(county = "nairobi")).isNotEmpty())
+        assertTrue(AddressValidator.validate(valid.copy(county = " Nairobi ")).isEmpty())
+    }
+
+    @Test
     fun `reports every problem at once`() {
-        val errors = AddressValidator.validate(AddressInput(recipientName = " ", phone = "123", town = "", street = " "))
+        val errors = AddressValidator.validate(AddressInput(recipientName = " ", phone = "123", county = "Atlantis", area = " "))
         assertEquals(
-            setOf(AddressError.RECIPIENT_BLANK, AddressError.PHONE_INVALID, AddressError.TOWN_BLANK, AddressError.STREET_BLANK),
+            setOf(AddressError.RECIPIENT_BLANK, AddressError.PHONE_INVALID, AddressError.COUNTY_INVALID, AddressError.AREA_BLANK),
             errors,
         )
     }

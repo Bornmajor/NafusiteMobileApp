@@ -31,8 +31,8 @@ class AddressesViewModelTest {
     private val repository: AddressRepository = mockk()
     private val addresses = MutableStateFlow(emptyList<Address>())
 
-    private val home = Address("a", "Home", "Amina", "+254712345678", "Nairobi", "Moi Avenue", isDefault = true)
-    private val work = Address("b", "Work", "Amina", "+254712345678", "Thika", "Main Road")
+    private val home = Address("a", "Home", "Amina", "+254712345678", "Nairobi", "Kilimani", isDefault = true)
+    private val work = Address("b", "Work", "Amina", "+254712345678", "Kiambu", "Thika")
 
     @Before
     fun setUp() {

@@ -46,8 +46,8 @@ class CheckoutViewModelTest {
     private val fee = MutableStateFlow(300)
 
     private val ring = Product(id = "1", name = "Ring", price = 2500)
-    private val home = Address("a", "Home", "Amina", "+254712345678", "Nairobi", "Moi Avenue", isDefault = true)
-    private val work = Address("b", "Work", "Amina", "+254712345678", "Thika", "Main Road")
+    private val home = Address("a", "Home", "Amina", "+254712345678", "Nairobi", "Kilimani", isDefault = true)
+    private val work = Address("b", "Work", "Amina", "+254712345678", "Kiambu", "Thika")
 
     @Before
     fun setUp() {
@@ -170,5 +170,12 @@ class CheckoutViewModelTest {
 
         coVerify(exactly = 1) { placeOrder(any(), any(), any(), "o1") }
         coVerify(exactly = 1) { placeOrder(any(), any(), any(), "o2") }
+    }
+
+    @Test
+    fun `an address without a county blocks placing the order`() {
+        addresses.value = listOf(home.copy(county = ""))
+
+        assertFalse(viewModel().state.value.canPlace)
     }
 }

@@ -151,7 +151,14 @@ fun CheckoutContent(
                 } else {
                     Text(address.label.ifBlank { address.recipientName }, style = MaterialTheme.typography.titleSmall)
                     Text("${address.recipientName}, ${address.phone}")
-                    Text("${address.street}, ${address.town}")
+                    Text(address.location)
+                    if (!address.isComplete) {
+                        Text(
+                            text = "This address has no county. Choose another, or update it in Profile, Delivery addresses.",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
                     TextButton(onClick = onChangeAddress) { Text("Change address") }
                 }
                 HorizontalDivider()
@@ -198,7 +205,7 @@ private fun AddressPickerDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = address.id == selectedId, onClick = { onSelect(address.id) })
                         Text(
-                            text = "${address.label.ifBlank { address.recipientName }}: ${address.street}, ${address.town}",
+                            text = "${address.label.ifBlank { address.recipientName }}: ${address.location}",
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }

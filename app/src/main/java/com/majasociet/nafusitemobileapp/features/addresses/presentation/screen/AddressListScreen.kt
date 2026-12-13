@@ -145,7 +145,7 @@ fun AddressListContent(
         AlertDialog(
             onDismissRequest = onDismissDelete,
             title = { Text("Delete address?") },
-            text = { Text("${address.recipientName}, ${address.street}, ${address.town} will be removed.") },
+            text = { Text("${address.recipientName}, ${address.location} will be removed.") },
             confirmButton = { TextButton(onClick = onConfirmDelete) { Text("Delete") } },
             dismissButton = { TextButton(onClick = onDismissDelete) { Text("Cancel") } }
         )
@@ -188,7 +188,14 @@ private fun AddressCard(
             }
             Text(text = address.recipientName)
             Text(text = address.phone)
-            Text(text = "${address.street}, ${address.town}")
+            Text(text = address.location)
+            if (!address.isComplete) {
+                Text(
+                    text = "Update this location before using it at checkout.",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)) {
                 TextButton(onClick = onEdit) { Text("Edit") }
                 TextButton(onClick = onDelete) { Text("Delete") }
