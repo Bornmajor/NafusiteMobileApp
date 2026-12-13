@@ -2,6 +2,19 @@ package com.majasociet.nafusitemobileapp.features.orders.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import coil3.compose.AsyncImage
+import com.majasociet.nafusitemobileapp.features.orders.domain.model.progress
+import com.majasociet.nafusitemobileapp.features.orders.presentation.components.OrderProgressTimeline
+import com.majasociet.nafusitemobileapp.features.orders.presentation.components.headline
+import com.majasociet.nafusitemobileapp.features.orders.presentation.components.supportingText
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -115,14 +128,47 @@ fun OrderDetailContent(
             order == null -> Text("This order is no longer available.")
 
             else -> {
+                val progress = order.progress()
+                val first = order.items.firstOrNull()
+                if (first != null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        AsyncImage(
+                            model = first.imageUrl,
+                            contentDescription = first.name,
+                            modifier = Modifier.size(56.dp).clip(RoundedCornerShape(8.dp)),
+                            contentScale = ContentScale.Crop
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(first.name, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                            val more = order.items.size - 1
+                            Text(
+                                text = (if (more > 0) "+ $more more ${if (more == 1) "item" else "items"} · " else "") +
+                                    formatPrice(order.total),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
+
                 Text(
-                    order.status.label(),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
+                    progress.headline(),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(top = AppTheme.spacing.small)
                 )
-                Text("Placed ${formatOrderDate(order.createdAt)}", style = MaterialTheme.typography.bodySmall)
+                Text(progress.supportingText(), style = MaterialTheme.typography.bodyMedium)
+                if (!progress.isUnknown) {
+                    Spacer(Modifier.height(AppTheme.spacing.small))
+                    OrderProgressTimeline(progress = progress, placedAt = order.createdAt, updatedAt = order.updatedAt)
+                }
                 HorizontalDivider()
 
+                Text("Order details", style = MaterialTheme.typography.titleMedium)
+                Text("Ordered ${formatOrderDate(order.createdAt)}", style = MaterialTheme.typography.bodySmall)
                 order.items.forEach { item ->
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("${item.quantity} x ${item.name}", modifier = Modifier.weight(1f))
