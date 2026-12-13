@@ -13,6 +13,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.getValue
@@ -26,6 +27,10 @@ import com.majasociet.nafusitemobileapp.features.auth.presentation.viewmodel.Aut
 import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel.ProductsViewModel
 import com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel.ProfileViewModel
 import com.majasociet.nafusitemobileapp.navigation.AppNavHost
+import com.majasociet.nafusitemobileapp.shared.components.ConnectionBannerHost
+import com.majasociet.nafusitemobileapp.shared.connectivity.ConnectionBannerState
+import com.majasociet.nafusitemobileapp.shared.connectivity.ConnectionViewModel
+import com.majasociet.nafusitemobileapp.shared.connectivity.LocalIsOnline
 import com.majasociet.nafusitemobileapp.ui.theme.NafusiteMobileAppTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -77,12 +82,19 @@ class MainActivity : ComponentActivity() {
                 // Paints the whole window, including behind the status and navigation bars, in the theme's
                 // background. Screens that pad for the system bars would otherwise show the plain window colour there.
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    AppNavHost(
-                        authViewModel = authViewModel,
-                        profileViewModel = profileViewModel,
-                        productsViewModel = productsViewModel,
-                        navController = navController
-                    )
+                    val connectionViewModel: ConnectionViewModel = hiltViewModel()
+                    val banner by connectionViewModel.banner.collectAsStateWithLifecycle()
+                    ConnectionBannerHost(state = banner) {
+                        // Loading screens read this to say "You're offline" instead of spinning forever
+                        CompositionLocalProvider(LocalIsOnline provides (banner != ConnectionBannerState.OFFLINE)) {
+                            AppNavHost(
+                                authViewModel = authViewModel,
+                                profileViewModel = profileViewModel,
+                                productsViewModel = productsViewModel,
+                                navController = navController
+                            )
+                        }
+                    }
                 }
             }
         }

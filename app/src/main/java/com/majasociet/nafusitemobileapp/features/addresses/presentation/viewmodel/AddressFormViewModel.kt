@@ -10,6 +10,7 @@ import com.majasociet.nafusitemobileapp.shared.auth.Session
 import com.majasociet.nafusitemobileapp.shared.auth.SessionProvider
 import com.majasociet.nafusitemobileapp.shared.effects.EffectChannel
 import com.majasociet.nafusitemobileapp.shared.errors.userMessage
+import com.majasociet.nafusitemobileapp.shared.firebase.WriteOutcome
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -113,9 +114,9 @@ class AddressFormViewModel @Inject constructor(
         _state.update { it.copy(isSaving = true) }
         viewModelScope.launch {
             repository.save(current.form, addressId)
-                .onSuccess { savedId ->
+                                .onSuccess { saved ->
                     _state.update { it.copy(isSaving = false) }
-                    _effects.send(AddressFormEffect.Saved(savedId))
+                    _effects.send(AddressFormEffect.Saved(saved.id, queued = saved.outcome == WriteOutcome.QUEUED))
                 }
                 .onFailure { error ->
                     _state.update { it.copy(isSaving = false) }

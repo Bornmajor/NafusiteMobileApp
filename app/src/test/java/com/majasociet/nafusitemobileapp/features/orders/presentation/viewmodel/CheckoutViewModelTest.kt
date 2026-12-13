@@ -1,6 +1,7 @@
 package com.majasociet.nafusitemobileapp.features.orders.presentation.viewmodel
 
 import app.cash.turbine.test
+import com.majasociet.nafusitemobileapp.shared.connectivity.ConnectivityRepository
 import com.majasociet.nafusitemobileapp.features.addresses.domain.repository.AddressRepository
 import com.majasociet.nafusitemobileapp.features.cart.domain.model.CartLine
 import com.majasociet.nafusitemobileapp.features.cart.domain.usecase.ObserveCartLines
@@ -41,6 +42,8 @@ class CheckoutViewModelTest {
     private val orderRepository: OrderRepository = mockk()
     private val productsRepository: ProductsRepository = mockk(relaxed = true)
     private val placeOrder: PlaceOrder = mockk()
+    private val connectivity: ConnectivityRepository = mockk()
+    private val online = MutableStateFlow(true)
 
     private val cartLines = MutableStateFlow(Result.success(emptyList<CartLine>()))
     private val addresses = MutableStateFlow(emptyList<Address>())
@@ -57,6 +60,7 @@ class CheckoutViewModelTest {
         every { addressRepository.observeAddresses() } returns addresses
         every { orderRepository.observeDeliveryConfig() } returns config
         every { orderRepository.newOrderId() } returns "o1"
+        every { connectivity.observeIsOnline() } returns online
         cartLines.value = Result.success(listOf(CartLine(ring, 2)))
         addresses.value = listOf(home, work)
     }
@@ -64,7 +68,7 @@ class CheckoutViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun viewModel() = CheckoutViewModel(observeCartLines, addressRepository, orderRepository, productsRepository, placeOrder)
+    private fun viewModel() = CheckoutViewModel(observeCartLines, addressRepository, orderRepository, productsRepository, placeOrder, connectivity)
 
     @Test
     fun `loads lines, default address and totals`() {
@@ -207,5 +211,19 @@ class CheckoutViewModelTest {
 
         addresses.value = listOf(home.copy(county = ""))
         assertFalse(viewModel().state.value.canContinue)
+    }
+
+    @Test
+    fun `an order cannot be placed while offline`() {
+        val vm = viewModel()
+        assertTrue(vm.state.value.canPlace)
+
+        online.value = false
+
+        assertFalse(vm.state.value.canPlace)
+        assertTrue(vm.state.value.canContinue)
+
+        online.value = true
+        assertTrue(vm.state.value.canPlace)
     }
 }

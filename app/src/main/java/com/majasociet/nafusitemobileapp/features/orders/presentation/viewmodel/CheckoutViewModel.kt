@@ -9,6 +9,7 @@ import com.majasociet.nafusitemobileapp.features.orders.domain.usecase.PlaceOrde
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import com.majasociet.nafusitemobileapp.shared.effects.EffectChannel
 import com.majasociet.nafusitemobileapp.shared.errors.userMessage
+import com.majasociet.nafusitemobileapp.shared.connectivity.ConnectivityRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -32,6 +33,7 @@ class CheckoutViewModel @Inject constructor(
     private val orderRepository: OrderRepository,
     private val productsRepository: ProductsRepository,
     private val placeOrder: PlaceOrder,
+    private val connectivity: ConnectivityRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(CheckoutState())
@@ -47,6 +49,9 @@ class CheckoutViewModel @Inject constructor(
 
     init {
         load()
+        viewModelScope.launch {
+            connectivity.observeIsOnline().collect { online -> _state.update { it.copy(isOnline = online) } }
+        }
     }
 
     /** Loads again after a failure. */

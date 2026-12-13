@@ -78,10 +78,18 @@ fun OrderDetailScreen(
             )
         },
         bottomAction = {
-            if (state.canCancel) {
+            if (state.showCancel) {
+                if (!state.isOnline) {
+                    Text(
+                        text = "You're offline. Connect to the internet to cancel this order.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
                 AppButton(
                     text = "Cancel order",
                     isOutlined = true,
+                    disabled = !state.canCancel,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = viewModel::onCancelRequested
                 )
@@ -112,6 +120,7 @@ fun OrderDetailContent(
         val order = state.order
         when {
             state.isLoading -> AppLoaderUI(
+                onRetry = onRetry,
                 modifier = Modifier.fillMaxWidth().padding(AppTheme.spacing.large),
                 message = "Loading order..."
             )

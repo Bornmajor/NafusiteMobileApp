@@ -46,6 +46,14 @@ class UserMessagesTest {
     }
 
     @Test
+    fun `a read with no connection and nothing cached maps to the connection message`() {
+        val error = DatabaseException("Client is offline").toUserFacing()
+
+        assertEquals(NO_CONNECTION_MESSAGE, error.message)
+        assertEquals(ErrorKind.Network, error.kind)
+    }
+
+    @Test
     fun `database permission denied maps to the access message`() {
         assertEquals(NO_ACCESS_MESSAGE, DatabaseException("Permission denied").toUserMessage())
     }

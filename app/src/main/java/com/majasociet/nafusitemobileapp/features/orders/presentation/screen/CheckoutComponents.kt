@@ -46,6 +46,7 @@ internal fun CheckoutStepHeader(step: Int, name: String) {
 internal fun CheckoutLoadGate(state: CheckoutState, onRetry: () -> Unit, content: @Composable () -> Unit) {
     when {
         state.isLoading -> AppLoaderUI(
+            onRetry = onRetry,
             modifier = Modifier.fillMaxWidth().padding(AppTheme.spacing.large),
             message = "Preparing checkout..."
         )

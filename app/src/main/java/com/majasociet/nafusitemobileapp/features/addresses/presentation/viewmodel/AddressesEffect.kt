@@ -9,3 +9,6 @@ sealed interface AddressesEffect {
      */
     data class ShowMessage(val text: String) : AddressesEffect
 }
+
+/** Shown when a change is saved on the phone and waits for the connection. */
+const val SAVED_OFFLINE_MESSAGE = "Saved. It will sync when you're back online."

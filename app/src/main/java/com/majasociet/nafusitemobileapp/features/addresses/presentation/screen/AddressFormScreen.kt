@@ -13,6 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.majasociet.nafusitemobileapp.features.addresses.presentation.viewmodel.AddressFormEffect
 import com.majasociet.nafusitemobileapp.features.addresses.presentation.viewmodel.AddressFormState
 import com.majasociet.nafusitemobileapp.features.addresses.presentation.viewmodel.AddressFormViewModel
+import com.majasociet.nafusitemobileapp.features.addresses.presentation.viewmodel.SAVED_OFFLINE_MESSAGE
 import com.majasociet.nafusitemobileapp.features.orders.domain.validation.AddressError
 import com.majasociet.nafusitemobileapp.features.profile.presentation.components.ProfileScaffold
 import com.majasociet.nafusitemobileapp.shared.components.AppButton
@@ -45,7 +46,10 @@ fun AddressFormScreen(
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             is AddressFormEffect.Saved -> {
-                ToastUtils.show(context, "Address saved")
+                ToastUtils.show(
+                    context,
+                    if (effect.queued) SAVED_OFFLINE_MESSAGE else "Address saved"
+                )
                 onSaved(effect.addressId)
             }
             is AddressFormEffect.ShowMessage -> ToastUtils.show(context, effect.text)
@@ -102,7 +106,7 @@ fun AddressFormContent(
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)
     ) {
         when {
-            state.isLoading -> AppLoaderUI(modifier = Modifier.fillMaxWidth(), message = "Loading address...")
+            state.isLoading -> AppLoaderUI(onRetry = onRetry, modifier = Modifier.fillMaxWidth(), message = "Loading address...")
 
             state.loadError != null -> Column(
                 modifier = Modifier.fillMaxWidth(),

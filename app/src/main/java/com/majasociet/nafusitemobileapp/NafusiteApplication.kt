@@ -2,7 +2,9 @@ package com.majasociet.nafusitemobileapp
 
 import android.app.Application
 import android.util.Log
+import com.majasociet.nafusitemobileapp.shared.firebase.SyncKeeper
 import dagger.hilt.android.HiltAndroidApp
+import javax.inject.Inject
 import timber.log.Timber
 
 /**
@@ -10,8 +12,14 @@ import timber.log.Timber
  */
 @HiltAndroidApp
 class NafusiteApplication : Application() {
+
+    @Inject
+    lateinit var syncKeeper: SyncKeeper
+
     override fun onCreate() {
         super.onCreate()
+        // Keep addresses, cart and delivery settings ready offline
+        syncKeeper.start()
         Log.d("NafusiteApplication", "onCreate called")
 
         // Plant the tree EXACTLY ONCE globally here!

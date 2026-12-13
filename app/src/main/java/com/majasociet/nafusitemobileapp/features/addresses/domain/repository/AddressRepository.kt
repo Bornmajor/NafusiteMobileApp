@@ -2,9 +2,18 @@ package com.majasociet.nafusitemobileapp.features.addresses.domain.repository
 
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.Address
 import com.majasociet.nafusitemobileapp.features.orders.domain.validation.AddressInput
+import com.majasociet.nafusitemobileapp.shared.firebase.WriteOutcome
 import kotlinx.coroutines.flow.Flow
 
-/** The signed-in customer's saved delivery addresses. */
+/**
+ * The result of saving an address.
+ *
+ * @param id id of the saved address
+ * @param outcome whether the server confirmed it or it waits to sync
+ */
+data class SavedAddress(val id: String, val outcome: WriteOutcome)
+
+/** The signed-in customer's saved delivery addresses. Works offline: reads come from the phone and edits queue. */
 interface AddressRepository {
 
     /**
@@ -27,22 +36,24 @@ interface AddressRepository {
      *
      * @param input what the customer typed
      * @param id id of the address to change, or null to add one
-     * @return the id of the saved address, or a failure if the phone or county is invalid, the limit of addresses is
-     * reached or saving fails
+     * @return the id of the saved address and whether the server confirmed it or it is queued while offline, or a
+     * failure if the phone or county is invalid, the limit of addresses is reached or saving fails
      */
-    suspend fun save(input: AddressInput, id: String? = null): Result<String>
+    suspend fun save(input: AddressInput, id: String? = null): Result<SavedAddress>
 
     /**
      * Deletes an address. If it was the default, the oldest remaining address becomes the default.
      *
      * @param id id of the address to delete
+     * @return whether the server confirmed it or it is queued while offline
      */
-    suspend fun delete(id: String): Result<Unit>
+    suspend fun delete(id: String): Result<WriteOutcome>
 
     /**
      * Makes one address the default and clears the flag on all others in a single write.
      *
      * @param id id of the address to make default
+     * @return whether the server confirmed it or it is queued while offline
      */
-    suspend fun setDefault(id: String): Result<Unit>
+    suspend fun setDefault(id: String): Result<WriteOutcome>
 }

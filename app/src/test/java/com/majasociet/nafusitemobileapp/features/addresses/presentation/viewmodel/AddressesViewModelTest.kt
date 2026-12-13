@@ -1,6 +1,7 @@
 package com.majasociet.nafusitemobileapp.features.addresses.presentation.viewmodel
 
 import app.cash.turbine.test
+import com.majasociet.nafusitemobileapp.shared.firebase.WriteOutcome
 import com.majasociet.nafusitemobileapp.features.addresses.domain.repository.AddressRepository
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.Address
 import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
@@ -92,7 +93,7 @@ class AddressesViewModelTest {
 
     @Test
     fun `delete asks first and only deletes after confirming`() = runTest {
-        coEvery { repository.delete("b") } returns Result.success(Unit)
+        coEvery { repository.delete("b") } returns Result.success(WriteOutcome.SYNCED)
         val vm = viewModel()
 
         vm.onDeleteRequested(work)
@@ -138,5 +139,27 @@ class AddressesViewModelTest {
             assertEquals(AddressesEffect.ShowMessage("Nope"), awaitItem())
         }
         coVerify(exactly = 1) { repository.setDefault("b") }
+    }
+
+    @Test
+    fun `a change made offline says it will sync later`() = runTest {
+        coEvery { repository.setDefault("b") } returns Result.success(WriteOutcome.QUEUED)
+        val vm = viewModel()
+
+        vm.effects.test {
+            vm.onSetDefault("b")
+            assertEquals(AddressesEffect.ShowMessage(SAVED_OFFLINE_MESSAGE), awaitItem())
+        }
+    }
+
+    @Test
+    fun `a confirmed change shows no message`() = runTest {
+        coEvery { repository.setDefault("b") } returns Result.success(WriteOutcome.SYNCED)
+        val vm = viewModel()
+
+        vm.effects.test {
+            vm.onSetDefault("b")
+            expectNoEvents()
+        }
     }
 }

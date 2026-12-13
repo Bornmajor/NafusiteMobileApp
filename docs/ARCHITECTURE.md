@@ -144,6 +144,43 @@ Category products read the catalog directly; Wishlist and Cart join it with thei
 `products/{id}`. Search is a pure function in `domain` (`ProductSearch`) that is unit tested separately from
 the UI.
 
+## Offline behaviour
+
+Firebase's on-disk cache is switched on in `FirebaseModule` (`setPersistenceEnabled(true)`), so the app works on data it
+has already loaded. It caches only what the app has read, not the whole database, within about 10 MB (oldest unused
+data is dropped first).
+
+| Data | Offline behaviour |
+| --- | --- |
+| Addresses, cart, delivery settings | Kept ready by `SyncKeeper` (`keepSynced`). Readable offline; edits are applied on the phone and queued |
+| Catalog, wishlist, profile, orders | Readable offline from the last copy the app loaded. Prices and statuses can be out of date |
+| Placing and cancelling an order | **Blocked while offline**, because a stale price could be queued and sent later. Later: payments too |
+
+- **Writes.** Firebase applies a write to the phone's copy at once, so lists update immediately. The write task only
+  completes when the server confirms, which can take forever offline. `awaitOrQueue()` waits up to 3 seconds and then
+  returns `WriteOutcome.QUEUED`; the screen says "Saved. It will sync when you're back online." If the server later
+  refuses the write, the local copy reverts by itself.
+- **Reads before writes.** Repositories read the current value from the cache-backed listener (`observeSnapshots().first()`)
+  rather than `get()`, which can wait on the network.
+- **Connection state.** `ConnectivityRepository.observeIsOnline()` wraps `.info/connected` and ignores drops shorter
+  than 2 seconds, so starting up or a blip does not flash an offline message.
+- **Loading screens.** Realtime Database listeners never report an offline error: they wait and deliver data when the
+  connection returns. So `AppLoaderUI` reads the connection state (`LocalIsOnline`, provided in `MainActivity`) and
+  chooses the wording with `loadingHint()`: offline it says "You're offline. We'll load this when you're back." instead
+  of spinning, and after 10 seconds online it says "Taking longer than usual...". No screen needs its own code for
+  this. In both cases it also shows "Try again" and retries by itself when the connection returns, because a listener
+  that failed or stalled does not always resume. One-off reads that fail with "Client is
+  offline" are mapped to the same connection message as login.
+- **Connection strip.** `ConnectionBannerHost` (in `MainActivity`) shows a slim strip under the status bar: "You're offline" while offline and "Back online" for 2 seconds after reconnecting. It pushes content down instead of
+covering it and takes no space while online. While visible it uses up the status bar inset, so screens below do not
+pad for it twice. The wording and timing live in `toBannerState()`, which has unit tests.
+- **Sign-out.** `SyncKeeper` releases the account's paths and calls `purgeOutstandingWrites()`, so one account's queued
+  change is never sent after someone else signs in. Cached data stays on the disk until the app data is cleared; other
+  accounts cannot read it because they cannot ask for another user's path.
+
+How to check by hand: open the addresses while online, switch to airplane mode, restart the app (addresses still show),
+add one (it shows at once with the "will sync" message), then reconnect and confirm it appears in the Firebase console.
+
 ## Testing
 
 - **Unit tests** (JUnit 4, MockK, Turbine, coroutines test) cover ViewModels, repositories, search and
@@ -153,6 +190,10 @@ the UI.
 
 ## Decisions worth knowing
 
+- **Realtime Database was chosen for its offline-first behaviour**: an on-disk cache, writes that queue until the
+  connection returns, and live listeners that wait and resume by themselves. The cost is that listeners do not report
+  being offline, which is why the app tracks the connection itself (`ConnectivityRepository`, the strip and the loading
+  hints). Revisit this choice if the app ever needs complex queries or server-side rules beyond what the database allows.
 - **Feature-first packages** keep related code together and make it cheap to delete or extract a feature.
 - **Repository interfaces in `domain`** let ViewModels be tested with mocks and keep the UI independent of
   Firebase.

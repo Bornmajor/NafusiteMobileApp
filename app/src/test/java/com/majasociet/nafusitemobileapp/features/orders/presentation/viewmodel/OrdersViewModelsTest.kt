@@ -2,6 +2,7 @@ package com.majasociet.nafusitemobileapp.features.orders.presentation.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import com.majasociet.nafusitemobileapp.shared.connectivity.ConnectivityRepository
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.Order
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.OrderStatus
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.sampleOrder
@@ -31,6 +32,8 @@ import org.junit.Test
 class OrdersViewModelsTest {
 
     private val repository: OrderRepository = mockk()
+    private val connectivity: ConnectivityRepository = mockk()
+    private val online = MutableStateFlow(true)
 
     @Before
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -73,7 +76,8 @@ class OrdersViewModelsTest {
 
     private fun detail(order: MutableStateFlow<Order?>): OrderDetailViewModel {
         every { repository.observeOrder("o1") } returns order
-        return OrderDetailViewModel(repository, SavedStateHandle(mapOf("orderId" to "o1")))
+        every { connectivity.observeIsOnline() } returns online
+        return OrderDetailViewModel(repository, connectivity, SavedStateHandle(mapOf("orderId" to "o1")))
     }
 
     @Test
@@ -138,6 +142,19 @@ class OrdersViewModelsTest {
 
         vm.onCancelConfirmed()
 
+        coVerify(exactly = 0) { repository.cancel(any()) }
+    }
+
+    @Test
+    fun `cancelling waits until the phone is online`() {
+        val vm = detail(MutableStateFlow(sampleOrder()))
+        assertTrue(vm.state.value.canCancel)
+
+        online.value = false
+
+        assertTrue(vm.state.value.showCancel)
+        assertFalse(vm.state.value.canCancel)
+        vm.onCancelConfirmed()
         coVerify(exactly = 0) { repository.cancel(any()) }
     }
 }

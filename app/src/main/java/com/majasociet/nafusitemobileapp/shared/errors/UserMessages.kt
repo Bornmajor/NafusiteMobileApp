@@ -52,6 +52,9 @@ fun Throwable.toUserFacing(fallback: String = GENERIC_ERROR_MESSAGE): UserFacing
     is DatabaseException ->
         if (message?.contains("permission", ignoreCase = true) == true) {
             UserFacingException(NO_ACCESS_MESSAGE, ErrorKind.NoAccess, this)
+        } else if (message?.contains("offline", ignoreCase = true) == true) {
+            // A one-off read with no connection and nothing cached: "Client is offline"
+            UserFacingException(NO_CONNECTION_MESSAGE, ErrorKind.Network, this)
         } else {
             UserFacingException(fallback, ErrorKind.Unknown, this)
         }

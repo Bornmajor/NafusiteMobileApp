@@ -105,6 +105,7 @@ fun AddressListContent(
     ) {
         when {
             state.isLoading -> AppLoaderUI(
+                onRetry = onRetry,
                 modifier = Modifier.fillMaxWidth().padding(AppTheme.spacing.large),
                 message = "Loading your addresses..."
             )

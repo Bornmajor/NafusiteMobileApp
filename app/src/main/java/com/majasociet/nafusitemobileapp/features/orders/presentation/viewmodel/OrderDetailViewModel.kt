@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.majasociet.nafusitemobileapp.features.orders.domain.repository.OrderRepository
 import com.majasociet.nafusitemobileapp.shared.effects.EffectChannel
 import com.majasociet.nafusitemobileapp.shared.errors.userMessage
+import com.majasociet.nafusitemobileapp.shared.connectivity.ConnectivityRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -20,6 +21,7 @@ import javax.inject.Inject
 @HiltViewModel
 class OrderDetailViewModel @Inject constructor(
     private val repository: OrderRepository,
+    private val connectivity: ConnectivityRepository,
     savedState: SavedStateHandle,
 ) : ViewModel() {
 
@@ -37,6 +39,9 @@ class OrderDetailViewModel @Inject constructor(
 
     init {
         observe()
+        viewModelScope.launch {
+            connectivity.observeIsOnline().collect { online -> _state.update { it.copy(isOnline = online) } }
+        }
     }
 
     /** Loads again after a failure. */
