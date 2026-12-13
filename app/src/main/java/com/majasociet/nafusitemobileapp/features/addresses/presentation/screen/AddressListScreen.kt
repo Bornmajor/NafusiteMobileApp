@@ -103,6 +103,13 @@ fun AddressListContent(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium)
     ) {
+        if (state.isOffline) {
+            Text(
+                text = "Offline. Showing your saved addresses; changes will sync when you're back online.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         when {
             state.isLoading -> AppLoaderUI(
                 modifier = Modifier.fillMaxWidth().padding(AppTheme.spacing.large),

@@ -21,9 +21,15 @@ object FirebaseModule {
     fun provideFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance()
 
     /**
-     * Provides the shared [FirebaseDatabase] instance used for the catalog and per-user data.
+     * Provides the shared [FirebaseDatabase] instance used for the catalog and per-user data, with the on-disk cache
+     * turned on.
      */
     @Provides
     @Singleton
-    fun provideFirebaseDatabase(): FirebaseDatabase = FirebaseDatabase.getInstance()
+    fun provideFirebaseDatabase(): FirebaseDatabase =
+        FirebaseDatabase.getInstance().apply {
+            // Keeps data the app has loaded on the phone, so it still shows offline and edits queue until the
+            // connection returns. This must run once, before the first read or write.
+            setPersistenceEnabled(true)
+        }
 }

@@ -5,6 +5,10 @@ import com.google.android.gms.tasks.Task
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
+import com.majasociet.nafusitemobileapp.features.addresses.domain.repository.SavedAddress
+import com.majasociet.nafusitemobileapp.shared.firebase.WriteOutcome
+import kotlinx.coroutines.awaitCancellation
 import com.majasociet.nafusitemobileapp.features.addresses.data.model.SavedAddressRemote
 import com.majasociet.nafusitemobileapp.features.orders.domain.validation.AddressInput
 import com.majasociet.nafusitemobileapp.shared.auth.CurrentUserProvider
@@ -57,9 +61,13 @@ class AddressRepositoryImplTest {
 
     private fun stubExisting(vararg children: DataSnapshot) {
         every { currentUser.currentUserId() } returns "uid1"
-        val readTask: Task<DataSnapshot> = mockk()
-        every { ref.get() } returns readTask
-        coEvery { readTask.await() } returns mockk { every { this@mockk.children } returns children.toList() }
+        val snapshot: DataSnapshot = mockk { every { this@mockk.children } returns children.toList() }
+        // The first value of the listener is what the repository reads, as it comes from the phone's own copy
+        every { ref.addValueEventListener(any<ValueEventListener>()) } answers {
+            firstArg<ValueEventListener>().onDataChange(snapshot)
+            firstArg()
+        }
+        every { ref.removeEventListener(any<ValueEventListener>()) } returns Unit
     }
 
     @Test
@@ -83,7 +91,7 @@ class AddressRepositoryImplTest {
 
         val result = repository.save(input)
 
-        assertEquals("newKey", result.getOrThrow())
+        assertEquals(SavedAddress("newKey", WriteOutcome.SYNCED), result.getOrThrow())
         assertEquals("+254712345678", updates.captured["newKey/phone"])
         assertEquals(true, updates.captured["newKey/primary"])
     }
@@ -110,5 +118,25 @@ class AddressRepositoryImplTest {
         every { currentUser.currentUserId() } returns null
 
         assertTrue(repository.save(input).exceptionOrNull() is NotSignedInException)
+    }
+
+    @Test
+    fun `a write the server never confirms is reported as queued, not hung`() = runTest {
+        stubExisting()
+        every { ref.push() } returns mockk { every { key } returns "newKey" }
+        val writeTask: Task<Void> = mockk()
+        every { ref.updateChildren(any()) } returns writeTask
+        coEvery { writeTask.await() } coAnswers { awaitCancellation() }
+
+        val result = repository.save(input)
+
+        assertEquals(WriteOutcome.QUEUED, result.getOrThrow().outcome)
+    }
+
+    @Test
+    fun `a change with nothing to write counts as synced`() = runTest {
+        stubExisting(child("a", primary = true))
+
+        assertEquals(WriteOutcome.SYNCED, repository.delete("zzz").getOrThrow())
     }
 }

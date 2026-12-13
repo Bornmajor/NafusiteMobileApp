@@ -11,6 +11,7 @@ import com.majasociet.nafusitemobileapp.features.orders.domain.model.Order
  * @param notFound true when the order does not exist
  * @param isCancelling true while a cancel is running
  * @param showCancelConfirm true while the cancel confirmation is open
+ * @param isOnline false while the phone cannot reach the server; cancelling waits until it can
  */
 data class OrderDetailState(
     val isLoading: Boolean = true,
@@ -19,7 +20,11 @@ data class OrderDetailState(
     val notFound: Boolean = false,
     val isCancelling: Boolean = false,
     val showCancelConfirm: Boolean = false,
+    val isOnline: Boolean = true,
 ) {
-    /** True when the Cancel order button should be offered. */
-    val canCancel: Boolean get() = order?.isCancellableByCustomer == true && !isCancelling
+    /** True when the Cancel order button should be shown, even if it is disabled. */
+    val showCancel: Boolean get() = order?.isCancellableByCustomer == true
+
+    /** True when the Cancel order button can be used now. */
+    val canCancel: Boolean get() = showCancel && !isCancelling && isOnline
 }

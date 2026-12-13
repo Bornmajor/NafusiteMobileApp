@@ -62,6 +62,13 @@ fun CheckoutReviewScreen(
             CheckoutReviewContent(state = state, onRetry = viewModel::retry, onChangeLocation = navigateBack)
         },
         bottomAction = {
+            if (!state.isOnline) {
+              Text(
+                  text = "You're offline. Connect to the internet to place your order.",
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.error
+              )
+            }
             AppButton(
                 text = "Place order · ${formatPrice(state.total)}",
                 disabled = !state.canPlace,

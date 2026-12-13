@@ -14,6 +14,8 @@ import com.majasociet.nafusitemobileapp.features.orders.domain.model.DeliveryCon
  * @param selectedAddressId the address the customer picked, or null to use the default
  * @param deliveryConfig the store's delivery fee settings
  * @param isPlacing true while the order is being placed
+ * @param isOnline false while the phone cannot reach the server; an order cannot be placed then, because prices
+ * shown from the phone's copy could be out of date
  */
 data class CheckoutState(
     val isLoading: Boolean = true,
@@ -23,6 +25,7 @@ data class CheckoutState(
     val selectedAddressId: String? = null,
     val deliveryConfig: DeliveryConfig = DeliveryConfig(),
     val isPlacing: Boolean = false,
+    val isOnline: Boolean = true,
 ) {
     /** The picked address, else the default one, else the first saved one; null when there are none. */
     val selectedAddress: Address?
@@ -45,5 +48,5 @@ data class CheckoutState(
         get() = !isLoading && error == null && lines.isNotEmpty() && selectedAddress?.isComplete == true
 
     /** True when an order can be placed now. */
-    val canPlace: Boolean get() = canContinue && !isPlacing
+    val canPlace: Boolean get() = canContinue && !isPlacing && isOnline
 }

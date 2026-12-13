@@ -6,6 +6,8 @@ import com.majasociet.nafusitemobileapp.features.addresses.domain.repository.Add
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.Address
 import com.majasociet.nafusitemobileapp.shared.effects.EffectChannel
 import com.majasociet.nafusitemobileapp.shared.errors.userMessage
+import com.majasociet.nafusitemobileapp.shared.connectivity.ConnectivityRepository
+import com.majasociet.nafusitemobileapp.shared.firebase.WriteOutcome
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -20,6 +22,7 @@ import javax.inject.Inject
 @HiltViewModel
 class AddressesViewModel @Inject constructor(
     private val repository: AddressRepository,
+    private val connectivity: ConnectivityRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AddressesState())
@@ -34,6 +37,9 @@ class AddressesViewModel @Inject constructor(
 
     init {
         observe()
+        viewModelScope.launch {
+            connectivity.observeIsOnline().collect { online -> _state.update { it.copy(isOffline = !online) } }
+        }
     }
 
     /** Starts loading again after a failure. */
@@ -50,15 +56,21 @@ class AddressesViewModel @Inject constructor(
         val address = _state.value.pendingDelete ?: return
         _state.update { it.copy(pendingDelete = null) }
         viewModelScope.launch {
-            repository.delete(address.id).onFailure { _effects.send(AddressesEffect.ShowMessage(it.userMessage)) }
+            repository.delete(address.id).report()
         }
     }
 
     /** @param id id of the address to make the default */
     fun onSetDefault(id: String) {
         viewModelScope.launch {
-            repository.setDefault(id).onFailure { _effects.send(AddressesEffect.ShowMessage(it.userMessage)) }
+            repository.setDefault(id).report()
         }
+    }
+
+    /** Tells the customer about a failure, or that a change is saved and waiting for the connection. */
+    private suspend fun Result<WriteOutcome>.report() {
+        onSuccess { if (it == WriteOutcome.QUEUED) _effects.send(AddressesEffect.ShowMessage(SAVED_OFFLINE_MESSAGE)) }
+        onFailure { _effects.send(AddressesEffect.ShowMessage(it.userMessage)) }
     }
 
     private fun observe() {

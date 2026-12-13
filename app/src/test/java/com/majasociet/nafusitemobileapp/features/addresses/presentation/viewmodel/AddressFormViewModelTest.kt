@@ -1,6 +1,8 @@
 package com.majasociet.nafusitemobileapp.features.addresses.presentation.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
+import com.majasociet.nafusitemobileapp.features.addresses.domain.repository.SavedAddress
+import com.majasociet.nafusitemobileapp.shared.firebase.WriteOutcome
 import app.cash.turbine.test
 import com.majasociet.nafusitemobileapp.features.addresses.domain.repository.AddressRepository
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.Address
@@ -98,7 +100,7 @@ class AddressFormViewModelTest {
 
     @Test
     fun `saving a valid new form calls the repository without an id and emits Saved`() = runTest {
-        coEvery { repository.save(valid, null) } returns Result.success("a9")
+        coEvery { repository.save(valid, null) } returns Result.success(SavedAddress("a9", WriteOutcome.SYNCED))
         val vm = viewModel()
         vm.fill()
 
@@ -128,7 +130,7 @@ class AddressFormViewModelTest {
     fun `editing loads the address into the form and saves with its id`() = runTest {
         coEvery { repository.getAddress("a1") } returns Result.success(saved)
         val expected = AddressInput("Work", "Brian", "+254722000111", "Kiambu", "Thika", "Gate 4")
-        coEvery { repository.save(expected, "a1") } returns Result.success("a1")
+        coEvery { repository.save(expected, "a1") } returns Result.success(SavedAddress("a1", WriteOutcome.SYNCED))
 
         val vm = viewModel("a1")
 
@@ -223,5 +225,17 @@ class AddressFormViewModelTest {
         coEvery { repository.getAddress("a1") } returns Result.success(saved)
 
         assertEquals("Brian", viewModel("a1").state.value.form.recipientName)
+    }
+
+    @Test
+    fun `saving while offline tells the screen it is queued`() = runTest {
+        coEvery { repository.save(valid, null) } returns Result.success(SavedAddress("a9", WriteOutcome.QUEUED))
+        val vm = viewModel()
+        vm.fill()
+
+        vm.effects.test {
+            vm.save()
+            assertEquals(AddressFormEffect.Saved("a9", queued = true), awaitItem())
+        }
     }
 }

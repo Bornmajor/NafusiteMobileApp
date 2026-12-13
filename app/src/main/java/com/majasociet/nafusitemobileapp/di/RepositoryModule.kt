@@ -12,6 +12,8 @@ import com.majasociet.nafusitemobileapp.features.addresses.data.repository.Addre
 import com.majasociet.nafusitemobileapp.features.addresses.domain.repository.AddressRepository
 import com.majasociet.nafusitemobileapp.features.orders.data.repository.OrderRepositoryImpl
 import com.majasociet.nafusitemobileapp.features.orders.domain.repository.OrderRepository
+import com.majasociet.nafusitemobileapp.shared.connectivity.ConnectivityRepository
+import com.majasociet.nafusitemobileapp.shared.connectivity.FirebaseConnectivityRepository
 import dagger.Binds
 import dagger.Module
 import com.majasociet.nafusitemobileapp.features.cart.data.repository.CartRepositoryImpl
@@ -24,6 +26,11 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+
+    /** Binds [FirebaseConnectivityRepository] as the [ConnectivityRepository] implementation. */
+    @Binds
+    @Singleton
+    abstract fun bindConnectivityRepository(impl: FirebaseConnectivityRepository): ConnectivityRepository
 
     /**
      * Binds [AuthRepositoryImpl] as the [AuthRepository] implementation.

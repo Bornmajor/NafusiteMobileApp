@@ -6,8 +6,9 @@ sealed interface AddressFormEffect {
      * The address was saved; the screen goes back.
      *
      * @param addressId id of the saved address, so a caller such as checkout can select it
+     * @param queued true when the phone is offline and the address will sync later
      */
-    data class Saved(val addressId: String) : AddressFormEffect
+    data class Saved(val addressId: String, val queued: Boolean = false) : AddressFormEffect
 
     /**
      * Show a short message, such as a failure.
