@@ -5,6 +5,7 @@ import com.google.android.gms.tasks.Task
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 import com.majasociet.nafusitemobileapp.features.orders.data.model.OrderRemote
 import com.majasociet.nafusitemobileapp.features.orders.data.model.toRemote
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.OrderDraft
@@ -131,19 +132,23 @@ class OrderRepositoryImplTest {
     }
 
     @Test
-    fun `delivery fee is read from the store settings and never negative`() = runTest {
+    fun `delivery fee follows the store setting and is never negative`() = runTest {
         val fee: DatabaseReference = mockk()
         every { root.child("config") } returns root
         every { root.child("delivery") } returns root
         every { root.child("fee") } returns fee
-        every { fee.get() } returns taskOf(mockk<DataSnapshot> { every { getValue(Int::class.java) } returns 250 })
+        val listener = slot<ValueEventListener>()
+        every { fee.addValueEventListener(capture(listener)) } returns mockk()
+        every { fee.removeEventListener(any<ValueEventListener>()) } returns Unit
+        fun snapshot(value: Int?) = mockk<DataSnapshot> { every { getValue(Int::class.java) } returns value }
 
-        assertEquals(250, repository.getDeliveryFee().getOrThrow())
-
-        every { fee.get() } returns taskOf(mockk<DataSnapshot> { every { getValue(Int::class.java) } returns -5 })
-        assertEquals(0, repository.getDeliveryFee().getOrThrow())
-
-        every { fee.get() } returns taskOf(mockk<DataSnapshot> { every { getValue(Int::class.java) } returns null })
-        assertEquals(0, repository.getDeliveryFee().getOrThrow())
+        repository.observeDeliveryFee().test {
+            listener.captured.onDataChange(snapshot(250))
+            assertEquals(250, awaitItem())
+            listener.captured.onDataChange(snapshot(-5))
+            assertEquals(0, awaitItem())
+            listener.captured.onDataChange(snapshot(null))
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 }

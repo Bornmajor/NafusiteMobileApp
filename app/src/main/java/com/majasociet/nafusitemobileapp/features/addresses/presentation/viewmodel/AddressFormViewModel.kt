@@ -5,6 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.majasociet.nafusitemobileapp.features.addresses.domain.repository.AddressRepository
 import com.majasociet.nafusitemobileapp.features.orders.domain.validation.AddressInput
+import com.majasociet.nafusitemobileapp.features.profile.domain.repository.ProfileRepository
+import com.majasociet.nafusitemobileapp.shared.auth.Session
+import com.majasociet.nafusitemobileapp.shared.auth.SessionProvider
 import com.majasociet.nafusitemobileapp.shared.effects.EffectChannel
 import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -22,6 +25,8 @@ import javax.inject.Inject
 @HiltViewModel
 class AddressFormViewModel @Inject constructor(
     private val repository: AddressRepository,
+    private val profileRepository: ProfileRepository,
+    private val sessionProvider: SessionProvider,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
 
@@ -48,6 +53,21 @@ class AddressFormViewModel @Inject constructor(
 
     init {
         if (addressId != null && savedState.get<Boolean>(PREFILLED) != true) loadForEdit(addressId)
+        if (addressId == null && savedState.get<String>(NAME) == null) prefillRecipientName()
+    }
+
+    /**
+     * A new address starts with the customer's own name, since they are usually the recipient. They can change it.
+     * A failure to load the profile is ignored: the field simply stays empty.
+     */
+    private fun prefillRecipientName() {
+        val userId = (sessionProvider.session.value as? Session.SignedIn)?.userId ?: return
+        viewModelScope.launch {
+            profileRepository.getUserProfile(userId).onSuccess { user ->
+                val fullName = "${user.firstName} ${user.lastName}".trim()
+                if (fullName.isNotEmpty() && _state.value.form.recipientName.isBlank()) onRecipientNameChange(fullName)
+            }
+        }
     }
 
     /** @param value text in the label field */

@@ -19,6 +19,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -42,6 +43,7 @@ class CheckoutViewModelTest {
 
     private val cartLines = MutableStateFlow(Result.success(emptyList<CartLine>()))
     private val addresses = MutableStateFlow(emptyList<Address>())
+    private val fee = MutableStateFlow(300)
 
     private val ring = Product(id = "1", name = "Ring", price = 2500)
     private val home = Address("a", "Home", "Amina", "+254712345678", "Nairobi", "Moi Avenue", isDefault = true)
@@ -52,7 +54,7 @@ class CheckoutViewModelTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         every { observeCartLines() } returns cartLines
         every { addressRepository.observeAddresses() } returns addresses
-        coEvery { orderRepository.getDeliveryFee() } returns Result.success(300)
+        every { orderRepository.observeDeliveryFee() } returns fee
         every { orderRepository.newOrderId() } returns "o1"
         cartLines.value = Result.success(listOf(CartLine(ring, 2)))
         addresses.value = listOf(home, work)
@@ -106,15 +108,28 @@ class CheckoutViewModelTest {
 
     @Test
     fun `a failed fee load shows the error and retry loads again`() {
-        coEvery { orderRepository.getDeliveryFee() } returns Result.failure(UserFacingException("No connection"))
+        var attempts = 0
+        every { orderRepository.observeDeliveryFee() } answers {
+            attempts++
+            if (attempts == 1) flow { throw UserFacingException("No access") } else fee
+        }
         val vm = viewModel()
-        assertEquals("No connection", vm.state.value.error)
+        assertEquals("No access", vm.state.value.error)
 
-        coEvery { orderRepository.getDeliveryFee() } returns Result.success(0)
         vm.retry()
 
         assertNull(vm.state.value.error)
-        assertEquals(0, vm.state.value.deliveryFee)
+        assertEquals(300, vm.state.value.deliveryFee)
+    }
+
+    @Test
+    fun `the fee follows live changes`() {
+        val vm = viewModel()
+
+        fee.value = 450
+
+        assertEquals(450, vm.state.value.deliveryFee)
+        assertEquals(5450, vm.state.value.total)
     }
 
     @Test

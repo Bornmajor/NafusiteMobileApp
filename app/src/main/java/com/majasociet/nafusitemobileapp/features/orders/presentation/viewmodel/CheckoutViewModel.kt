@@ -90,13 +90,11 @@ class CheckoutViewModel @Inject constructor(
         _state.update { it.copy(isLoading = true, error = null) }
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
-            val fee = orderRepository.getDeliveryFee().getOrElse { error ->
-                _state.update { it.copy(isLoading = false, error = error.userMessage) }
-                return@launch
+            combine(observeCartLines(), addressRepository.observeAddresses(), orderRepository.observeDeliveryFee()) { lines, addresses, fee ->
+                Triple(lines, addresses, fee)
             }
-            combine(observeCartLines(), addressRepository.observeAddresses()) { lines, addresses -> lines to addresses }
                 .catch { error -> _state.update { it.copy(isLoading = false, error = error.userMessage) } }
-                .collect { (linesResult, addresses) ->
+                .collect { (linesResult, addresses, fee) ->
                     linesResult
                         .onSuccess { lines ->
                             _state.update {

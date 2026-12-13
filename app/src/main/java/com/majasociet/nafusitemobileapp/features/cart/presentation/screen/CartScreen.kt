@@ -11,19 +11,22 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.majasociet.nafusitemobileapp.R
 import com.majasociet.nafusitemobileapp.features.cart.domain.model.CartLine
 import com.majasociet.nafusitemobileapp.features.cart.domain.model.MAX_CART_QUANTITY
 import com.majasociet.nafusitemobileapp.features.cart.presentation.viewmodel.CartState
@@ -144,7 +147,7 @@ fun CartContent(
  * @param line product and quantity to show
  * @param onClick called when the image is tapped
  * @param onChangeQuantity called with +1 or -1
- * @param onRemove called when Remove is tapped
+ * @param onRemove called when the delete icon is tapped
  */
 @Composable
 private fun CartLineRow(
@@ -181,7 +184,12 @@ private fun CartLineRow(
                     onClick = { onChangeQuantity(1) },
                     enabled = line.quantity < MAX_CART_QUANTITY
                 ) { Text("+") }
-                TextButton(onClick = onRemove) { Text("Remove") }
+                IconButton(onClick = onRemove) {
+                    Icon(
+                        painter = painterResource(R.drawable.baseline_delete_24),
+                        contentDescription = "Remove ${line.product.name} from cart"
+                    )
+                }
             }
         }
     }

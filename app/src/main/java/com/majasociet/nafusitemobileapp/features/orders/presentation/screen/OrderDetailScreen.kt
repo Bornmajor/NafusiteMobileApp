@@ -53,6 +53,7 @@ fun OrderDetailScreen(
     }
 
     ProfileScaffold(
+        title = "Order",
         navigateBack = navigateBack,
         navigateToSearch = navigateToSearch,
         content = {
@@ -95,8 +96,6 @@ fun OrderDetailContent(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)
     ) {
-        Text("Order", style = MaterialTheme.typography.titleLarge)
-
         val order = state.order
         when {
             state.isLoading -> AppLoaderUI(

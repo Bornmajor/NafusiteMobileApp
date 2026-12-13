@@ -62,6 +62,7 @@ fun CheckoutScreen(
     }
 
     ProfileScaffold(
+        title = "Checkout",
         navigateBack = navigateBack,
         navigateToSearch = navigateToSearch,
         content = {
@@ -109,8 +110,6 @@ fun CheckoutContent(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium)
     ) {
-        Text(text = "Checkout", style = MaterialTheme.typography.titleLarge)
-
         when {
             state.isLoading -> AppLoaderUI(
                 modifier = Modifier.fillMaxWidth().padding(AppTheme.spacing.large),

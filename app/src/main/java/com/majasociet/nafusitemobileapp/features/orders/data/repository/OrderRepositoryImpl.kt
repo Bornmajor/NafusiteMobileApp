@@ -94,12 +94,10 @@ class OrderRepositoryImpl @Inject constructor(
             Unit
         }
 
-    override suspend fun getDeliveryFee(): Result<Int> =
-        safeCall("We couldn't load the delivery fee.") {
-            val fee = database.reference.child("config").child("delivery").child("fee").get().await()
-                .getValue(Int::class.java)
-            (fee ?: 0).coerceAtLeast(0)
-        }
+    override fun observeDeliveryFee(): Flow<Int> =
+        database.reference.child("config").child("delivery").child("fee").observeSnapshots()
+            .map { (it.getValue(Int::class.java) ?: 0).coerceAtLeast(0) }
+            .mapErrors("We couldn't load the delivery fee.")
 
     private fun ordersRef(): DatabaseReference = database.reference.child("orders")
 }

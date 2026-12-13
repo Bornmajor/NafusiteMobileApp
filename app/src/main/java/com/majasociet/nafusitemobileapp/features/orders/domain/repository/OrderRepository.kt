@@ -33,6 +33,9 @@ interface OrderRepository {
      */
     suspend fun cancel(orderId: String): Result<Unit>
 
-    /** The flat delivery fee in whole shillings from the store settings; 0 when none is set. */
-    suspend fun getDeliveryFee(): Result<Int>
+    /**
+     * The flat delivery fee in whole shillings from the store settings, live; 0 when none is set.
+     * The flow fails with a user-facing error if the setting cannot be read.
+     */
+    fun observeDeliveryFee(): Flow<Int>
 }
