@@ -1,0 +1,135 @@
+package com.majasociet.nafusitemobileapp.features.addresses.presentation.viewmodel
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.majasociet.nafusitemobileapp.features.addresses.domain.repository.AddressRepository
+import com.majasociet.nafusitemobileapp.features.orders.domain.validation.AddressInput
+import com.majasociet.nafusitemobileapp.shared.effects.EffectChannel
+import com.majasociet.nafusitemobileapp.shared.errors.userMessage
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/**
+ * Holds the add and edit address form. The id of the address to edit comes from the navigation argument
+ * "addressId" (null to add). The typed text survives process death in [SavedStateHandle]; none of it is secret.
+ */
+@HiltViewModel
+class AddressFormViewModel @Inject constructor(
+    private val repository: AddressRepository,
+    private val savedState: SavedStateHandle,
+) : ViewModel() {
+
+    private val addressId: String? = savedState[ARG_ID]
+
+    private val _state = MutableStateFlow(
+        AddressFormState(
+            isEditing = addressId != null,
+            form = AddressInput(
+                label = savedState[LABEL] ?: "",
+                recipientName = savedState[NAME] ?: "",
+                phone = savedState[PHONE] ?: "",
+                town = savedState[TOWN] ?: "",
+                street = savedState[STREET] ?: "",
+            ),
+        )
+    )
+    val state = _state.asStateFlow()
+
+    private val _effects = EffectChannel<AddressFormEffect>()
+
+    /** One-time effects for the screen. */
+    val effects: Flow<AddressFormEffect> = _effects.flow
+
+    init {
+        if (addressId != null && savedState.get<Boolean>(PREFILLED) != true) loadForEdit(addressId)
+    }
+
+    /** @param value text in the label field */
+    fun onLabelChange(value: String) = edit(LABEL, value) { it.copy(label = value) }
+
+    /** @param value text in the recipient name field */
+    fun onRecipientNameChange(value: String) = edit(NAME, value) { it.copy(recipientName = value) }
+
+    /** @param value text in the phone field */
+    fun onPhoneChange(value: String) = edit(PHONE, value) { it.copy(phone = value) }
+
+    /** @param value text in the town field */
+    fun onTownChange(value: String) = edit(TOWN, value) { it.copy(town = value) }
+
+    /** @param value text in the street field */
+    fun onStreetChange(value: String) = edit(STREET, value) { it.copy(street = value) }
+
+    /** Reloads the address to edit after a failed load. */
+    fun retryLoad() {
+        addressId?.let { loadForEdit(it) }
+    }
+
+    /**
+     * Saves the form. If something is invalid the errors are shown and nothing is sent.
+     */
+    fun save() {
+        val current = _state.value
+        if (current.isSaving || current.isLoading) return
+        if (current.allErrors.isNotEmpty()) {
+            _state.update { it.copy(showErrors = true) }
+            return
+        }
+        _state.update { it.copy(isSaving = true) }
+        viewModelScope.launch {
+            repository.save(current.form, addressId)
+                .onSuccess {
+                    _state.update { it.copy(isSaving = false) }
+                    _effects.send(AddressFormEffect.Saved)
+                }
+                .onFailure { error ->
+                    _state.update { it.copy(isSaving = false) }
+                    _effects.send(AddressFormEffect.ShowMessage(error.userMessage))
+                }
+        }
+    }
+
+    private fun loadForEdit(id: String) {
+        _state.update { it.copy(isLoading = true, loadError = null) }
+        viewModelScope.launch {
+            repository.getAddress(id)
+                .onSuccess { address ->
+                    val form = AddressInput(
+                        label = address.label,
+                        recipientName = address.recipientName,
+                        phone = address.phone,
+                        town = address.town,
+                        street = address.street,
+                    )
+                    savedState[PREFILLED] = true
+                    savedState[LABEL] = form.label
+                    savedState[NAME] = form.recipientName
+                    savedState[PHONE] = form.phone
+                    savedState[TOWN] = form.town
+                    savedState[STREET] = form.street
+                    _state.update { it.copy(isLoading = false, form = form) }
+                }
+                .onFailure { error -> _state.update { it.copy(isLoading = false, loadError = error.userMessage) } }
+        }
+    }
+
+    private fun edit(key: String, value: String, change: (AddressInput) -> AddressInput) {
+        savedState[key] = value
+        _state.update { it.copy(form = change(it.form)) }
+    }
+
+    private companion object {
+        const val ARG_ID = "addressId"
+        const val LABEL = "label"
+        const val NAME = "recipientName"
+        const val PHONE = "phone"
+        const val TOWN = "town"
+        const val STREET = "street"
+        const val PREFILLED = "prefilled"
+    }
+}

@@ -94,6 +94,18 @@ sealed class Screen(
     @Serializable
     object UpdateProfileScreen
     /**
+     * List of the customer's saved delivery addresses.
+     */
+    @Serializable
+    object AddressListScreen
+    /**
+     * Form to add a delivery address, or to change one.
+     *
+     * @param addressId id of the address to change, null to add a new one
+     */
+    @Serializable
+    data class AddressFormScreen(val addressId: String? = null)
+    /**
      * Wishlist tab.
      */
     @Serializable

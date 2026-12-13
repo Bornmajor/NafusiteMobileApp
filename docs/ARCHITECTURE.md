@@ -18,6 +18,7 @@ com.majasociet.nafusitemobileapp
 │   ├── cart        # per-user cart
 │   ├── profile     # profile and settings
 │   ├── home        # home tab
+│   ├── addresses   # saved delivery addresses
 │   └── orders      # placeholder, planned
 │       └── <each feature>   (every folder is optional, but the names are fixed)
 │           ├── presentation
@@ -118,6 +119,7 @@ Realtime Database, with the catalog read-only for the app and user data private 
 | `users/{uid}` | profile |
 | `users/{uid}/wishlist/{productId}` | `true` |
 | `users/{uid}/cart/{productId}` | quantity, 1 to 99 |
+| `users/{uid}/addresses/{id}` | delivery address: label, recipientName, phone (+254…), town, street, `primary` (default flag), createdAt |
 | `orders/{orderId}` | planned: order with item snapshots, address snapshot, payment, status (domain model exists, not wired yet) |
 
 Security rules for the per-user paths are in [FIREBASE_RULES.md](FIREBASE_RULES.md).

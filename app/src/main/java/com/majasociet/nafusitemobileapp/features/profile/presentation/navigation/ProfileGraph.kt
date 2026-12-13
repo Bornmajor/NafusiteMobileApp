@@ -36,6 +36,9 @@ fun NavGraphBuilder.profileGraph(
                 navigateEditProfile = {
                     navController.navigate(Screen.UpdateProfileScreen)
                 },
+                navigateAddresses = {
+                    navController.navigate(Screen.AddressListScreen)
+                },
                 logout = {
                     authViewModel.logoutUser()
                 },

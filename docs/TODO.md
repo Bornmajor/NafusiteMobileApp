@@ -18,6 +18,19 @@ Ideas and removed features to bring back later. Items are roughly in the order w
   `isLogin` flag. Firebase saves the signed-in user on the device, so the app opens signed in after a restart,
   and an expired or deleted account sends the user back to login by itself. `ProfileViewModel` loads the profile
   of whoever is signed in and clears it on sign out.
+- **Order foundation and delivery addresses.** Order domain models, status rules and Kenyan phone validation, then saved
+  delivery addresses (add, edit, delete, default) under `users/{uid}/addresses`, reached from Profile.
+
+## Roadmap: one feature per branch
+
+1. Delivery addresses (done)
+2. Checkout and orders: checkout screen, `OrderRepository`, Orders tab with history, detail, live status and cancel
+3. Google Pay in test mode: `PaymentRepository`, pay for a pending order
+4. Cart and price edge cases: product removed or repriced before ordering
+
+Backend (separate Node.js project, later): server-side price checks and charging, stock, admin product and order
+management, Cloudinary upload signing. Until then orders use temporary Firebase-direct code that must not ship to
+real customers.
 
 ## 1. Catalog refinements
 - Product detail still reads `products/{id}` once. It could read from the shared catalog, but a single read

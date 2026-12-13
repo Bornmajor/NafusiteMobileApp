@@ -1,0 +1,158 @@
+package com.majasociet.nafusitemobileapp.features.addresses.presentation.viewmodel
+
+import androidx.lifecycle.SavedStateHandle
+import app.cash.turbine.test
+import com.majasociet.nafusitemobileapp.features.addresses.domain.repository.AddressRepository
+import com.majasociet.nafusitemobileapp.features.orders.domain.model.Address
+import com.majasociet.nafusitemobileapp.features.orders.domain.validation.AddressError
+import com.majasociet.nafusitemobileapp.features.orders.domain.validation.AddressInput
+import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class AddressFormViewModelTest {
+
+    private val repository: AddressRepository = mockk()
+
+    private val valid = AddressInput("Home", "Amina", "0712345678", "Nairobi", "Moi Avenue")
+    private val saved = Address("a1", "Work", "Brian", "+254722000111", "Thika", "Main Road", isDefault = true)
+
+    @Before
+    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
+
+    private fun viewModel(id: String? = null, extra: Map<String, Any?> = emptyMap()) =
+        AddressFormViewModel(repository, SavedStateHandle(mapOf<String, Any?>("addressId" to id) + extra))
+
+    private fun AddressFormViewModel.fill(input: AddressInput = valid) {
+        onLabelChange(input.label)
+        onRecipientNameChange(input.recipientName)
+        onPhoneChange(input.phone)
+        onTownChange(input.town)
+        onStreetChange(input.street)
+    }
+
+    @Test
+    fun `new form starts empty and shows no errors`() {
+        val state = viewModel().state.value
+
+        assertFalse(state.isEditing)
+        assertEquals(AddressInput(), state.form)
+        assertTrue(state.visibleErrors.isEmpty())
+    }
+
+    @Test
+    fun `saving an invalid form shows every error and sends nothing`() {
+        val vm = viewModel()
+
+        vm.save()
+
+        assertEquals(
+            setOf(AddressError.RECIPIENT_BLANK, AddressError.PHONE_INVALID, AddressError.TOWN_BLANK, AddressError.STREET_BLANK),
+            vm.state.value.visibleErrors,
+        )
+        coVerify(exactly = 0) { repository.save(any(), any()) }
+    }
+
+    @Test
+    fun `errors clear as the fields are fixed after a failed attempt`() {
+        val vm = viewModel()
+        vm.save()
+
+        vm.onPhoneChange("0712345678")
+
+        assertFalse(AddressError.PHONE_INVALID in vm.state.value.visibleErrors)
+        assertTrue(AddressError.TOWN_BLANK in vm.state.value.visibleErrors)
+    }
+
+    @Test
+    fun `saving a valid new form calls the repository without an id and emits Saved`() = runTest {
+        coEvery { repository.save(valid, null) } returns Result.success(Unit)
+        val vm = viewModel()
+        vm.fill()
+
+        vm.effects.test {
+            vm.save()
+            assertEquals(AddressFormEffect.Saved, awaitItem())
+        }
+        assertFalse(vm.state.value.isSaving)
+        coVerify(exactly = 1) { repository.save(valid, null) }
+    }
+
+    @Test
+    fun `a failed save keeps the form and sends the message`() = runTest {
+        coEvery { repository.save(any(), any()) } returns Result.failure(UserFacingException("No connection"))
+        val vm = viewModel()
+        vm.fill()
+
+        vm.effects.test {
+            vm.save()
+            assertEquals(AddressFormEffect.ShowMessage("No connection"), awaitItem())
+        }
+        assertEquals(valid, vm.state.value.form)
+        assertFalse(vm.state.value.isSaving)
+    }
+
+    @Test
+    fun `editing loads the address into the form and saves with its id`() = runTest {
+        coEvery { repository.getAddress("a1") } returns Result.success(saved)
+        val expected = AddressInput("Work", "Brian", "+254722000111", "Thika", "Main Road")
+        coEvery { repository.save(expected, "a1") } returns Result.success(Unit)
+
+        val vm = viewModel("a1")
+
+        assertTrue(vm.state.value.isEditing)
+        assertEquals(expected, vm.state.value.form)
+        vm.save()
+        coVerify(exactly = 1) { repository.save(expected, "a1") }
+    }
+
+    @Test
+    fun `a failed load shows the error and retry loads again`() {
+        coEvery { repository.getAddress("a1") } returns Result.failure(UserFacingException("Gone"))
+        val vm = viewModel("a1")
+        assertEquals("Gone", vm.state.value.loadError)
+
+        coEvery { repository.getAddress("a1") } returns Result.success(saved)
+        vm.retryLoad()
+
+        assertEquals(null, vm.state.value.loadError)
+        assertEquals("Brian", vm.state.value.form.recipientName)
+    }
+
+    @Test
+    fun `typed text is restored from saved state and an edit is not reloaded`() {
+        val vm = viewModel("a1", mapOf("prefilled" to true, "recipientName" to "Typed"))
+
+        assertEquals("Typed", vm.state.value.form.recipientName)
+        coVerify(exactly = 0) { repository.getAddress(any()) }
+    }
+
+    @Test
+    fun `typing is written to saved state`() {
+        val handle = SavedStateHandle()
+        val vm = AddressFormViewModel(repository, handle)
+
+        vm.onTownChange("Nakuru")
+
+        assertEquals("Nakuru", handle.get<String>("town"))
+        assertNotNull(vm.state.value)
+    }
+}
