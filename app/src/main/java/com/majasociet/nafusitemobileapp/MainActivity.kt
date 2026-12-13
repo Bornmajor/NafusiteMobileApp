@@ -13,6 +13,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.getValue
@@ -27,7 +28,9 @@ import com.majasociet.nafusitemobileapp.features.products.presentation.viewmodel
 import com.majasociet.nafusitemobileapp.features.profile.presentation.viewmodel.ProfileViewModel
 import com.majasociet.nafusitemobileapp.navigation.AppNavHost
 import com.majasociet.nafusitemobileapp.shared.components.ConnectionBannerHost
+import com.majasociet.nafusitemobileapp.shared.connectivity.ConnectionBannerState
 import com.majasociet.nafusitemobileapp.shared.connectivity.ConnectionViewModel
+import com.majasociet.nafusitemobileapp.shared.connectivity.LocalIsOnline
 import com.majasociet.nafusitemobileapp.ui.theme.NafusiteMobileAppTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -82,12 +85,15 @@ class MainActivity : ComponentActivity() {
                     val connectionViewModel: ConnectionViewModel = hiltViewModel()
                     val banner by connectionViewModel.banner.collectAsStateWithLifecycle()
                     ConnectionBannerHost(state = banner) {
-                        AppNavHost(
-                            authViewModel = authViewModel,
-                            profileViewModel = profileViewModel,
-                            productsViewModel = productsViewModel,
-                            navController = navController
-                        )
+                        // Loading screens read this to say "You're offline" instead of spinning forever
+                        CompositionLocalProvider(LocalIsOnline provides (banner != ConnectionBannerState.OFFLINE)) {
+                            AppNavHost(
+                                authViewModel = authViewModel,
+                                profileViewModel = profileViewModel,
+                                productsViewModel = productsViewModel,
+                                navController = navController
+                            )
+                        }
                     }
                 }
             }

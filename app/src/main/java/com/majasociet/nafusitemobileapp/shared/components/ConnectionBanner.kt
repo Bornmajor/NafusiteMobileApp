@@ -70,7 +70,7 @@ fun ConnectionBannerHost(state: ConnectionBannerState, content: @Composable () -
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = if (offline) "You're offline. Showing saved data." else "Back online",
+                    text = if (offline) "You're offline" else "Back online",
                     style = MaterialTheme.typography.labelMedium,
                     textAlign = TextAlign.Center,
                     color = if (offline) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onPrimary

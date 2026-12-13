@@ -164,8 +164,13 @@ data is dropped first).
   rather than `get()`, which can wait on the network.
 - **Connection state.** `ConnectivityRepository.observeIsOnline()` wraps `.info/connected` and ignores drops shorter
   than 2 seconds, so starting up or a blip does not flash an offline message.
-- **Connection strip.** `ConnectionBannerHost` (in `MainActivity`) shows a slim strip under the status bar: "You're offline.
-Showing saved data." while offline and "Back online" for 2 seconds after reconnecting. It pushes content down instead of
+- **Loading screens.** Realtime Database listeners never report an offline error: they wait and deliver data when the
+  connection returns. So `AppLoaderUI` reads the connection state (`LocalIsOnline`, provided in `MainActivity`) and
+  chooses the wording with `loadingHint()`: offline it says "You're offline. We'll load this when you're back." instead
+  of spinning, and after 10 seconds online it says "Taking longer than usual...". No screen needs its own code for
+  this, and there is no retry button because the data arrives by itself. One-off reads that fail with "Client is
+  offline" are mapped to the same connection message as login.
+- **Connection strip.** `ConnectionBannerHost` (in `MainActivity`) shows a slim strip under the status bar: "You're offline" while offline and "Back online" for 2 seconds after reconnecting. It pushes content down instead of
 covering it and takes no space while online. While visible it uses up the status bar inset, so screens below do not
 pad for it twice. The wording and timing live in `toBannerState()`, which has unit tests.
 - **Sign-out.** `SyncKeeper` releases the account's paths and calls `purgeOutstandingWrites()`, so one account's queued
@@ -184,6 +189,10 @@ add one (it shows at once with the "will sync" message), then reconnect and conf
 
 ## Decisions worth knowing
 
+- **Realtime Database was chosen for its offline-first behaviour**: an on-disk cache, writes that queue until the
+  connection returns, and live listeners that wait and resume by themselves. The cost is that listeners do not report
+  being offline, which is why the app tracks the connection itself (`ConnectivityRepository`, the strip and the loading
+  hints). Revisit this choice if the app ever needs complex queries or server-side rules beyond what the database allows.
 - **Feature-first packages** keep related code together and make it cheap to delete or extract a feature.
 - **Repository interfaces in `domain`** let ViewModels be tested with mocks and keep the UI independent of
   Firebase.
