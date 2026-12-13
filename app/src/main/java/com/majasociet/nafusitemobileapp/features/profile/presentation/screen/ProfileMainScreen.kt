@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.majasociet.nafusitemobileapp.R
+import com.majasociet.nafusitemobileapp.features.profile.domain.model.initialsOf
 import com.majasociet.nafusitemobileapp.features.profile.presentation.components.ProfileAvatar
 import com.majasociet.nafusitemobileapp.features.profile.presentation.components.ProfileItem
 import com.majasociet.nafusitemobileapp.features.profile.presentation.components.ProfileScaffold
@@ -52,6 +53,11 @@ import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
  * @param onEditProfile called when "Edit profile" is tapped
  * @param onAddresses called when "Delivery addresses" is tapped
  * @param onOrders called when "My orders" is tapped
+ * @param initials letters shown on the avatar when there is no photo
+ * @param onHelp called when "Help & support" is tapped
+ * @param onPrivacy called when "Privacy policy" is tapped
+ * @param onTerms called when "Terms of service" is tapped
+ * @param onAbout called when "About Nafusite" is tapped
  * @param themeLabel name of the theme in use, shown on the Theme row
  * @param onTheme called when the Theme row is tapped
  * @param onLogout called when "Logout" is tapped
@@ -64,6 +70,11 @@ data class ProfileMainScreenContentState(
     val onEditProfile: () -> Unit,
     val onAddresses: () -> Unit,
     val onOrders: () -> Unit,
+    val initials: String,
+    val onHelp: () -> Unit,
+    val onPrivacy: () -> Unit,
+    val onTerms: () -> Unit,
+    val onAbout: () -> Unit,
     val themeLabel: String,
     val onTheme: () -> Unit,
     val onLogout: () -> Unit
@@ -77,6 +88,10 @@ fun ProfileMainScreen(
     navigateEditProfile: () -> Unit,
     navigateAddresses: () -> Unit,
     navigateOrders: () -> Unit,
+    navigateHelp: () -> Unit,
+    navigateTerms: () -> Unit,
+    navigatePrivacy: () -> Unit,
+    navigateAbout: () -> Unit,
     logout: () -> Unit,
     profileViewModel: ProfileViewModel,
     navigateBack: () -> Unit,
@@ -102,6 +117,11 @@ fun ProfileMainScreen(
         onEditProfile = navigateEditProfile,
         onAddresses = navigateAddresses,
         onOrders = navigateOrders,
+        initials = initialsOf(user?.firstName.orEmpty(), user?.lastName.orEmpty()),
+        onHelp = navigateHelp,
+        onPrivacy = navigatePrivacy,
+        onTerms = navigateTerms,
+        onAbout = navigateAbout,
         themeLabel = (settings.themeMode ?: ThemeMode.SYSTEM).label(),
         onTheme = { showThemeDialog = true },
         onLogout = logout
@@ -144,7 +164,7 @@ fun ProfileMainScreenContent(
             .fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        ProfileAvatar(imageUrl = state.profileImageUrl)
+        ProfileAvatar(imageUrl = state.profileImageUrl, initials = state.initials)
 
         Spacer(modifier = Modifier.padding(AppTheme.spacing.small))
 
@@ -209,26 +229,26 @@ fun ProfileMainScreenContent(
             ProfileItem(
                 icon = R.drawable.baseline_help_24,
                 title = "Help & support",
-                onClick = comingSoon,
-                action = { CaretIconButton(onClick = comingSoon) }
+                onClick = state.onHelp,
+                action = { CaretIconButton(onClick = state.onHelp) }
             )
             ProfileItem(
                 icon = R.drawable.baseline_lock_24,
                 title = "Privacy policy",
-                onClick = comingSoon,
-                action = { CaretIconButton(onClick = comingSoon) }
+                onClick = state.onPrivacy,
+                action = { CaretIconButton(onClick = state.onPrivacy) }
             )
             ProfileItem(
                 icon = R.drawable.baseline_description_24,
                 title = "Terms of service",
-                onClick = comingSoon,
-                action = { CaretIconButton(onClick = comingSoon) }
+                onClick = state.onTerms,
+                action = { CaretIconButton(onClick = state.onTerms) }
             )
             ProfileItem(
                 icon = R.drawable.baseline_info_24,
                 title = "About Nafusite",
-                onClick = comingSoon,
-                action = { ValueWithCaret(value = "v${BuildConfig.VERSION_NAME}", onClick = comingSoon) }
+                onClick = state.onAbout,
+                action = { ValueWithCaret(value = "v${BuildConfig.VERSION_NAME}", onClick = state.onAbout) }
             )
         }
 

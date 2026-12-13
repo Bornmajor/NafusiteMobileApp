@@ -11,6 +11,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,28 +34,48 @@ import com.majasociet.nafusitemobileapp.shared.constants.AppConstants
  * Profile avatar composable display profile image for user
  * @param imageUrl - url of the image
  * @param imagePreviewUrl - url of the image preview
+ * @param initials - letters to show instead of a picture when there is no photo, such as "AO"
  * @param onChangeAvatar - callback to change avatar
  */
 @Composable
 fun ProfileAvatar(
     imageUrl: String = AppConstants.DEFAULT_AVATAR_URL,
     imagePreviewUrl:String? = null,
+    initials: String = "",
     onChangeAvatar: (() -> Unit)? = null,
 ) {
     val resolvedImageUrl = imageUrl.ifBlank { AppConstants.DEFAULT_AVATAR_URL }
+    val showInitials = initials.isNotBlank() && imageUrl.isBlank() && imagePreviewUrl.isNullOrBlank()
 
     Box(
         modifier = Modifier.size(100.dp)
     ) {
 
-            AsyncImage(
-                model = if(imagePreviewUrl.isNullOrBlank()) resolvedImageUrl else imagePreviewUrl,
-                contentDescription = "Profile Avatar",
-                modifier = Modifier
-                    .size(100.dp)
-                    .clip(CircleShape),
-                contentScale = ContentScale.Crop
-            )
+            if (showInitials) {
+                Box(
+                    modifier = Modifier
+                        .size(100.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary)
+                        .semantics { contentDescription = "Profile avatar for $initials" },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = initials,
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                }
+            } else {
+                AsyncImage(
+                    model = if(imagePreviewUrl.isNullOrBlank()) resolvedImageUrl else imagePreviewUrl,
+                    contentDescription = "Profile Avatar",
+                    modifier = Modifier
+                        .size(100.dp)
+                        .clip(CircleShape),
+                    contentScale = ContentScale.Crop
+                )
+            }
 
         if(onChangeAvatar != null){
             // The Overlapping Action Button

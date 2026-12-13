@@ -5,7 +5,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.navigation
+import com.majasociet.nafusitemobileapp.features.legal.presentation.content.LegalContent
+import com.majasociet.nafusitemobileapp.features.legal.presentation.screen.LegalDocumentScreen
 import com.majasociet.nafusitemobileapp.features.profile.presentation.screen.ProfileMainScreen
+import com.majasociet.nafusitemobileapp.features.support.presentation.screen.AboutScreen
+import com.majasociet.nafusitemobileapp.features.support.presentation.screen.HelpSupportScreen
 import com.majasociet.nafusitemobileapp.navigation.ProfileGraph
 import com.majasociet.nafusitemobileapp.navigation.Screen
 import androidx.navigation.compose.composable
@@ -46,6 +50,10 @@ fun NavGraphBuilder.profileGraph(
                         restoreState = true
                     }
                 },
+                navigateHelp = { navController.navigate(Screen.HelpSupportScreen) },
+                navigateTerms = { navController.navigate(Screen.TermsScreen) },
+                navigatePrivacy = { navController.navigate(Screen.PrivacyPolicyScreen) },
+                navigateAbout = { navController.navigate(Screen.AboutScreen) },
                 logout = {
                     authViewModel.logoutUser()
                 },
@@ -56,6 +64,32 @@ fun NavGraphBuilder.profileGraph(
                 navigateToSearch = {
                     navController.navigate(Screen.SearchScreen)
                 }
+            )
+        }
+        composable<Screen.HelpSupportScreen> {
+            HelpSupportScreen(
+                navigateBack = { navController.popBackStack() },
+                navigateToSearch = { navController.navigate(Screen.SearchScreen) }
+            )
+        }
+        composable<Screen.TermsScreen> {
+            LegalDocumentScreen(
+                document = LegalContent.terms,
+                navigateBack = { navController.popBackStack() },
+                navigateToSearch = { navController.navigate(Screen.SearchScreen) }
+            )
+        }
+        composable<Screen.PrivacyPolicyScreen> {
+            LegalDocumentScreen(
+                document = LegalContent.privacy,
+                navigateBack = { navController.popBackStack() },
+                navigateToSearch = { navController.navigate(Screen.SearchScreen) }
+            )
+        }
+        composable<Screen.AboutScreen> {
+            AboutScreen(
+                navigateBack = { navController.popBackStack() },
+                navigateToSearch = { navController.navigate(Screen.SearchScreen) }
             )
         }
         composable<Screen.UpdateProfileScreen> {
