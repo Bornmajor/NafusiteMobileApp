@@ -12,9 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
-import com.majasociet.nafusitemobileapp.features.orders.domain.model.progress
-import com.majasociet.nafusitemobileapp.features.orders.presentation.components.listLabel
-import com.majasociet.nafusitemobileapp.shared.components.SegmentedStepper
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -157,17 +154,6 @@ private fun OrderCard(order: Order, onClick: () -> Unit) {
                 }
                 Text(formatPrice(order.total), style = MaterialTheme.typography.titleMedium)
             }
-            val progress = order.progress()
-            if (!progress.isUnknown) {
-                SegmentedStepper(
-                    totalSteps = progress.total,
-                    currentStep = progress.doneCount,
-                    barHeight = 4.dp,
-                    spaceBetween = 4.dp,
-                    modifier = Modifier.padding(top = AppTheme.spacing.small)
-                )
-            }
-            Text(progress.listLabel(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

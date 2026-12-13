@@ -17,7 +17,6 @@ class OrderFormattingTest {
     @Test
     fun `an unpaid order reads as waiting for payment`() {
         assertEquals("Waiting for payment", unpaid.headline())
-        assertEquals("Step 2 of 5 · Payment", unpaid.listLabel())
         assertEquals("Waiting for your payment", OrderStep.PAYMENT.waitingText())
     }
 
@@ -28,10 +27,7 @@ class OrderFormattingTest {
         val unknown = progress(StepState.UPCOMING, StepState.UPCOMING, StepState.UPCOMING, StepState.UPCOMING, StepState.UPCOMING, unknown = true)
 
         assertEquals("Delivered", delivered.headline())
-        assertEquals("Delivered", delivered.listLabel())
         assertEquals("Order cancelled", cancelled.headline())
-        assertEquals("Cancelled", cancelled.listLabel())
         assertEquals("Updating", unknown.headline())
-        assertEquals("Updating", unknown.listLabel())
     }
 }

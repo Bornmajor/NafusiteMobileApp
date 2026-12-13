@@ -79,11 +79,3 @@ fun OrderProgress.supportingText(): String = when {
         OrderStep.ORDERED -> ""
     }
 }
-
-/** Short progress label for the order list, like "Step 2 of 5 · Payment". */
-fun OrderProgress.listLabel(): String = when {
-    isUnknown -> "Updating"
-    isCancelled -> "Cancelled"
-    current == null -> "Delivered"
-    else -> "Step $currentNumber of $total · ${current!!.step.title()}"
-}
