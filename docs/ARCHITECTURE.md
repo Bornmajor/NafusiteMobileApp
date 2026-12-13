@@ -194,6 +194,11 @@ add one (it shows at once with the "will sync" message), then reconnect and conf
   connection returns, and live listeners that wait and resume by themselves. The cost is that listeners do not report
   being offline, which is why the app tracks the connection itself (`ConnectivityRepository`, the strip and the loading
   hints). Revisit this choice if the app ever needs complex queries or server-side rules beyond what the database allows.
+- **The splash follows the theme through Android's night mode.** The system draws the splash before any of our code runs, so
+  it can only use resources: `splash_background` has a light value and a dark one in `values-night`. To make it follow the
+  in-app Light, Dark or System choice too, `MainActivity` saves the choice with `UiModeManager.setApplicationNightMode`
+  (Android 12+, see `ThemeMode.toNightMode()`); the system remembers it for the next launch. On older versions the
+  splash follows the phone. The status bar icons on the light splash cannot be changed from the theme on every phone.
 - **Feature-first packages** keep related code together and make it cheap to delete or extract a feature.
 - **Repository interfaces in `domain`** let ViewModels be tested with mocks and keep the UI independent of
   Firebase.
