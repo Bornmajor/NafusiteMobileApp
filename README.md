@@ -28,6 +28,14 @@ delivery addresses, checkout and order history), while payments are planned.
 | :---: | :---: | :---: | :---: |
 | <img src="docs/screenshots/home.jpg" width="170" /> | <img src="docs/screenshots/search.jpg" width="170" /> | <img src="docs/screenshots/cart.jpg" width="170" /> | <img src="docs/screenshots/settings.jpg" width="170" /> |
 
+| Delivery addresses | Checkout | Review order | Orders |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/addresses.jpg" width="170" /> | <img src="docs/screenshots/checkout.jpg" width="170" /> | <img src="docs/screenshots/review.jpg" width="170" /> | <img src="docs/screenshots/orders.jpg" width="170" /> |
+
+| Order progress |
+| :---: |
+| <img src="docs/screenshots/order-detail.jpg" width="170" /> |
+
 ## ✨ Features
 
 **Works today**
