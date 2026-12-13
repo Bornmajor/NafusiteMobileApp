@@ -2,18 +2,18 @@ package com.majasociet.nafusitemobileapp.features.orders.presentation.viewmodel
 
 import com.majasociet.nafusitemobileapp.features.cart.domain.model.CartLine
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.Address
+import com.majasociet.nafusitemobileapp.features.orders.domain.model.DeliveryConfig
 
 /**
- * UI state of the checkout screen.
+ * UI state shared by the two checkout steps, delivery location and review.
  *
- * @param isLoading true until the cart, addresses and delivery fee have loaded
+ * @param isLoading true until the cart, addresses and delivery settings have loaded
  * @param error message when loading failed, null otherwise
  * @param lines the cart lines being ordered
  * @param addresses saved delivery addresses, default first
  * @param selectedAddressId the address the customer picked, or null to use the default
- * @param deliveryFee flat delivery fee in whole shillings
+ * @param deliveryConfig the store's delivery fee settings
  * @param isPlacing true while the order is being placed
- * @param showAddressPicker true while the choose-address dialog is open
  */
 data class CheckoutState(
     val isLoading: Boolean = true,
@@ -21,9 +21,8 @@ data class CheckoutState(
     val lines: List<CartLine> = emptyList(),
     val addresses: List<Address> = emptyList(),
     val selectedAddressId: String? = null,
-    val deliveryFee: Int = 0,
+    val deliveryConfig: DeliveryConfig = DeliveryConfig(),
     val isPlacing: Boolean = false,
-    val showAddressPicker: Boolean = false,
 ) {
     /** The picked address, else the default one, else the first saved one; null when there are none. */
     val selectedAddress: Address?
@@ -32,10 +31,19 @@ data class CheckoutState(
             ?: addresses.firstOrNull()
 
     val subtotal: Int get() = lines.sumOf { it.subtotal }
-    val total: Int get() = subtotal + deliveryFee
     val itemCount: Int get() = lines.sumOf { it.quantity }
 
+    /** Delivery fee for the selected county; the default fee until an address is chosen. */
+    val deliveryFee: Int get() = deliveryConfig.feeFor(selectedAddress?.county, subtotal)
+    val total: Int get() = subtotal + deliveryFee
+
+    /** How much more to spend for free delivery, or null when there is no such offer or it is reached. */
+    val amountToFreeDelivery: Int? get() = deliveryConfig.amountToFreeDelivery(subtotal)
+
+    /** True when the customer can leave the delivery location step: a complete address is selected. */
+    val canContinue: Boolean
+        get() = !isLoading && error == null && lines.isNotEmpty() && selectedAddress?.isComplete == true
+
     /** True when an order can be placed now. */
-    val canPlace: Boolean
-        get() = !isLoading && error == null && !isPlacing && lines.isNotEmpty() && selectedAddress?.isComplete == true
+    val canPlace: Boolean get() = canContinue && !isPlacing
 }

@@ -27,9 +27,10 @@ interface AddressRepository {
      *
      * @param input what the customer typed
      * @param id id of the address to change, or null to add one
-     * @return failure if the phone is invalid, the limit of addresses is reached or saving fails
+     * @return the id of the saved address, or a failure if the phone or county is invalid, the limit of addresses is
+     * reached or saving fails
      */
-    suspend fun save(input: AddressInput, id: String? = null): Result<Unit>
+    suspend fun save(input: AddressInput, id: String? = null): Result<String>
 
     /**
      * Deletes an address. If it was the default, the oldest remaining address becomes the default.

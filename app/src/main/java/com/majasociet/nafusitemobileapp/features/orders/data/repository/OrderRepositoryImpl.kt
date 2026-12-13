@@ -5,6 +5,7 @@ import com.google.firebase.database.FirebaseDatabase
 import com.majasociet.nafusitemobileapp.features.orders.data.model.OrderRemote
 import com.majasociet.nafusitemobileapp.features.orders.data.model.toDomain
 import com.majasociet.nafusitemobileapp.features.orders.data.model.toRemote
+import com.majasociet.nafusitemobileapp.features.orders.domain.model.DeliveryConfig
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.Order
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.OrderDraft
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.OrderStatus
@@ -94,9 +95,20 @@ class OrderRepositoryImpl @Inject constructor(
             Unit
         }
 
-    override fun observeDeliveryFee(): Flow<Int> =
-        database.reference.child("config").child("delivery").child("fee").observeSnapshots()
-            .map { (it.getValue(Int::class.java) ?: 0).coerceAtLeast(0) }
+    override fun observeDeliveryConfig(): Flow<DeliveryConfig> =
+        database.reference.child("config").child("delivery").observeSnapshots()
+            .map { snapshot ->
+                DeliveryConfig(
+                    defaultFee = (snapshot.child("fee").getValue(Int::class.java) ?: 0).coerceAtLeast(0),
+                    zones = buildMap {
+                        snapshot.child("zones").children.forEach { zone ->
+                            val key = zone.key ?: return@forEach
+                            zone.getValue(Int::class.java)?.takeIf { it >= 0 }?.let { put(key, it) }
+                        }
+                    },
+                    freeOver = snapshot.child("freeOver").getValue(Int::class.java)?.takeIf { it > 0 },
+                )
+            }
             .mapErrors("We couldn't load the delivery fee.")
 
     private fun ordersRef(): DatabaseReference = database.reference.child("orders")

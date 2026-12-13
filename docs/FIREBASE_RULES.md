@@ -90,6 +90,15 @@ else (products, categories, the user data) would be refused. Merge it into your 
 "Complete example" at the end of this file instead. Then add the delivery fee by hand in the console, for example
 `config/delivery/fee` = `300`. Without it checkout uses a fee of 0.
 
+Optional extras under `config/delivery`, all whole shillings:
+
+- `zones/nairobi` = `200`: a fee for one county. The key is the county name in lower case with words joined by
+  dashes (`trans-nzoia`, `murang-a`, `uasin-gishu`). Counties without an entry use `fee`.
+- `freeOver` = `10000`: delivery is free when the items total reaches this amount. Checkout tells the customer
+  how much more to add.
+
+The delivery fee is shown on the review step and saved on the order.
+
 **Development only.** These rules cannot check that the totals match the real product prices, or that the
 payment is real, so a customer who edits the app could write a cheaper order. A backend must place orders and
 confirm payment before real customers use the app.
@@ -97,7 +106,7 @@ confirm payment before real customers use the app.
 | Path | Value |
 | --- | --- |
 | `orders/{orderId}` | `{userId, status, items[], subtotal, deliveryFee, total, address{}, payment{}, createdAt, updatedAt}` |
-| `config/delivery/fee` | whole shillings, edited by hand |
+| `config/delivery` | `{fee, zones{county-key: fee}, freeOver}`, whole shillings, edited by hand |
 
 ## Complete example
 

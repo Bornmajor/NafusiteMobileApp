@@ -83,7 +83,7 @@ class AddressRepositoryImplTest {
 
         val result = repository.save(input)
 
-        assertTrue(result.isSuccess)
+        assertEquals("newKey", result.getOrThrow())
         assertEquals("+254712345678", updates.captured["newKey/phone"])
         assertEquals(true, updates.captured["newKey/primary"])
     }
