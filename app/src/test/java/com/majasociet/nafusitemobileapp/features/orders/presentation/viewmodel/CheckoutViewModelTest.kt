@@ -5,6 +5,7 @@ import com.majasociet.nafusitemobileapp.features.addresses.domain.repository.Add
 import com.majasociet.nafusitemobileapp.features.cart.domain.model.CartLine
 import com.majasociet.nafusitemobileapp.features.cart.domain.usecase.ObserveCartLines
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.Address
+import com.majasociet.nafusitemobileapp.features.orders.domain.model.DeliveryConfig
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.sampleOrder
 import com.majasociet.nafusitemobileapp.features.orders.domain.repository.OrderRepository
 import com.majasociet.nafusitemobileapp.features.orders.domain.usecase.PlaceOrder
@@ -43,7 +44,7 @@ class CheckoutViewModelTest {
 
     private val cartLines = MutableStateFlow(Result.success(emptyList<CartLine>()))
     private val addresses = MutableStateFlow(emptyList<Address>())
-    private val fee = MutableStateFlow(300)
+    private val config = MutableStateFlow(DeliveryConfig(defaultFee = 300))
 
     private val ring = Product(id = "1", name = "Ring", price = 2500)
     private val home = Address("a", "Home", "Amina", "+254712345678", "Nairobi", "Kilimani", isDefault = true)
@@ -54,7 +55,7 @@ class CheckoutViewModelTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         every { observeCartLines() } returns cartLines
         every { addressRepository.observeAddresses() } returns addresses
-        every { orderRepository.observeDeliveryFee() } returns fee
+        every { orderRepository.observeDeliveryConfig() } returns config
         every { orderRepository.newOrderId() } returns "o1"
         cartLines.value = Result.success(listOf(CartLine(ring, 2)))
         addresses.value = listOf(home, work)
@@ -77,15 +78,12 @@ class CheckoutViewModelTest {
     }
 
     @Test
-    fun `a picked address replaces the default and closes the picker`() {
+    fun `a picked address replaces the default`() {
         val vm = viewModel()
 
-        vm.onChangeAddress()
-        assertTrue(vm.state.value.showAddressPicker)
         vm.onAddressSelected("b")
 
         assertEquals(work, vm.state.value.selectedAddress)
-        assertFalse(vm.state.value.showAddressPicker)
     }
 
     @Test
@@ -109,9 +107,9 @@ class CheckoutViewModelTest {
     @Test
     fun `a failed fee load shows the error and retry loads again`() {
         var attempts = 0
-        every { orderRepository.observeDeliveryFee() } answers {
+        every { orderRepository.observeDeliveryConfig() } answers {
             attempts++
-            if (attempts == 1) flow { throw UserFacingException("No access") } else fee
+            if (attempts == 1) flow { throw UserFacingException("No access") } else config
         }
         val vm = viewModel()
         assertEquals("No access", vm.state.value.error)
@@ -126,7 +124,7 @@ class CheckoutViewModelTest {
     fun `the fee follows live changes`() {
         val vm = viewModel()
 
-        fee.value = 450
+        config.value = DeliveryConfig(defaultFee = 450)
 
         assertEquals(450, vm.state.value.deliveryFee)
         assertEquals(5450, vm.state.value.total)
@@ -177,5 +175,37 @@ class CheckoutViewModelTest {
         addresses.value = listOf(home.copy(county = ""))
 
         assertFalse(viewModel().state.value.canPlace)
+    }
+
+    @Test
+    fun `delivery fee follows the county of the selected address`() {
+        config.value = DeliveryConfig(defaultFee = 300, zones = mapOf("nairobi" to 200, "kiambu" to 250))
+        val vm = viewModel()
+
+        assertEquals(200, vm.state.value.deliveryFee)
+        vm.onAddressSelected("b")
+        assertEquals(250, vm.state.value.deliveryFee)
+        assertEquals(5250, vm.state.value.total)
+    }
+
+    @Test
+    fun `free delivery over the threshold and the hint below it`() {
+        config.value = DeliveryConfig(defaultFee = 300, freeOver = 6000)
+        val vm = viewModel()
+
+        assertEquals(300, vm.state.value.deliveryFee)
+        assertEquals(1000, vm.state.value.amountToFreeDelivery)
+
+        cartLines.value = Result.success(listOf(CartLine(ring, 3)))
+        assertEquals(0, vm.state.value.deliveryFee)
+        assertNull(vm.state.value.amountToFreeDelivery)
+    }
+
+    @Test
+    fun `continue needs a complete selected address and a non empty cart`() {
+        assertTrue(viewModel().state.value.canContinue)
+
+        addresses.value = listOf(home.copy(county = ""))
+        assertFalse(viewModel().state.value.canContinue)
     }
 }

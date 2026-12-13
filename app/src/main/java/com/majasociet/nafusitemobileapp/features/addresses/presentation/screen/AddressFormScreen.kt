@@ -28,12 +28,14 @@ import androidx.compose.ui.platform.LocalContext
 /**
  * Form to add a delivery address, or to change one when the navigation argument carries its id.
  *
- * @param navigateBack called when the back button is tapped and after a successful save
+ * @param navigateBack called when the back button is tapped
+ * @param onSaved called with the saved address's id after a successful save
  * @param navigateToSearch called when the search button is tapped
  */
 @Composable
 fun AddressFormScreen(
     navigateBack: () -> Unit,
+    onSaved: (addressId: String) -> Unit,
     navigateToSearch: () -> Unit,
     viewModel: AddressFormViewModel = hiltViewModel(),
 ) {
@@ -42,9 +44,9 @@ fun AddressFormScreen(
 
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
-            AddressFormEffect.Saved -> {
+            is AddressFormEffect.Saved -> {
                 ToastUtils.show(context, "Address saved")
-                navigateBack()
+                onSaved(effect.addressId)
             }
             is AddressFormEffect.ShowMessage -> ToastUtils.show(context, effect.text)
         }

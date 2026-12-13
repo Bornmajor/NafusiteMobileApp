@@ -98,13 +98,13 @@ class AddressFormViewModelTest {
 
     @Test
     fun `saving a valid new form calls the repository without an id and emits Saved`() = runTest {
-        coEvery { repository.save(valid, null) } returns Result.success(Unit)
+        coEvery { repository.save(valid, null) } returns Result.success("a9")
         val vm = viewModel()
         vm.fill()
 
         vm.effects.test {
             vm.save()
-            assertEquals(AddressFormEffect.Saved, awaitItem())
+            assertEquals(AddressFormEffect.Saved("a9"), awaitItem())
         }
         assertFalse(vm.state.value.isSaving)
         coVerify(exactly = 1) { repository.save(valid, null) }
@@ -128,7 +128,7 @@ class AddressFormViewModelTest {
     fun `editing loads the address into the form and saves with its id`() = runTest {
         coEvery { repository.getAddress("a1") } returns Result.success(saved)
         val expected = AddressInput("Work", "Brian", "+254722000111", "Kiambu", "Thika", "Gate 4")
-        coEvery { repository.save(expected, "a1") } returns Result.success(Unit)
+        coEvery { repository.save(expected, "a1") } returns Result.success("a1")
 
         val vm = viewModel("a1")
 

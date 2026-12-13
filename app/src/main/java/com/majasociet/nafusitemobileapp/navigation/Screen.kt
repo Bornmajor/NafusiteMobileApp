@@ -25,6 +25,11 @@ object RegistrationGraph
 @Serializable
 object ProfileGraph
 /**
+ * Route of the checkout flow: delivery location, then review.
+ */
+@Serializable
+object CheckoutGraph
+/**
  * Route of the graph with categories, category products and product detail.
  */
 @Serializable
@@ -94,10 +99,15 @@ sealed class Screen(
     @Serializable
     object UpdateProfileScreen
     /**
-     * Checkout: review the cart, pick an address and place the order.
+     * Checkout step 1: confirm the delivery location.
      */
     @Serializable
-    object CheckoutScreen
+    object DeliveryLocationScreen
+    /**
+     * Checkout step 2: review the order and place it.
+     */
+    @Serializable
+    object CheckoutReviewScreen
     /**
      * Detail of one order.
      *

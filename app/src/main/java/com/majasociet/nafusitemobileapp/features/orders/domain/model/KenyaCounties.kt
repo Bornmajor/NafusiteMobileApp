@@ -10,6 +10,13 @@ object KenyaCounties {
         "Tana River", "Tharaka-Nithi", "Trans Nzoia", "Turkana", "Uasin Gishu", "Vihiga", "Wajir", "West Pokot",
     )
 
+    /**
+     * The database key of a county for the delivery fee table: lower case, letters and digits only, words joined
+     * by a dash. "Trans Nzoia" is "trans-nzoia" and "Murang'a" is "murang-a".
+     */
+    fun key(name: String): String =
+        name.trim().lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
+
     /** True if [name] is exactly one of the counties. */
     fun contains(name: String): Boolean = name in all
 

@@ -55,15 +55,8 @@ class CheckoutViewModel @Inject constructor(
         load()
     }
 
-    /** Opens the choose-address dialog. */
-    fun onChangeAddress() = _state.update { it.copy(showAddressPicker = true) }
-
-    /** Closes the choose-address dialog. */
-    fun onAddressPickerDismissed() = _state.update { it.copy(showAddressPicker = false) }
-
-    /** @param id id of the address the customer picked */
-    fun onAddressSelected(id: String) =
-        _state.update { it.copy(selectedAddressId = id, showAddressPicker = false) }
+    /** @param id id of the address the customer picked or just added */
+    fun onAddressSelected(id: String) = _state.update { it.copy(selectedAddressId = id) }
 
     /** Places the order for the current cart and address. Does nothing if it cannot be placed yet. */
     fun onPlaceOrder() {
@@ -90,15 +83,15 @@ class CheckoutViewModel @Inject constructor(
         _state.update { it.copy(isLoading = true, error = null) }
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
-            combine(observeCartLines(), addressRepository.observeAddresses(), orderRepository.observeDeliveryFee()) { lines, addresses, fee ->
-                Triple(lines, addresses, fee)
+            combine(observeCartLines(), addressRepository.observeAddresses(), orderRepository.observeDeliveryConfig()) { lines, addresses, config ->
+                Triple(lines, addresses, config)
             }
                 .catch { error -> _state.update { it.copy(isLoading = false, error = error.userMessage) } }
-                .collect { (linesResult, addresses, fee) ->
+                .collect { (linesResult, addresses, config) ->
                     linesResult
                         .onSuccess { lines ->
                             _state.update {
-                                it.copy(isLoading = false, error = null, lines = lines, addresses = addresses, deliveryFee = fee)
+                                it.copy(isLoading = false, error = null, lines = lines, addresses = addresses, deliveryConfig = config)
                             }
                         }
                         .onFailure { error -> _state.update { it.copy(isLoading = false, error = error.userMessage) } }

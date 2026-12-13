@@ -8,6 +8,7 @@ import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
 import com.majasociet.nafusitemobileapp.features.orders.data.model.OrderRemote
 import com.majasociet.nafusitemobileapp.features.orders.data.model.toRemote
+import com.majasociet.nafusitemobileapp.features.orders.domain.model.DeliveryConfig
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.OrderDraft
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.OrderStatus
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.sampleAddress
@@ -132,22 +133,30 @@ class OrderRepositoryImplTest {
     }
 
     @Test
-    fun `delivery fee follows the store setting and is never negative`() = runTest {
-        val fee: DatabaseReference = mockk()
+    fun `delivery settings follow the store config`() = runTest {
+        val delivery: DatabaseReference = mockk()
         every { root.child("config") } returns root
-        every { root.child("delivery") } returns root
-        every { root.child("fee") } returns fee
+        every { root.child("delivery") } returns delivery
         val listener = slot<ValueEventListener>()
-        every { fee.addValueEventListener(capture(listener)) } returns mockk()
-        every { fee.removeEventListener(any<ValueEventListener>()) } returns Unit
-        fun snapshot(value: Int?) = mockk<DataSnapshot> { every { getValue(Int::class.java) } returns value }
+        every { delivery.addValueEventListener(capture(listener)) } returns mockk()
+        every { delivery.removeEventListener(any<ValueEventListener>()) } returns Unit
 
-        repository.observeDeliveryFee().test {
-            listener.captured.onDataChange(snapshot(250))
-            assertEquals(250, awaitItem())
-            listener.captured.onDataChange(snapshot(-5))
-            assertEquals(0, awaitItem())
-            listener.captured.onDataChange(snapshot(null))
+        fun child(key: String?, value: Int?) = mockk<DataSnapshot> {
+            every { this@mockk.key } returns key
+            every { getValue(Int::class.java) } returns value
+        }
+        fun config(fee: Int?, zones: List<DataSnapshot>, freeOver: Int?) = mockk<DataSnapshot> {
+            every { child("fee") } returns child("fee", fee)
+            every { child("zones") } returns mockk { every { children } returns zones }
+            every { child("freeOver") } returns child("freeOver", freeOver)
+        }
+
+        repository.observeDeliveryConfig().test {
+            listener.captured.onDataChange(config(300, listOf(child("nairobi", 200), child("bad", -5), child("none", null)), 10000))
+            assertEquals(DeliveryConfig(300, mapOf("nairobi" to 200), 10000), awaitItem())
+
+            listener.captured.onDataChange(config(null, emptyList(), 0))
+            assertEquals(DeliveryConfig(0, emptyMap(), null), awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
     }

@@ -2,8 +2,12 @@ package com.majasociet.nafusitemobileapp.features.addresses.presentation.viewmod
 
 /** One-time things the address form asks its screen to do. */
 sealed interface AddressFormEffect {
-    /** The address was saved; the screen goes back to the list. */
-    data object Saved : AddressFormEffect
+    /**
+     * The address was saved; the screen goes back.
+     *
+     * @param addressId id of the saved address, so a caller such as checkout can select it
+     */
+    data class Saved(val addressId: String) : AddressFormEffect
 
     /**
      * Show a short message, such as a failure.

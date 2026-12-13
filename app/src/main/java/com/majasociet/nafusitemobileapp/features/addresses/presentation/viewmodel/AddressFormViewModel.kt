@@ -113,9 +113,9 @@ class AddressFormViewModel @Inject constructor(
         _state.update { it.copy(isSaving = true) }
         viewModelScope.launch {
             repository.save(current.form, addressId)
-                .onSuccess {
+                .onSuccess { savedId ->
                     _state.update { it.copy(isSaving = false) }
-                    _effects.send(AddressFormEffect.Saved)
+                    _effects.send(AddressFormEffect.Saved(savedId))
                 }
                 .onFailure { error ->
                     _state.update { it.copy(isSaving = false) }

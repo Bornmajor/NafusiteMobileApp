@@ -53,11 +53,14 @@ class AddressRepositoryImpl @Inject constructor(
             remote.toDomain(id)
         }
 
-    override suspend fun save(input: AddressInput, id: String?): Result<Unit> =
-        write("We couldn't save your address. Please try again.") { ref, existing ->
+    override suspend fun save(input: AddressInput, id: String?): Result<String> {
+        var savedId: String? = null
+        return write("We couldn't save your address. Please try again.") { ref, existing ->
             val newId = ref.push().key ?: throw IllegalStateException("No key for new address")
+            savedId = id ?: newId
             AddressUpdates.forSave(existing, id, newId, input, System.currentTimeMillis())
-        }
+        }.map { checkNotNull(savedId) }
+    }
 
     override suspend fun delete(id: String): Result<Unit> =
         write("We couldn't delete that address. Please try again.") { _, existing ->

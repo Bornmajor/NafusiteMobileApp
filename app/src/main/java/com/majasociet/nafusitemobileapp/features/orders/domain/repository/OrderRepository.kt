@@ -1,5 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.orders.domain.repository
 
+import com.majasociet.nafusitemobileapp.features.orders.domain.model.DeliveryConfig
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.Order
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.OrderDraft
 import kotlinx.coroutines.flow.Flow
@@ -34,8 +35,9 @@ interface OrderRepository {
     suspend fun cancel(orderId: String): Result<Unit>
 
     /**
-     * The flat delivery fee in whole shillings from the store settings, live; 0 when none is set.
-     * The flow fails with a user-facing error if the setting cannot be read.
+     * The delivery fee settings from the store, live: a default fee, optional fees per county and an optional
+     * free-delivery threshold. Missing settings give a fee of 0. The flow fails with a user-facing error if they
+     * cannot be read.
      */
-    fun observeDeliveryFee(): Flow<Int>
+    fun observeDeliveryConfig(): Flow<DeliveryConfig>
 }

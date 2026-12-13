@@ -193,7 +193,7 @@ fun MainBottomTabScreen(
                         navController.navigate(Screen.ProductDetailScreen(product.id))
                     },
                     navigateToCheckout = {
-                        navController.navigate(Screen.CheckoutScreen)
+                        navController.navigate(CheckoutGraph)
                     }
                 )
             }
