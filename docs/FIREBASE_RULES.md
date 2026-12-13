@@ -121,19 +121,59 @@ which is fine for development only: product management belongs to the backend an
           "$productId": {
             ".validate": "newData.val() === true"
           }
+        },
+        "addresses": {
+          "$addressId": {
+            ".validate": "newData.hasChildren(['recipientName', 'phone', 'primary', 'createdAt'])",
+            "label": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "recipientName": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+            },
+            "phone": {
+              ".validate": "newData.isString() && newData.val().matches(/^\\+254[17][0-9]{8}$/)"
+            },
+            "county": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+            },
+            "area": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+            },
+            "additionalInfo": {
+              ".validate": "newData.isString() && newData.val().length <= 200"
+            },
+            "primary": {
+              ".validate": "newData.isBoolean()"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
         }
       }
     },
     "orders": {
-      ".indexOn": ["userId"],
+      ".indexOn": [
+        "userId"
+      ],
       ".read": "auth != null && query.orderByChild == 'userId' && query.equalTo == auth.uid",
       "$orderId": {
         ".read": "auth != null && data.child('userId').val() === auth.uid",
         ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'PENDING_PAYMENT' && newData.child('payment/status').val() === 'PENDING') || (data.exists() && data.child('userId').val() === auth.uid && data.child('status').val() === 'PENDING_PAYMENT' && newData.child('status').val() === 'CANCELLED' && newData.child('total').val() === data.child('total').val() && newData.child('userId').val() === data.child('userId').val() && newData.child('payment/status').val() === data.child('payment/status').val()))",
         ".validate": "newData.hasChildren(['userId', 'status', 'items', 'subtotal', 'deliveryFee', 'total', 'address', 'payment', 'createdAt', 'updatedAt'])",
-        "subtotal": { ".validate": "newData.isNumber() && newData.val() >= 0" },
-        "deliveryFee": { ".validate": "newData.isNumber() && newData.val() >= 0" },
-        "total": { ".validate": "newData.isNumber() && newData.val() >= 0" }
+        "subtotal": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "deliveryFee": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "total": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        }
       }
     },
     "config": {
