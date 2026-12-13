@@ -99,6 +99,26 @@ sealed class Screen(
     @Serializable
     object UpdateProfileScreen
     /**
+     * Help and support: questions and contact details.
+     */
+    @Serializable
+    object HelpSupportScreen
+    /**
+     * Terms of service.
+     */
+    @Serializable
+    object TermsScreen
+    /**
+     * Privacy policy.
+     */
+    @Serializable
+    object PrivacyPolicyScreen
+    /**
+     * About the app.
+     */
+    @Serializable
+    object AboutScreen
+    /**
      * Checkout step 1: confirm the delivery location.
      */
     @Serializable
