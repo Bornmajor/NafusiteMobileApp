@@ -143,4 +143,22 @@ class CartRepositoryImplTest {
 
         assertEquals("We couldn't update your cart. Please try again.", result.exceptionOrNull()?.message)
     }
+
+    @Test
+    fun `clear removes the whole cart`() = runTest {
+        every { currentUser.currentUserId() } returns "uid1"
+        val task: Task<Void> = mockk()
+        coEvery { task.await() } returns mockk()
+        every { cartRef.removeValue() } returns task
+
+        assertTrue(repository.clear().isSuccess)
+        verify(exactly = 1) { cartRef.removeValue() }
+    }
+
+    @Test
+    fun `clear fails when nobody is signed in`() = runTest {
+        every { currentUser.currentUserId() } returns null
+
+        assertTrue(repository.clear().exceptionOrNull() is NotSignedInException)
+    }
 }

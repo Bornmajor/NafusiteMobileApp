@@ -10,6 +10,8 @@ import com.majasociet.nafusitemobileapp.features.wishlist.data.repository.Wishli
 import com.majasociet.nafusitemobileapp.features.wishlist.domain.repository.WishlistRepository
 import com.majasociet.nafusitemobileapp.features.addresses.data.repository.AddressRepositoryImpl
 import com.majasociet.nafusitemobileapp.features.addresses.domain.repository.AddressRepository
+import com.majasociet.nafusitemobileapp.features.orders.data.repository.OrderRepositoryImpl
+import com.majasociet.nafusitemobileapp.features.orders.domain.repository.OrderRepository
 import dagger.Binds
 import dagger.Module
 import com.majasociet.nafusitemobileapp.features.cart.data.repository.CartRepositoryImpl
@@ -64,4 +66,11 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindAddressRepository(impl: AddressRepositoryImpl): AddressRepository
+
+    /**
+     * Binds [OrderRepositoryImpl] as the [OrderRepository] implementation.
+     */
+    @Binds
+    @Singleton
+    abstract fun bindOrderRepository(impl: OrderRepositoryImpl): OrderRepository
 }

@@ -39,6 +39,13 @@ fun NavGraphBuilder.profileGraph(
                 navigateAddresses = {
                     navController.navigate(Screen.AddressListScreen)
                 },
+                navigateOrders = {
+                    navController.navigate(Screen.OrdersScreen) {
+                        popUpTo(navController.graph.startDestinationId) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
                 logout = {
                     authViewModel.logoutUser()
                 },

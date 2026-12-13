@@ -50,6 +50,7 @@ fun AddressFormScreen(
     }
 
     ProfileScaffold(
+        title = if (state.isEditing) "Edit address" else "New address",
         navigateBack = navigateBack,
         navigateToSearch = navigateToSearch,
         content = {
@@ -95,11 +96,6 @@ fun AddressFormContent(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)
     ) {
-        Text(
-            text = if (state.isEditing) "Edit address" else "New address",
-            style = MaterialTheme.typography.titleLarge
-        )
-
         when {
             state.isLoading -> AppLoaderUI(modifier = Modifier.fillMaxWidth(), message = "Loading address...")
 

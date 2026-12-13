@@ -40,6 +40,7 @@ import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
  * @param email user's email
  * @param onEditProfile called when "Edit profile" is tapped
  * @param onAddresses called when "Delivery addresses" is tapped
+ * @param onOrders called when "My orders" is tapped
  * @param onLogout called when "Logout" is tapped
  */
 @Immutable
@@ -49,6 +50,7 @@ data class ProfileMainScreenContentState(
     val email: String?,
     val onEditProfile: () -> Unit,
     val onAddresses: () -> Unit,
+    val onOrders: () -> Unit,
     val onLogout: () -> Unit
 )
 
@@ -59,6 +61,7 @@ data class ProfileMainScreenContentState(
 fun ProfileMainScreen(
     navigateEditProfile: () -> Unit,
     navigateAddresses: () -> Unit,
+    navigateOrders: () -> Unit,
     logout: () -> Unit,
     profileViewModel: ProfileViewModel,
     navigateBack: () -> Unit,
@@ -73,6 +76,7 @@ fun ProfileMainScreen(
         email = user?.email,
         onEditProfile = navigateEditProfile,
         onAddresses = navigateAddresses,
+        onOrders = navigateOrders,
         onLogout = logout
     )
 
@@ -137,8 +141,8 @@ fun ProfileMainScreenContent(
             ProfileItem(
                 icon = R.drawable.baseline_inventory_2_24,
                 title = "My orders",
-                onClick = comingSoon,
-                action = { CaretIconButton(onClick = comingSoon) }
+                onClick = state.onOrders,
+                action = { CaretIconButton(onClick = state.onOrders) }
             )
             ProfileItem(
                 icon = R.drawable.baseline_notifications_24,

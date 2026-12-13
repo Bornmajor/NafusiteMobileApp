@@ -16,4 +16,7 @@ interface CartRepository {
      * Fails with NotSignedInException when nobody is signed in.
      */
     suspend fun setQuantity(productId: String, quantity: Int): Result<Unit>
+
+    /** Empties the whole cart, for example after an order is placed. */
+    suspend fun clear(): Result<Unit>
 }

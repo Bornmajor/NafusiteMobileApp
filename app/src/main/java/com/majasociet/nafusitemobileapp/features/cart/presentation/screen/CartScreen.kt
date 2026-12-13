@@ -11,19 +11,22 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.majasociet.nafusitemobileapp.R
 import com.majasociet.nafusitemobileapp.features.cart.domain.model.CartLine
 import com.majasociet.nafusitemobileapp.features.cart.domain.model.MAX_CART_QUANTITY
 import com.majasociet.nafusitemobileapp.features.cart.presentation.viewmodel.CartState
@@ -46,6 +49,7 @@ fun CartScreen(
     navigateToSearch: () -> Unit,
     navigateToProfile: () -> Unit,
     navigateToProduct: (Product) -> Unit,
+    navigateToCheckout: () -> Unit,
     viewModel: CartViewModel = hiltViewModel(),
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle().value
@@ -62,7 +66,8 @@ fun CartScreen(
                 onRetry = viewModel::retry,
                 onSelectProduct = navigateToProduct,
                 onChangeQuantity = viewModel::changeQuantity,
-                onRemove = viewModel::remove
+                onRemove = viewModel::remove,
+                onCheckout = navigateToCheckout
             )
         }
     )
@@ -76,6 +81,7 @@ fun CartScreen(
  * @param onSelectProduct called when a line's image is tapped
  * @param onChangeQuantity called with the product id and +1 or -1 from the stepper
  * @param onRemove called with the product id when Remove is tapped
+ * @param onCheckout called when Checkout is tapped
  */
 @Composable
 fun CartContent(
@@ -84,6 +90,7 @@ fun CartContent(
     onSelectProduct: (Product) -> Unit,
     onChangeQuantity: (productId: String, delta: Int) -> Unit,
     onRemove: (productId: String) -> Unit,
+    onCheckout: () -> Unit,
 ) {
     when {
         state.isLoading -> AppLoaderUI(
@@ -129,7 +136,7 @@ fun CartContent(
                 }
             }
             HorizontalDivider()
-            CartSummary(state = state)
+            CartSummary(state = state, onCheckout = onCheckout)
         }
     }
 }
@@ -140,7 +147,7 @@ fun CartContent(
  * @param line product and quantity to show
  * @param onClick called when the image is tapped
  * @param onChangeQuantity called with +1 or -1
- * @param onRemove called when Remove is tapped
+ * @param onRemove called when the delete icon is tapped
  */
 @Composable
 private fun CartLineRow(
@@ -177,7 +184,12 @@ private fun CartLineRow(
                     onClick = { onChangeQuantity(1) },
                     enabled = line.quantity < MAX_CART_QUANTITY
                 ) { Text("+") }
-                TextButton(onClick = onRemove) { Text("Remove") }
+                IconButton(onClick = onRemove) {
+                    Icon(
+                        painter = painterResource(R.drawable.baseline_delete_24),
+                        contentDescription = "Remove ${line.product.name} from cart"
+                    )
+                }
             }
         }
     }
@@ -189,7 +201,7 @@ private fun CartLineRow(
  * @param state cart state providing the total and item count
  */
 @Composable
-private fun CartSummary(state: CartState) {
+private fun CartSummary(state: CartState, onCheckout: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(AppTheme.spacing.medium),
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)
@@ -208,11 +220,9 @@ private fun CartSummary(state: CartState) {
                 color = MaterialTheme.colorScheme.primary
             )
         }
-        // Disabled until checkout exists
         AppButton(
-            text = "Checkout (coming soon)",
-            onClick = {},
-            disabled = true,
+            text = "Checkout",
+            onClick = onCheckout,
             modifier = Modifier.fillMaxWidth()
         )
     }

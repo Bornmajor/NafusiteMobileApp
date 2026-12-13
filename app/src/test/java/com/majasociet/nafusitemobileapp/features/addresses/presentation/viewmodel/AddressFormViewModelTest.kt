@@ -6,6 +6,12 @@ import com.majasociet.nafusitemobileapp.features.addresses.domain.repository.Add
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.Address
 import com.majasociet.nafusitemobileapp.features.orders.domain.validation.AddressError
 import com.majasociet.nafusitemobileapp.features.orders.domain.validation.AddressInput
+import com.majasociet.nafusitemobileapp.features.profile.domain.model.User
+import com.majasociet.nafusitemobileapp.features.profile.domain.repository.ProfileRepository
+import com.majasociet.nafusitemobileapp.shared.auth.Session
+import com.majasociet.nafusitemobileapp.shared.auth.SessionProvider
+import io.mockk.every
+import kotlinx.coroutines.flow.MutableStateFlow
 import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -28,18 +34,24 @@ import org.junit.Test
 class AddressFormViewModelTest {
 
     private val repository: AddressRepository = mockk()
+    private val profileRepository: ProfileRepository = mockk()
+    private val session = MutableStateFlow<Session>(Session.SignedIn("u1"))
+    private val sessionProvider: SessionProvider = mockk { every { this@mockk.session } returns this@AddressFormViewModelTest.session }
 
     private val valid = AddressInput("Home", "Amina", "0712345678", "Nairobi", "Moi Avenue")
     private val saved = Address("a1", "Work", "Brian", "+254722000111", "Thika", "Main Road", isDefault = true)
 
     @Before
-    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+    fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        coEvery { profileRepository.getUserProfile(any()) } returns Result.success(User(id = "u1", firstName = "Amina", lastName = "Otieno"))
+    }
 
     @After
     fun tearDown() = Dispatchers.resetMain()
 
     private fun viewModel(id: String? = null, extra: Map<String, Any?> = emptyMap()) =
-        AddressFormViewModel(repository, SavedStateHandle(mapOf<String, Any?>("addressId" to id) + extra))
+        AddressFormViewModel(repository, profileRepository, sessionProvider, SavedStateHandle(mapOf<String, Any?>("addressId" to id) + extra))
 
     private fun AddressFormViewModel.fill(input: AddressInput = valid) {
         onLabelChange(input.label)
@@ -50,17 +62,18 @@ class AddressFormViewModelTest {
     }
 
     @Test
-    fun `new form starts empty and shows no errors`() {
+    fun `new form starts with the customer name and shows no errors`() {
         val state = viewModel().state.value
 
         assertFalse(state.isEditing)
-        assertEquals(AddressInput(), state.form)
+        assertEquals(AddressInput(recipientName = "Amina Otieno"), state.form)
         assertTrue(state.visibleErrors.isEmpty())
     }
 
     @Test
     fun `saving an invalid form shows every error and sends nothing`() {
         val vm = viewModel()
+        vm.onRecipientNameChange("")
 
         vm.save()
 
@@ -148,11 +161,41 @@ class AddressFormViewModelTest {
     @Test
     fun `typing is written to saved state`() {
         val handle = SavedStateHandle()
-        val vm = AddressFormViewModel(repository, handle)
+        val vm = AddressFormViewModel(repository, profileRepository, sessionProvider, handle)
 
         vm.onTownChange("Nakuru")
 
         assertEquals("Nakuru", handle.get<String>("town"))
         assertNotNull(vm.state.value)
+    }
+
+    @Test
+    fun `a failed profile load leaves the name empty`() {
+        coEvery { profileRepository.getUserProfile(any()) } returns Result.failure(UserFacingException("No connection"))
+
+        assertEquals("", viewModel().state.value.form.recipientName)
+    }
+
+    @Test
+    fun `signed out leaves the name empty and does not load the profile`() {
+        session.value = Session.SignedOut
+
+        assertEquals("", viewModel().state.value.form.recipientName)
+        coVerify(exactly = 0) { profileRepository.getUserProfile(any()) }
+    }
+
+    @Test
+    fun `a name already typed or restored is not replaced`() {
+        val vm = viewModel(extra = mapOf("recipientName" to "Brian"))
+
+        assertEquals("Brian", vm.state.value.form.recipientName)
+        coVerify(exactly = 0) { profileRepository.getUserProfile(any()) }
+    }
+
+    @Test
+    fun `editing does not prefill the customer name`() {
+        coEvery { repository.getAddress("a1") } returns Result.success(saved)
+
+        assertEquals("Brian", viewModel("a1").state.value.form.recipientName)
     }
 }

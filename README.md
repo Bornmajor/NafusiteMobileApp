@@ -15,8 +15,8 @@
 </div>
 
 Nafusite lets customers browse a catalog of necklaces, bracelets, earrings, watches and bags, save favourites,
-and build a cart. It is under active development: the shopping experience up to the cart works today, while
-checkout, orders and M-PESA payments are planned.
+and build a cart. It is under active development: the shopping experience works today up to placing an order (cart,
+delivery addresses, checkout and order history), while payments are planned.
 
 ## 📱 Screenshots
 

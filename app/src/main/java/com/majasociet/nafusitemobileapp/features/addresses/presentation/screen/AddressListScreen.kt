@@ -51,6 +51,7 @@ fun AddressListScreen(
     ToastEffects(viewModel.effects) { (it as? AddressesEffect.ShowMessage)?.text }
 
     ProfileScaffold(
+        title = "Delivery addresses",
         navigateBack = navigateBack,
         navigateToSearch = navigateToSearch,
         content = {
@@ -102,8 +103,6 @@ fun AddressListContent(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium)
     ) {
-        Text(text = "Delivery addresses", style = MaterialTheme.typography.titleLarge)
-
         when {
             state.isLoading -> AppLoaderUI(
                 modifier = Modifier.fillMaxWidth().padding(AppTheme.spacing.large),
