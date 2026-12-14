@@ -59,7 +59,10 @@ If your existing rules already grant access to `users/$uid` (for profile data), 
 
 Orders live at the top level, not under the user, so they need their own block next to `users`. A customer
 can create an order for themselves as pending payment, read only their own orders, and cancel while it is
-still pending. Nothing else can be changed from the app. The list of a customer's orders is a query on
+still pending. Once an order is delivered or cancelled the customer can delete it, which only sets `archivedAt` (the
+time): the order stays in the database for your records and the app hides it. A customer cannot delete an order that
+is still in progress, cannot change anything else, and cannot remove `archivedAt` again; to bring an order back, delete
+that field in the console. Nothing else can be changed from the app. The list of a customer's orders is a query on
 `userId`, so the rules allow a read of `orders` only for that exact query, and `.indexOn` keeps it fast.
 
 ```json
@@ -70,11 +73,12 @@ still pending. Nothing else can be changed from the app. The list of a customer'
       ".read": "auth != null && query.orderByChild == 'userId' && query.equalTo == auth.uid",
       "$orderId": {
         ".read": "auth != null && data.child('userId').val() === auth.uid",
-        ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'PENDING_PAYMENT' && newData.child('payment/status').val() === 'PENDING') || (data.exists() && data.child('userId').val() === auth.uid && data.child('status').val() === 'PENDING_PAYMENT' && newData.child('status').val() === 'CANCELLED' && newData.child('total').val() === data.child('total').val() && newData.child('userId').val() === data.child('userId').val() && newData.child('payment/status').val() === data.child('payment/status').val()))",
+        ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'PENDING_PAYMENT' && newData.child('payment/status').val() === 'PENDING') || (data.exists() && data.child('userId').val() === auth.uid && data.child('status').val() === 'PENDING_PAYMENT' && newData.child('status').val() === 'CANCELLED' && newData.child('total').val() === data.child('total').val() && newData.child('userId').val() === data.child('userId').val() && newData.child('payment/status').val() === data.child('payment/status').val()) || (data.exists() && data.child('userId').val() === auth.uid && !data.child('archivedAt').exists() && (data.child('status').val() === 'DELIVERED' || data.child('status').val() === 'CANCELLED') && newData.child('archivedAt').isNumber() && newData.child('status').val() === data.child('status').val() && newData.child('total').val() === data.child('total').val() && newData.child('subtotal').val() === data.child('subtotal').val() && newData.child('deliveryFee').val() === data.child('deliveryFee').val() && newData.child('userId').val() === data.child('userId').val() && newData.child('createdAt').val() === data.child('createdAt').val() && newData.child('payment/status').val() === data.child('payment/status').val()))",
         ".validate": "newData.hasChildren(['userId', 'status', 'items', 'subtotal', 'deliveryFee', 'total', 'address', 'payment', 'createdAt', 'updatedAt'])",
         "subtotal": { ".validate": "newData.isNumber() && newData.val() >= 0" },
         "deliveryFee": { ".validate": "newData.isNumber() && newData.val() >= 0" },
-        "total": { ".validate": "newData.isNumber() && newData.val() >= 0" }
+        "total": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "archivedAt": { ".validate": "newData.isNumber()" }
       }
     },
     "config": {
@@ -105,7 +109,7 @@ confirm payment before real customers use the app.
 
 | Path | Value |
 | --- | --- |
-| `orders/{orderId}` | `{userId, status, items[], subtotal, deliveryFee, total, address{}, payment{}, createdAt, updatedAt}` |
+| `orders/{orderId}` | `{userId, status, items[], subtotal, deliveryFee, total, address{}, payment{}, createdAt, updatedAt, archivedAt}`. `archivedAt` is set only when the customer deletes a finished order |
 | `config/delivery` | `{fee, zones{county-key: fee}, freeOver}`, whole shillings, edited by hand |
 
 ## Complete example
@@ -172,7 +176,7 @@ which is fine for development only: product management belongs to the backend an
       ".read": "auth != null && query.orderByChild == 'userId' && query.equalTo == auth.uid",
       "$orderId": {
         ".read": "auth != null && data.child('userId').val() === auth.uid",
-        ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'PENDING_PAYMENT' && newData.child('payment/status').val() === 'PENDING') || (data.exists() && data.child('userId').val() === auth.uid && data.child('status').val() === 'PENDING_PAYMENT' && newData.child('status').val() === 'CANCELLED' && newData.child('total').val() === data.child('total').val() && newData.child('userId').val() === data.child('userId').val() && newData.child('payment/status').val() === data.child('payment/status').val()))",
+        ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'PENDING_PAYMENT' && newData.child('payment/status').val() === 'PENDING') || (data.exists() && data.child('userId').val() === auth.uid && data.child('status').val() === 'PENDING_PAYMENT' && newData.child('status').val() === 'CANCELLED' && newData.child('total').val() === data.child('total').val() && newData.child('userId').val() === data.child('userId').val() && newData.child('payment/status').val() === data.child('payment/status').val()) || (data.exists() && data.child('userId').val() === auth.uid && !data.child('archivedAt').exists() && (data.child('status').val() === 'DELIVERED' || data.child('status').val() === 'CANCELLED') && newData.child('archivedAt').isNumber() && newData.child('status').val() === data.child('status').val() && newData.child('total').val() === data.child('total').val() && newData.child('subtotal').val() === data.child('subtotal').val() && newData.child('deliveryFee').val() === data.child('deliveryFee').val() && newData.child('userId').val() === data.child('userId').val() && newData.child('createdAt').val() === data.child('createdAt').val() && newData.child('payment/status').val() === data.child('payment/status').val()))",
         ".validate": "newData.hasChildren(['userId', 'status', 'items', 'subtotal', 'deliveryFee', 'total', 'address', 'payment', 'createdAt', 'updatedAt'])",
         "subtotal": {
           ".validate": "newData.isNumber() && newData.val() >= 0"
@@ -182,6 +186,9 @@ which is fine for development only: product management belongs to the backend an
         },
         "total": {
           ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "archivedAt": {
+          ".validate": "newData.isNumber()"
         }
       }
     },

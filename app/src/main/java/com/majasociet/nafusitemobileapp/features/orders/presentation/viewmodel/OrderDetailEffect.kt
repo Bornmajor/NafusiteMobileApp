@@ -8,4 +8,11 @@ sealed interface OrderDetailEffect {
      * @param text friendly text to show
      */
     data class ShowMessage(val text: String) : OrderDetailEffect
+
+    /**
+     * The order was deleted: show the message and leave the screen.
+     *
+     * @param text friendly text to show
+     */
+    data class Deleted(val text: String) : OrderDetailEffect
 }

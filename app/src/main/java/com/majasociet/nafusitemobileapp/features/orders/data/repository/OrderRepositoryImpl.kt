@@ -19,9 +19,12 @@ import com.majasociet.nafusitemobileapp.shared.errors.ErrorKind
 import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
 import com.majasociet.nafusitemobileapp.shared.errors.mapErrors
 import com.majasociet.nafusitemobileapp.shared.errors.safeCall
+import com.majasociet.nafusitemobileapp.shared.firebase.WriteOutcome
+import com.majasociet.nafusitemobileapp.shared.firebase.awaitOrQueue
 import com.majasociet.nafusitemobileapp.shared.firebase.observeSnapshots
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -71,7 +74,7 @@ class OrderRepositoryImpl @Inject constructor(
                     snapshot.children.mapNotNull { child ->
                         val id = child.key ?: return@mapNotNull null
                         child.getValue(OrderRemote::class.java)?.toDomain(id)
-                    }.sortedByDescending { it.createdAt }
+                    }.filterNot { it.isArchived }.sortedByDescending { it.createdAt }
                 }
             }
         }.mapErrors("We couldn't load your orders.")
@@ -93,6 +96,20 @@ class OrderRepositoryImpl @Inject constructor(
                 mapOf("status" to OrderStatus.CANCELLED.name, "updatedAt" to System.currentTimeMillis())
             ).await()
             Unit
+        }
+
+    override suspend fun archive(orderId: String): Result<WriteOutcome> =
+        safeCall("We couldn't delete that order. Please try again.") {
+            val ref = ordersRef().child(orderId)
+            // Answers from the phone's own copy at once when offline; get() could wait on the network
+            val current = ref.observeSnapshots().first().getValue(OrderRemote::class.java)?.toDomain(orderId)
+                ?: throw UserFacingException("That order is no longer available.", ErrorKind.NotFound)
+            when {
+                current.isArchived -> WriteOutcome.SYNCED
+                !current.isDeletableByCustomer -> throw UserFacingException("This order can't be deleted yet.")
+                // Only a marker is written, never the order itself; the rules allow nothing else here
+                else -> ref.child("archivedAt").setValue(System.currentTimeMillis()).awaitOrQueue()
+            }
         }
 
     override fun observeDeliveryConfig(): Flow<DeliveryConfig> =

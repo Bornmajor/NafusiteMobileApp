@@ -24,6 +24,8 @@ data class OrderRemote(
     val payment: PaymentRemote = PaymentRemote(),
     val createdAt: Long = 0,
     val updatedAt: Long = 0,
+    /** Set when the customer deletes the order; the order itself is kept. */
+    val archivedAt: Long? = null,
 )
 
 data class OrderItemRemote(
@@ -63,6 +65,7 @@ fun OrderRemote.toDomain(id: String): Order = Order(
     payment = payment.toDomain(),
     createdAt = createdAt,
     updatedAt = updatedAt,
+    archivedAt = archivedAt,
 )
 
 fun OrderItemRemote.toDomain(): OrderItem = OrderItem(productId, name, imageUrl, unitPrice, quantity)
@@ -91,6 +94,7 @@ fun Order.toRemote(): OrderRemote = OrderRemote(
     payment = PaymentRemote(payment.method.name, payment.status.name, payment.reference),
     createdAt = createdAt,
     updatedAt = updatedAt,
+    archivedAt = archivedAt,
 )
 
 fun Address.toRemote(): AddressRemote = AddressRemote(label, recipientName, phone, county, area, additionalInfo)

@@ -120,7 +120,7 @@ Realtime Database, with the catalog read-only for the app and user data private 
 | `users/{uid}/wishlist/{productId}` | `true` |
 | `users/{uid}/cart/{productId}` | quantity, 1 to 99 |
 | `users/{uid}/addresses/{id}` | delivery address: label, recipientName, phone (+254…), county (one of the 47), area, additionalInfo, `primary` (default flag), createdAt. Older addresses with town and street are still read but need a county before they can be used at checkout |
-| `orders/{orderId}` | order: userId, status, items (name, image and price copied at purchase), subtotal, deliveryFee, total, address copy, payment, timestamps. The customer's list is a query on `userId` |
+| `orders/{orderId}` | order: userId, status, items (name, image and price copied at purchase), subtotal, deliveryFee, total, address copy, payment, timestamps. The customer's list is a query on `userId`. `archivedAt` is set when the customer deletes a finished order: it is hidden from their list but never removed |
 | `config/delivery` | delivery fees in whole shillings, edited by hand in the console: `fee` (default), optional `zones/{county-key}` (fee for one county, e.g. `nairobi`, `trans-nzoia`) and optional `freeOver` (subtotal at or above which delivery is free). Missing settings give a fee of 0 |
 
 Security rules for the per-user paths are in [FIREBASE_RULES.md](FIREBASE_RULES.md).
@@ -199,6 +199,9 @@ add one (it shows at once with the "will sync" message), then reconnect and conf
   in-app Light, Dark or System choice too, `MainActivity` saves the choice with `UiModeManager.setApplicationNightMode`
   (Android 12+, see `ThemeMode.toNightMode()`); the system remembers it for the next launch. On older versions the
   splash follows the phone. The status bar icons on the light splash cannot be changed from the theme on every phone.
+- **Orders are never deleted.** "Delete order" in the app only sets `archivedAt` on a delivered or cancelled order and
+  hides it from that customer. Orders are financial records, needed for refunds, disputes and accounts, and the rules
+  allow nothing else to change. Restoring one is done by hand in the console.
 - **Feature-first packages** keep related code together and make it cheap to delete or extract a feature.
 - **Repository interfaces in `domain`** let ViewModels be tested with mocks and keep the UI independent of
   Firebase.

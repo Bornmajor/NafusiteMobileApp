@@ -22,6 +22,8 @@ data class Order(
     val payment: Payment,
     val createdAt: Long,
     val updatedAt: Long,
+    /** When the customer deleted the order, or null. The shop keeps archived orders; they are only hidden. */
+    val archivedAt: Long? = null,
 ) {
     val subtotal: Int get() = items.sumOf { it.lineTotal }
     val total: Int get() = subtotal + deliveryFee
@@ -30,4 +32,13 @@ data class Order(
     val isCancellableByCustomer: Boolean get() = status == OrderStatus.PENDING_PAYMENT
 
     val isFinal: Boolean get() = status.isFinal
+
+    /** True once the customer has deleted the order from their list. */
+    val isArchived: Boolean get() = archivedAt != null
+
+    /**
+     * A customer may delete (archive) only a finished order, delivered or cancelled, and only once. Orders still in
+     * progress stay visible so they cannot be lost track of; an unpaid order is cancelled first.
+     */
+    val isDeletableByCustomer: Boolean get() = status.isFinal && !isArchived
 }

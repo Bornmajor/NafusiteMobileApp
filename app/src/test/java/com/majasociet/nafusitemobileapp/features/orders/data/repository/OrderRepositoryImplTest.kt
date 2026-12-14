@@ -5,6 +5,7 @@ import com.google.android.gms.tasks.Task
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.Query
 import com.google.firebase.database.ValueEventListener
 import com.majasociet.nafusitemobileapp.features.orders.data.model.OrderRemote
 import com.majasociet.nafusitemobileapp.features.orders.data.model.toRemote
@@ -15,6 +16,9 @@ import com.majasociet.nafusitemobileapp.features.orders.domain.model.sampleAddre
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.sampleOrder
 import com.majasociet.nafusitemobileapp.shared.auth.CurrentUserProvider
 import com.majasociet.nafusitemobileapp.shared.auth.NotSignedInException
+import com.majasociet.nafusitemobileapp.shared.errors.ErrorKind
+import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
+import com.majasociet.nafusitemobileapp.shared.firebase.WriteOutcome
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -22,6 +26,7 @@ import io.mockk.mockkStatic
 import io.mockk.slot
 import io.mockk.unmockkStatic
 import io.mockk.verify
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.test.runTest
@@ -160,4 +165,108 @@ class OrderRepositoryImplTest {
             cancelAndIgnoreRemainingEvents()
         }
     }
+
+    private fun stubOrder(remote: OrderRemote?) {
+        val snapshot = snapshotOf(remote)
+        // The first value of the listener is what the repository reads, as it comes from the phone's own copy
+        every { order.addValueEventListener(any<ValueEventListener>()) } answers {
+            firstArg<ValueEventListener>().onDataChange(snapshot)
+            firstArg()
+        }
+        every { order.removeEventListener(any<ValueEventListener>()) } returns Unit
+    }
+
+    private fun stubArchiveWrite(task: Task<Void>): io.mockk.CapturingSlot<Any> {
+        val archivedAt: DatabaseReference = mockk()
+        val written = slot<Any>()
+        every { order.child("archivedAt") } returns archivedAt
+        every { archivedAt.setValue(capture(written)) } returns task
+        return written
+    }
+
+    @Test
+    fun `archive marks a delivered order with the time and writes nothing else`() = runTest {
+        stubOrder(sampleOrder(OrderStatus.DELIVERED).toRemote())
+        val written = stubArchiveWrite(taskOf(mockk<Void>()))
+
+        val result = repository.archive("o1")
+
+        assertEquals(WriteOutcome.SYNCED, result.getOrThrow())
+        assertTrue(written.captured is Long)
+    }
+
+    @Test
+    fun `archive also works for a cancelled order`() = runTest {
+        stubOrder(sampleOrder(OrderStatus.CANCELLED).toRemote())
+        stubArchiveWrite(taskOf(mockk<Void>()))
+
+        assertTrue(repository.archive("o1").isSuccess)
+    }
+
+    @Test
+    fun `archive is refused while the order is still in progress`() = runTest {
+        listOf(OrderStatus.PENDING_PAYMENT, OrderStatus.PAID, OrderStatus.CONFIRMED, OrderStatus.OUT_FOR_DELIVERY).forEach { status ->
+            stubOrder(sampleOrder(status).toRemote())
+
+            val result = repository.archive("o1")
+
+            assertEquals(status.name, "This order can't be deleted yet.", result.exceptionOrNull()?.message)
+        }
+        verify(exactly = 0) { order.child("archivedAt") }
+    }
+
+    @Test
+    fun `archive of an order that is already deleted succeeds without writing again`() = runTest {
+        stubOrder(sampleOrder(OrderStatus.DELIVERED).toRemote().copy(archivedAt = 5L))
+
+        assertEquals(WriteOutcome.SYNCED, repository.archive("o1").getOrThrow())
+        verify(exactly = 0) { order.child("archivedAt") }
+    }
+
+    @Test
+    fun `archive of a missing order fails as not found`() = runTest {
+        stubOrder(null)
+
+        val error = repository.archive("o1").exceptionOrNull() as UserFacingException
+
+        assertEquals(ErrorKind.NotFound, error.kind)
+    }
+
+    @Test
+    fun `archive the server never confirms is reported as queued, not hung`() = runTest {
+        stubOrder(sampleOrder(OrderStatus.DELIVERED).toRemote())
+        val task: Task<Void> = mockk()
+        coEvery { task.await() } coAnswers { awaitCancellation() }
+        stubArchiveWrite(task)
+
+        assertEquals(WriteOutcome.QUEUED, repository.archive("o1").getOrThrow())
+    }
+
+    @Test
+    fun `observeOrders hides deleted orders and lists the rest newest first`() = runTest {
+        every { currentUser.observeUserId() } returns flowOf("uid1")
+        val byUser: Query = mockk()
+        val mine: Query = mockk()
+        every { orders.orderByChild("userId") } returns byUser
+        every { byUser.equalTo("uid1") } returns mine
+        fun child(id: String, remote: OrderRemote): DataSnapshot = mockk {
+            every { key } returns id
+            every { getValue(OrderRemote::class.java) } returns remote
+        }
+        val old = sampleOrder(OrderStatus.DELIVERED).toRemote().copy(createdAt = 100)
+        val deleted = sampleOrder(OrderStatus.DELIVERED).toRemote().copy(createdAt = 300, archivedAt = 5L)
+        val recent = sampleOrder(OrderStatus.PAID).toRemote().copy(createdAt = 200)
+        val snapshot: DataSnapshot = mockk { every { children } returns listOf(child("a", old), child("b", deleted), child("c", recent)) }
+        every { mine.addValueEventListener(any<ValueEventListener>()) } answers {
+            firstArg<ValueEventListener>().onDataChange(snapshot)
+            firstArg()
+        }
+        every { mine.removeEventListener(any<ValueEventListener>()) } returns Unit
+
+        repository.observeOrders().test {
+            assertEquals(listOf("c", "a"), awaitItem().map { it.id })
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
 }
