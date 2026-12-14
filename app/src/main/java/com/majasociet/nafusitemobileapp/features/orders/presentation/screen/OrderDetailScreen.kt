@@ -45,7 +45,7 @@ import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 
 /**
  * One order: status, items, address, totals and payment. The status updates live. While the order is
- * unpaid it can be cancelled.
+ * unpaid it can be cancelled, and once it is finished it can be deleted, which only hides it.
  *
  * @param navigateBack called when the back button is tapped
  * @param navigateToSearch called when the search button is tapped
@@ -62,6 +62,10 @@ fun OrderDetailScreen(
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             is OrderDetailEffect.ShowMessage -> ToastUtils.show(context, effect.text)
+            is OrderDetailEffect.Deleted -> {
+                ToastUtils.show(context, effect.text)
+                navigateBack()
+            }
         }
     }
 
@@ -75,6 +79,8 @@ fun OrderDetailScreen(
                 onRetry = viewModel::retry,
                 onConfirmCancel = viewModel::onCancelConfirmed,
                 onDismissCancel = viewModel::onCancelDismissed,
+                onConfirmDelete = viewModel::onDeleteConfirmed,
+                onDismissDelete = viewModel::onDeleteDismissed,
             )
         },
         bottomAction = {
@@ -93,6 +99,14 @@ fun OrderDetailScreen(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = viewModel::onCancelRequested
                 )
+            } else if (state.showDelete) {
+                AppButton(
+                    text = "Delete order",
+                    isOutlined = true,
+                    disabled = !state.canDelete,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = viewModel::onDeleteRequested
+                )
             }
         }
     )
@@ -105,6 +119,8 @@ fun OrderDetailScreen(
  * @param onRetry called when "Try again" is tapped after a failed load
  * @param onConfirmCancel called when cancelling is confirmed in the dialog
  * @param onDismissCancel called when the dialog is dismissed
+ * @param onConfirmDelete called when deleting is confirmed in the dialog
+ * @param onDismissDelete called when the delete dialog is dismissed
  */
 @Composable
 fun OrderDetailContent(
@@ -112,6 +128,8 @@ fun OrderDetailContent(
     onRetry: () -> Unit,
     onConfirmCancel: () -> Unit,
     onDismissCancel: () -> Unit,
+    onConfirmDelete: () -> Unit = {},
+    onDismissDelete: () -> Unit = {},
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -216,6 +234,16 @@ fun OrderDetailContent(
             text = { Text("The order will be cancelled. You can place a new one from your cart.") },
             confirmButton = { TextButton(onClick = onConfirmCancel) { Text("Cancel order") } },
             dismissButton = { TextButton(onClick = onDismissCancel) { Text("Keep order") } }
+        )
+    }
+
+    if (state.showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = onDismissDelete,
+            title = { Text("Delete this order?") },
+            text = { Text("It will be removed from your orders. We keep a record of it, so we can still help you with it.") },
+            confirmButton = { TextButton(onClick = onConfirmDelete) { Text("Delete") } },
+            dismissButton = { TextButton(onClick = onDismissDelete) { Text("Keep") } }
         )
     }
 }

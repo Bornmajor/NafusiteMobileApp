@@ -17,7 +17,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** Shows one order live and lets the customer cancel it while it is unpaid. The id comes from the navigation argument "orderId". */
+/**
+ * Shows one order live, lets the customer cancel it while it is unpaid and delete it once it is finished. Deleting only
+ * hides the order, the shop keeps it. The id comes from the navigation argument "orderId".
+ */
 @HiltViewModel
 class OrderDetailViewModel @Inject constructor(
     private val repository: OrderRepository,
@@ -62,6 +65,24 @@ class OrderDetailViewModel @Inject constructor(
                 .onSuccess { _effects.send(OrderDetailEffect.ShowMessage("Order cancelled")) }
                 .onFailure { _effects.send(OrderDetailEffect.ShowMessage(it.userMessage)) }
             _state.update { it.copy(isCancelling = false) }
+        }
+    }
+
+    /** Asks the customer to confirm deleting. */
+    fun onDeleteRequested() = _state.update { it.copy(showDeleteConfirm = true) }
+
+    /** The customer backed out of deleting. */
+    fun onDeleteDismissed() = _state.update { it.copy(showDeleteConfirm = false) }
+
+    /** The customer confirmed: archives the order and leaves the screen. */
+    fun onDeleteConfirmed() {
+        if (!_state.value.canDelete) return
+        _state.update { it.copy(showDeleteConfirm = false, isDeleting = true) }
+        viewModelScope.launch {
+            repository.archive(orderId)
+                .onSuccess { _effects.send(OrderDetailEffect.Deleted(orderDeletedMessage(it))) }
+                .onFailure { _effects.send(OrderDetailEffect.ShowMessage(it.userMessage)) }
+            _state.update { it.copy(isDeleting = false) }
         }
     }
 

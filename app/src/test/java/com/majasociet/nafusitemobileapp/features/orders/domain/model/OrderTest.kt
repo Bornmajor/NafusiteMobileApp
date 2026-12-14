@@ -49,4 +49,24 @@ class OrderTest {
         assertTrue(sampleOrder(OrderStatus.DELIVERED).isFinal)
         assertFalse(sampleOrder(OrderStatus.PAID).isFinal)
     }
+
+    @Test
+    fun `only a finished order that is not deleted yet can be deleted`() {
+        assertTrue(sampleOrder(OrderStatus.DELIVERED).isDeletableByCustomer)
+        assertTrue(sampleOrder(OrderStatus.CANCELLED).isDeletableByCustomer)
+        listOf(
+            OrderStatus.PENDING_PAYMENT, OrderStatus.PAID, OrderStatus.CONFIRMED,
+            OrderStatus.OUT_FOR_DELIVERY, OrderStatus.UNKNOWN
+        ).forEach { assertFalse(it.name, sampleOrder(it).isDeletableByCustomer) }
+    }
+
+    @Test
+    fun `a deleted order is archived and cannot be deleted again`() {
+        val deleted = sampleOrder(OrderStatus.DELIVERED).copy(archivedAt = 5L)
+
+        assertTrue(deleted.isArchived)
+        assertFalse(deleted.isDeletableByCustomer)
+        assertFalse(sampleOrder(OrderStatus.DELIVERED).isArchived)
+    }
+
 }

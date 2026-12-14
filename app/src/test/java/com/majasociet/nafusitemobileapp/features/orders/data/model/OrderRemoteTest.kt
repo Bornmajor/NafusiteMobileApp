@@ -49,4 +49,14 @@ class OrderRemoteTest {
         assertEquals("Nairobi", address.area)
         assertEquals("Moi Avenue", address.additionalInfo)
     }
+
+    @Test
+    fun `the deleted marker survives a round trip and is absent otherwise`() {
+        val deleted = sampleOrder(OrderStatus.DELIVERED).copy(archivedAt = 9L)
+
+        assertEquals(9L, deleted.toRemote().archivedAt)
+        assertEquals(9L, deleted.toRemote().toDomain("o1").archivedAt)
+        assertEquals(null, sampleOrder().toRemote().archivedAt)
+    }
+
 }

@@ -39,7 +39,9 @@ Ideas and removed features to bring back later. Items are roughly in the order w
    - Profile photo upload: use an unsigned Cloudinary preset, remove the API key and secret from the app, and save the
      profile even when the photo fails (postponed)
    - Language (Kiswahili) postponed until texts move to `strings.xml`
-5. Google Pay in test mode: `PaymentRepository`, pay for a pending order
+5. Delete order for customers: swipe a finished order card or use Delete on the detail screen; it archives the order
+   with `archivedAt` and keeps the record (done, `feat/archive-orders`)
+6. Google Pay in test mode: `PaymentRepository`, pay for a pending order
 
 Backend (separate Node.js project, later): server-side price checks and charging, stock, admin product and order
 management, Cloudinary upload signing. Until then orders use temporary Firebase-direct code that must not ship to

@@ -8,6 +8,7 @@ import com.majasociet.nafusitemobileapp.features.orders.domain.model.OrderStatus
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.sampleOrder
 import com.majasociet.nafusitemobileapp.features.orders.domain.repository.OrderRepository
 import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
+import com.majasociet.nafusitemobileapp.shared.firebase.WriteOutcome
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -70,6 +71,82 @@ class OrdersViewModelsTest {
 
         assertNull(vm.state.value.error)
         assertEquals(1, vm.state.value.orders.size)
+    }
+
+    @Test
+    fun `swiping a finished order asks first and deletes nothing yet`() {
+        every { repository.observeOrders() } returns MutableStateFlow(emptyList())
+        val vm = OrdersViewModel(repository)
+        val delivered = sampleOrder(OrderStatus.DELIVERED)
+
+        vm.onDeleteRequested(delivered)
+
+        assertEquals(delivered, vm.state.value.pendingDelete)
+        coVerify(exactly = 0) { repository.archive(any()) }
+    }
+
+    @Test
+    fun `an order still in progress cannot be swiped to delete`() {
+        every { repository.observeOrders() } returns MutableStateFlow(emptyList())
+        val vm = OrdersViewModel(repository)
+
+        OrderStatus.entries.filter { !it.isFinal }.forEach { vm.onDeleteRequested(sampleOrder(it)) }
+
+        assertNull(vm.state.value.pendingDelete)
+    }
+
+    @Test
+    fun `confirming archives the order and says it was deleted`() = runTest {
+        every { repository.observeOrders() } returns MutableStateFlow(emptyList())
+        coEvery { repository.archive("o1") } returns Result.success(WriteOutcome.SYNCED)
+        val vm = OrdersViewModel(repository)
+        vm.onDeleteRequested(sampleOrder(OrderStatus.CANCELLED))
+
+        vm.effects.test {
+            vm.onDeleteConfirmed()
+            assertEquals(OrdersEffect.ShowMessage("Order deleted"), awaitItem())
+        }
+        assertNull(vm.state.value.pendingDelete)
+        coVerify { repository.archive("o1") }
+    }
+
+    @Test
+    fun `a delete saved only on the phone says it will sync`() = runTest {
+        every { repository.observeOrders() } returns MutableStateFlow(emptyList())
+        coEvery { repository.archive("o1") } returns Result.success(WriteOutcome.QUEUED)
+        val vm = OrdersViewModel(repository)
+        vm.onDeleteRequested(sampleOrder(OrderStatus.DELIVERED))
+
+        vm.effects.test {
+            vm.onDeleteConfirmed()
+            assertEquals(OrdersEffect.ShowMessage("Order deleted. It will sync when you're back online."), awaitItem())
+        }
+    }
+
+    @Test
+    fun `backing out of the dialog deletes nothing`() {
+        every { repository.observeOrders() } returns MutableStateFlow(emptyList())
+        val vm = OrdersViewModel(repository)
+        vm.onDeleteRequested(sampleOrder(OrderStatus.DELIVERED))
+
+        vm.onDeleteDismissed()
+        vm.onDeleteConfirmed()
+
+        assertNull(vm.state.value.pendingDelete)
+        coVerify(exactly = 0) { repository.archive(any()) }
+    }
+
+    @Test
+    fun `a failed delete shows its message`() = runTest {
+        every { repository.observeOrders() } returns MutableStateFlow(emptyList())
+        coEvery { repository.archive("o1") } returns Result.failure(UserFacingException("Can't delete"))
+        val vm = OrdersViewModel(repository)
+        vm.onDeleteRequested(sampleOrder(OrderStatus.DELIVERED))
+
+        vm.effects.test {
+            vm.onDeleteConfirmed()
+            assertEquals(OrdersEffect.ShowMessage("Can't delete"), awaitItem())
+        }
     }
 
     // Order detail
@@ -157,4 +234,81 @@ class OrdersViewModelsTest {
         vm.onCancelConfirmed()
         coVerify(exactly = 0) { repository.cancel(any()) }
     }
+
+    @Test
+    fun `delete is offered for a finished order, cancel for an unpaid one, and neither in between`() {
+        val delivered = detail(MutableStateFlow(sampleOrder(OrderStatus.DELIVERED))).state.value
+        assertTrue(delivered.showDelete)
+        assertFalse(delivered.showCancel)
+
+        val unpaid = detail(MutableStateFlow(sampleOrder(OrderStatus.PENDING_PAYMENT))).state.value
+        assertTrue(unpaid.showCancel)
+        assertFalse(unpaid.showDelete)
+
+        val paid = detail(MutableStateFlow(sampleOrder(OrderStatus.PAID))).state.value
+        assertFalse(paid.showCancel)
+        assertFalse(paid.showDelete)
+    }
+
+    @Test
+    fun `delete asks first, then archives and leaves the screen`() = runTest {
+        coEvery { repository.archive("o1") } returns Result.success(WriteOutcome.SYNCED)
+        val vm = detail(MutableStateFlow(sampleOrder(OrderStatus.DELIVERED)))
+
+        vm.onDeleteRequested()
+        assertTrue(vm.state.value.showDeleteConfirm)
+        coVerify(exactly = 0) { repository.archive(any()) }
+
+        vm.effects.test {
+            vm.onDeleteConfirmed()
+            assertEquals(OrderDetailEffect.Deleted("Order deleted"), awaitItem())
+        }
+        assertFalse(vm.state.value.showDeleteConfirm)
+        assertFalse(vm.state.value.isDeleting)
+    }
+
+    @Test
+    fun `dismissing the delete dialog deletes nothing`() {
+        val vm = detail(MutableStateFlow(sampleOrder(OrderStatus.DELIVERED)))
+        vm.onDeleteRequested()
+
+        vm.onDeleteDismissed()
+
+        assertFalse(vm.state.value.showDeleteConfirm)
+        coVerify(exactly = 0) { repository.archive(any()) }
+    }
+
+    @Test
+    fun `a failed delete stays on the screen and shows the message`() = runTest {
+        coEvery { repository.archive("o1") } returns Result.failure(UserFacingException("Can't delete"))
+        val vm = detail(MutableStateFlow(sampleOrder(OrderStatus.DELIVERED)))
+
+        vm.effects.test {
+            vm.onDeleteConfirmed()
+            assertEquals(OrderDetailEffect.ShowMessage("Can't delete"), awaitItem())
+        }
+    }
+
+    @Test
+    fun `an order still in progress cannot be deleted from the view model either`() {
+        val vm = detail(MutableStateFlow(sampleOrder(OrderStatus.PAID)))
+
+        vm.onDeleteConfirmed()
+
+        coVerify(exactly = 0) { repository.archive(any()) }
+    }
+
+    @Test
+    fun `deleting works while offline and says it will sync`() = runTest {
+        coEvery { repository.archive("o1") } returns Result.success(WriteOutcome.QUEUED)
+        val vm = detail(MutableStateFlow(sampleOrder(OrderStatus.DELIVERED)))
+        online.value = false
+        assertTrue(vm.state.value.canDelete)
+
+        vm.effects.test {
+            vm.onDeleteConfirmed()
+            assertEquals(OrderDetailEffect.Deleted("Order deleted. It will sync when you're back online."), awaitItem())
+        }
+    }
+
 }
