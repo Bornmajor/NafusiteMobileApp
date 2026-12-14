@@ -99,6 +99,11 @@ sealed class Screen(
     @Serializable
     object UpdateProfileScreen
     /**
+     * The customer's inbox of notifications.
+     */
+    @Serializable
+    object NotificationsScreen
+    /**
      * Help and support: questions and contact details.
      */
     @Serializable

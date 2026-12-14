@@ -108,6 +108,58 @@ confirm payment before real customers use the app.
 | `orders/{orderId}` | `{userId, status, items[], subtotal, deliveryFee, total, address{}, payment{}, createdAt, updatedAt}` |
 | `config/delivery` | `{fee, zones{county-key: fee}, freeOver}`, whole shillings, edited by hand |
 
+## Notifications
+
+The inbox lives at `notifications/{uid}/{id}`, not under `users/{uid}`. Your `users/$uid` rule lets a customer write
+anything below their own node, and a rule cannot take that permission back for a child, so a customer could create
+fake messages for themselves. Here a customer can read their own inbox, mark a message read (only the `read` field
+may change) or delete it, and cannot create one. Messages are created by the shop: you in the console for now, the
+backend (Admin SDK, which ignores these rules) later.
+
+```json
+{
+  "rules": {
+    "notifications": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$notificationId": {
+          ".write": "auth != null && auth.uid === $uid && data.exists() && (!newData.exists() || (newData.child('title').val() === data.child('title').val() && newData.child('body').val() === data.child('body').val() && newData.child('createdAt').val() === data.child('createdAt').val() && newData.child('type').val() === data.child('type').val() && newData.child('orderId').val() === data.child('orderId').val()))",
+          "read": { ".validate": "newData.isBoolean()" }
+        }
+      }
+    }
+  }
+}
+```
+
+Merge the `notifications` block into your rules, or use the "Complete example" below, which already has it.
+Check it in the console's Rules Playground before relying on it: reading as the owner should work, creating a
+message as the owner should be refused, and changing `read` from false to true should work.
+
+| Path | Value |
+| --- | --- |
+| `notifications/{uid}/{id}` | `{title, body, createdAt, read, type, orderId}`. `type` is `order`, `promo` or `info`; `orderId` is optional and opens that order when the message is tapped |
+
+**Adding a message by hand** (until the backend does it): in the console open Realtime Database, then Data, add
+`notifications`, then the customer's uid (Authentication, Users), then a child per message with these fields:
+
+```json
+{
+  "title": "Order shipped",
+  "body": "Your order is on its way and should arrive tomorrow.",
+  "createdAt": 1765700000000,
+  "read": false,
+  "type": "order",
+  "orderId": "PASTE-THE-ORDER-ID"
+}
+```
+
+- `createdAt` is epoch milliseconds. Run `Date.now()` in a browser console to get the current one.
+- The app loads the 50 messages with the highest keys, so a newer message needs a key that sorts after the older
+  ones. Keys made with the console's + button (or by the backend) already do. If you type keys yourself, use
+  `n001`, `n002` and so on.
+- The message appears on the phone straight away, because the screen listens live.
+
 ## Complete example
 
 All the blocks above together with the catalog rules, ready to paste as the whole rules file. Remember to click
@@ -188,6 +240,15 @@ which is fine for development only: product management belongs to the backend an
     "config": {
       ".read": "auth != null",
       ".write": false
+    },
+    "notifications": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$notificationId": {
+          ".write": "auth != null && auth.uid === $uid && data.exists() && (!newData.exists() || (newData.child('title').val() === data.child('title').val() && newData.child('body').val() === data.child('body').val() && newData.child('createdAt').val() === data.child('createdAt').val() && newData.child('type').val() === data.child('type').val() && newData.child('orderId').val() === data.child('orderId').val()))",
+          "read": { ".validate": "newData.isBoolean()" }
+        }
+      }
     },
     "categories": {
       ".read": true,

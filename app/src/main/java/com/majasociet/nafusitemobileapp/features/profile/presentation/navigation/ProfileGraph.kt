@@ -7,6 +7,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.navigation
 import com.majasociet.nafusitemobileapp.features.legal.presentation.content.LegalContent
 import com.majasociet.nafusitemobileapp.features.legal.presentation.screen.LegalDocumentScreen
+import com.majasociet.nafusitemobileapp.features.notifications.presentation.screen.NotificationsScreen
 import com.majasociet.nafusitemobileapp.features.profile.presentation.screen.ProfileMainScreen
 import com.majasociet.nafusitemobileapp.features.support.presentation.screen.AboutScreen
 import com.majasociet.nafusitemobileapp.features.support.presentation.screen.HelpSupportScreen
@@ -50,6 +51,7 @@ fun NavGraphBuilder.profileGraph(
                         restoreState = true
                     }
                 },
+                navigateNotifications = { navController.navigate(Screen.NotificationsScreen) },
                 navigateHelp = { navController.navigate(Screen.HelpSupportScreen) },
                 navigateTerms = { navController.navigate(Screen.TermsScreen) },
                 navigatePrivacy = { navController.navigate(Screen.PrivacyPolicyScreen) },
@@ -64,6 +66,13 @@ fun NavGraphBuilder.profileGraph(
                 navigateToSearch = {
                     navController.navigate(Screen.SearchScreen)
                 }
+            )
+        }
+        composable<Screen.NotificationsScreen> {
+            NotificationsScreen(
+                navigateBack = { navController.popBackStack() },
+                navigateToSearch = { navController.navigate(Screen.SearchScreen) },
+                navigateToOrder = { orderId -> navController.navigate(Screen.OrderDetailScreen(orderId)) }
             )
         }
         composable<Screen.HelpSupportScreen> {

@@ -46,6 +46,7 @@ delivery addresses, checkout and order history), while payments are planned.
 - **Product detail:** large image, price, description, quantity stepper and add to cart.
 - **Wishlist:** tap the heart anywhere to save a product, per user and synced in real time.
 - **Cart:** per-user cart with quantity controls, remove, running total in KES and a badge in the top bar.
+- **Notifications:** an inbox with an unread count on the profile screen; tapping a message marks it read and opens its order.
 - **Profile:** view and edit details, upload a profile picture through Cloudinary, and a settings screen
   (theme, language, privacy policy and more are placeholders).
 - **Design:** Material 3, light and dark themes, custom app icon and splash screen, edge-to-edge layout.
@@ -135,6 +136,7 @@ com.majasociet.nafusitemobileapp
 │   ├── wishlist    # Saved products
 │   ├── cart        # Shopping cart
 │   ├── profile     # Profile and settings, image uploads
+│   ├── notifications # Inbox of messages from the shop
 │   ├── home        # Home tab
 │   └── orders      # Order history (planned)
 ├── shared          # Reusable components, utils, Firebase and auth helpers

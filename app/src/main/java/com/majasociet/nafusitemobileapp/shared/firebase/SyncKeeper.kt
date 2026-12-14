@@ -1,8 +1,9 @@
 package com.majasociet.nafusitemobileapp.shared.firebase
 
-import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.Query
 import com.majasociet.nafusitemobileapp.di.ApplicationScope
+import com.majasociet.nafusitemobileapp.features.notifications.domain.repository.MAX_NOTIFICATIONS
 import com.majasociet.nafusitemobileapp.shared.auth.CurrentUserProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -10,8 +11,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Keeps the small data every customer needs ready on the phone, even offline: the signed-in customer's addresses
- * and cart, and the delivery fee settings. "Keep synced" makes Firebase keep these paths fresh while the app is
+ * Keeps the small data every customer needs ready on the phone, even offline: the signed-in customer's addresses,
+ * cart and latest notifications, and the delivery fee settings. "Keep synced" makes Firebase keep these paths fresh while the app is
  * online and protects them from being dropped when the disk cache is full. The catalog is left out on purpose; the
  * copy from the last visit is enough for browsing.
  *
@@ -36,7 +37,7 @@ class SyncKeeper @Inject constructor(
         started = true
         database.reference.child("config").child("delivery").keepSynced(true)
         scope.launch {
-            var kept: List<DatabaseReference> = emptyList()
+            var kept: List<Query> = emptyList()
             currentUser.observeUserId().collect { userId ->
                 kept.forEach { it.keepSynced(false) }
                 if (userId == null) {
@@ -44,7 +45,9 @@ class SyncKeeper @Inject constructor(
                     kept = emptyList()
                 } else {
                     val user = database.reference.child("users").child(userId)
-                    kept = listOf(user.child("addresses"), user.child("cart"))
+                    // The same query the inbox listens to, so the phone's copy is the one it reads offline
+                    val inbox = database.reference.child("notifications").child(userId).limitToLast(MAX_NOTIFICATIONS)
+                    kept = listOf(user.child("addresses"), user.child("cart"), inbox)
                     kept.forEach { it.keepSynced(true) }
                 }
             }
