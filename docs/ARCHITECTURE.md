@@ -120,6 +120,7 @@ Realtime Database, with the catalog read-only for the app and user data private 
 | `users/{uid}/wishlist/{productId}` | `true` |
 | `users/{uid}/cart/{productId}` | quantity, 1 to 99 |
 | `users/{uid}/addresses/{id}` | delivery address: label, recipientName, phone (+254…), county (one of the 47), area, additionalInfo, `primary` (default flag), createdAt. Older addresses with town and street are still read but need a county before they can be used at checkout |
+| `notifications/{uid}/{id}` | inbox message: title, body, createdAt, `read`, type (`order`, `promo`, `info`) and an optional orderId. Outside `users/{uid}` so the customer can only mark messages read or delete them; the shop (console now, backend later) creates them. The app loads the latest 50 |
 | `orders/{orderId}` | order: userId, status, items (name, image and price copied at purchase), subtotal, deliveryFee, total, address copy, payment, timestamps. The customer's list is a query on `userId`. `archivedAt` is set when the customer deletes a finished order: it is hidden from their list but never removed |
 | `config/delivery` | delivery fees in whole shillings, edited by hand in the console: `fee` (default), optional `zones/{county-key}` (fee for one county, e.g. `nairobi`, `trans-nzoia`) and optional `freeOver` (subtotal at or above which delivery is free). Missing settings give a fee of 0 |
 
@@ -152,7 +153,7 @@ data is dropped first).
 
 | Data | Offline behaviour |
 | --- | --- |
-| Addresses, cart, delivery settings | Kept ready by `SyncKeeper` (`keepSynced`). Readable offline; edits are applied on the phone and queued |
+| Addresses, cart, notifications, delivery settings | Kept ready by `SyncKeeper` (`keepSynced`). Readable offline; edits are applied on the phone and queued |
 | Catalog, wishlist, profile, orders | Readable offline from the last copy the app loaded. Prices and statuses can be out of date |
 | Placing and cancelling an order | **Blocked while offline**, because a stale price could be queued and sent later. Later: payments too |
 

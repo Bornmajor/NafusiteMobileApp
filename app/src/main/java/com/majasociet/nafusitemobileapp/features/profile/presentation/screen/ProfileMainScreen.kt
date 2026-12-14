@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.majasociet.nafusitemobileapp.R
 import com.majasociet.nafusitemobileapp.features.profile.domain.model.initialsOf
+import com.majasociet.nafusitemobileapp.features.notifications.presentation.viewmodel.NotificationsViewModel
 import com.majasociet.nafusitemobileapp.features.profile.presentation.components.ProfileAvatar
 import com.majasociet.nafusitemobileapp.features.profile.presentation.components.ProfileItem
 import com.majasociet.nafusitemobileapp.features.profile.presentation.components.ProfileScaffold
@@ -53,6 +55,8 @@ import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
  * @param onEditProfile called when "Edit profile" is tapped
  * @param onAddresses called when "Delivery addresses" is tapped
  * @param onOrders called when "My orders" is tapped
+ * @param unreadNotifications how many notifications the customer has not opened, shown on the Notifications row
+ * @param onNotifications called when "Notifications" is tapped
  * @param initials letters shown on the avatar when there is no photo
  * @param onHelp called when "Help & support" is tapped
  * @param onPrivacy called when "Privacy policy" is tapped
@@ -70,6 +74,8 @@ data class ProfileMainScreenContentState(
     val onEditProfile: () -> Unit,
     val onAddresses: () -> Unit,
     val onOrders: () -> Unit,
+    val unreadNotifications: Int,
+    val onNotifications: () -> Unit,
     val initials: String,
     val onHelp: () -> Unit,
     val onPrivacy: () -> Unit,
@@ -88,6 +94,7 @@ fun ProfileMainScreen(
     navigateEditProfile: () -> Unit,
     navigateAddresses: () -> Unit,
     navigateOrders: () -> Unit,
+    navigateNotifications: () -> Unit,
     navigateHelp: () -> Unit,
     navigateTerms: () -> Unit,
     navigatePrivacy: () -> Unit,
@@ -97,7 +104,9 @@ fun ProfileMainScreen(
     navigateBack: () -> Unit,
     navigateToSearch: () -> Unit,
     settingsViewModel: SettingsViewModel = hiltViewModel(),
+    notificationsViewModel: NotificationsViewModel = hiltViewModel(),
 ) {
+    val unread = notificationsViewModel.state.collectAsStateWithLifecycle().value.unreadCount
     val settings = settingsViewModel.state.collectAsStateWithLifecycle().value
     var showThemeDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -117,6 +126,8 @@ fun ProfileMainScreen(
         onEditProfile = navigateEditProfile,
         onAddresses = navigateAddresses,
         onOrders = navigateOrders,
+        unreadNotifications = unread,
+        onNotifications = navigateNotifications,
         initials = initialsOf(user?.firstName.orEmpty(), user?.lastName.orEmpty()),
         onHelp = navigateHelp,
         onPrivacy = navigatePrivacy,
@@ -205,8 +216,15 @@ fun ProfileMainScreenContent(
             ProfileItem(
                 icon = R.drawable.baseline_notifications_24,
                 title = "Notifications",
-                onClick = comingSoon,
-                action = { CaretIconButton(onClick = comingSoon) }
+                onClick = state.onNotifications,
+                action = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (state.unreadNotifications > 0) {
+                            Badge { Text(if (state.unreadNotifications > 99) "99+" else state.unreadNotifications.toString()) }
+                        }
+                        CaretIconButton(onClick = state.onNotifications)
+                    }
+                }
             )
         }
 

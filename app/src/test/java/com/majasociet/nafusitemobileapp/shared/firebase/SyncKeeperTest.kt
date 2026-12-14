@@ -2,6 +2,7 @@ package com.majasociet.nafusitemobileapp.shared.firebase
 
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.Query
 import com.majasociet.nafusitemobileapp.shared.auth.CurrentUserProvider
 import io.mockk.Runs
 import io.mockk.every
@@ -24,6 +25,7 @@ class SyncKeeperTest {
     private val delivery: DatabaseReference = mockk(relaxed = true)
     private val addresses: DatabaseReference = mockk(relaxed = true)
     private val cart: DatabaseReference = mockk(relaxed = true)
+    private val inbox: Query = mockk(relaxed = true)
     private val users = MutableSharedFlow<String?>(replay = 1)
 
     private fun keeper(scope: kotlinx.coroutines.CoroutineScope): SyncKeeper {
@@ -34,6 +36,8 @@ class SyncKeeperTest {
         every { root.child("uid1") } returns root
         every { root.child("addresses") } returns addresses
         every { root.child("cart") } returns cart
+        every { root.child("notifications") } returns root
+        every { root.limitToLast(50) } returns inbox
         every { database.purgeOutstandingWrites() } just Runs
         every { currentUser.observeUserId() } returns users
         return SyncKeeper(database, currentUser, scope)
@@ -49,6 +53,7 @@ class SyncKeeperTest {
         verify { delivery.keepSynced(true) }
         verify { addresses.keepSynced(true) }
         verify { cart.keepSynced(true) }
+        verify { inbox.keepSynced(true) }
     }
 
     @Test
@@ -61,6 +66,7 @@ class SyncKeeperTest {
 
         verify { addresses.keepSynced(false) }
         verify { cart.keepSynced(false) }
+        verify { inbox.keepSynced(false) }
         verify(exactly = 1) { database.purgeOutstandingWrites() }
     }
 

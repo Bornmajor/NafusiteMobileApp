@@ -12,6 +12,8 @@ import com.majasociet.nafusitemobileapp.features.addresses.data.repository.Addre
 import com.majasociet.nafusitemobileapp.features.addresses.domain.repository.AddressRepository
 import com.majasociet.nafusitemobileapp.features.orders.data.repository.OrderRepositoryImpl
 import com.majasociet.nafusitemobileapp.features.orders.domain.repository.OrderRepository
+import com.majasociet.nafusitemobileapp.features.notifications.data.repository.NotificationRepositoryImpl
+import com.majasociet.nafusitemobileapp.features.notifications.domain.repository.NotificationRepository
 import com.majasociet.nafusitemobileapp.shared.connectivity.ConnectivityRepository
 import com.majasociet.nafusitemobileapp.shared.connectivity.FirebaseConnectivityRepository
 import dagger.Binds
@@ -80,4 +82,11 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindOrderRepository(impl: OrderRepositoryImpl): OrderRepository
+
+    /**
+     * Binds [NotificationRepositoryImpl] as the [NotificationRepository] implementation.
+     */
+    @Binds
+    @Singleton
+    abstract fun bindNotificationRepository(impl: NotificationRepositoryImpl): NotificationRepository
 }

@@ -34,8 +34,8 @@ Ideas and removed features to bring back later. Items are roughly in the order w
    - Help and support, Terms, Privacy and About screens with placeholder text, and initials on the profile avatar (done,
      `feat/legal-screens`). The legal text is sample wording and must be replaced with reviewed text before release
    - Offline addresses, cart and delivery settings with Firebase disk persistence and `keepSynced`; orders cannot be placed or cancelled offline (done, `feat/offline-addresses`)
-   - Notifications inbox at `users/{uid}/notifications`. No server for now, so entries are added by hand until the
-     backend can write them and send push
+   - Notifications inbox at `notifications/{uid}` (done, `feat/notifications-inbox`). No server for now, so entries are
+     added by hand in the console until the backend can write them and send push
    - Profile photo upload: use an unsigned Cloudinary preset, remove the API key and secret from the app, and save the
      profile even when the photo fails (postponed)
    - Language (Kiswahili) postponed until texts move to `strings.xml`
