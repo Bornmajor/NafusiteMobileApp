@@ -35,6 +35,10 @@ import com.majasociet.nafusitemobileapp.features.orders.presentation.viewmodel.O
 import com.majasociet.nafusitemobileapp.features.orders.presentation.viewmodel.OrderDetailState
 import com.majasociet.nafusitemobileapp.features.orders.presentation.viewmodel.OrderDetailViewModel
 import com.majasociet.nafusitemobileapp.features.profile.presentation.components.ProfileScaffold
+import com.google.pay.button.PayButton
+import com.majasociet.nafusitemobileapp.features.payments.domain.GooglePayRequests
+import com.majasociet.nafusitemobileapp.features.payments.presentation.GooglePayResult
+import com.majasociet.nafusitemobileapp.features.payments.presentation.rememberGooglePay
 import com.majasociet.nafusitemobileapp.shared.components.AppButton
 import com.majasociet.nafusitemobileapp.shared.components.AppLoaderUI
 import com.majasociet.nafusitemobileapp.shared.components.CollectEffects
@@ -59,9 +63,21 @@ fun OrderDetailScreen(
     val state = viewModel.state.collectAsStateWithLifecycle().value
     val context = LocalContext.current
 
+    val launchGooglePay = rememberGooglePay(
+        onAvailability = viewModel::onGooglePayAvailability,
+        onResult = { result ->
+            when (result) {
+                is GooglePayResult.Approved -> viewModel.onGooglePayResult(result.paymentDataJson)
+                GooglePayResult.Cancelled -> viewModel.onGooglePayCancelled()
+                GooglePayResult.Failed -> viewModel.onGooglePayFailed()
+            }
+        }
+    )
+
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             is OrderDetailEffect.ShowMessage -> ToastUtils.show(context, effect.text)
+            is OrderDetailEffect.LaunchGooglePay -> launchGooglePay(effect.requestJson)
             is OrderDetailEffect.Deleted -> {
                 ToastUtils.show(context, effect.text)
                 navigateBack()
@@ -84,6 +100,29 @@ fun OrderDetailScreen(
             )
         },
         bottomAction = {
+            if (state.showPayButton) {
+                if (!state.isOnline) {
+                    Text(
+                        text = "You are offline. Connect to the internet to pay.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+                if (state.isPaying) {
+                    Text("Processing your payment...", style = MaterialTheme.typography.bodyMedium)
+                }
+                PayButton(
+                    onClick = viewModel::onPayClicked,
+                    allowedPaymentMethods = GooglePayRequests.allowedPaymentMethodsJson(),
+                    enabled = state.canPay,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            } else if (state.showPayUnavailable) {
+                Text(
+                    text = "Google Pay is not available on this phone, so this order cannot be paid here yet.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
             if (state.showCancel) {
                 if (!state.isOnline) {
                     Text(

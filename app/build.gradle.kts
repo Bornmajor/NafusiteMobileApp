@@ -53,7 +53,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Our payments server on this computer, reached from the phone with: adb reverse tcp:3000 tcp:3000
+            buildConfigField("String", "PAYMENTS_BASE_URL", "\"http://localhost:3000/\"")
+        }
         release {
+            // TODO: the deployed https address of the payments server. Until it exists, paying cannot work in release.
+            buildConfigField("String", "PAYMENTS_BASE_URL", "\"https://payments.invalid/\"")
             // TODO: replace with a real release keystore before publishing to the Play Store.
             signingConfig = signingConfigs.getByName("debug")
             optimization {
@@ -87,6 +93,9 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.database)
+
+    implementation(libs.play.services.wallet)
+    implementation(libs.google.pay.button.compose)
 
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.exoplayer.dash)

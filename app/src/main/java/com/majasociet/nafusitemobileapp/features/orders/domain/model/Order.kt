@@ -31,6 +31,9 @@ data class Order(
     /** A customer may cancel only before paying; refunds are a business decision for later. */
     val isCancellableByCustomer: Boolean get() = status == OrderStatus.PENDING_PAYMENT
 
+    /** True while the customer can still pay: the order is waiting for payment and has not been paid. */
+    val isPayableByCustomer: Boolean get() = status == OrderStatus.PENDING_PAYMENT && payment.status != PaymentStatus.PAID
+
     val isFinal: Boolean get() = status.isFinal
 
     /** True once the customer has deleted the order from their list. */

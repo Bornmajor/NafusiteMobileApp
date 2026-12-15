@@ -29,6 +29,8 @@ firebaseBom = "34.15.0"
 
 media3 = "1.10.1"
 composeSpinkit = "1.0.5"
+playServicesWallet = "19.5.0"
+googlePayButton = "1.1.0"
 
 googleServices = "4.5.0"
 detekt = "1.23.8"
@@ -80,6 +82,10 @@ coil3-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
 firebase-database = { group = "com.google.firebase", name = "firebase-database" }
+
+# Google Pay
+play-services-wallet = { group = "com.google.android.gms", name = "play-services-wallet", version.ref = "playServicesWallet" }
+google-pay-button-compose = { group = "com.google.pay.button", name = "compose-pay-button", version.ref = "googlePayButton" }
 
 # Media3
 androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }

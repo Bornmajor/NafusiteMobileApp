@@ -15,4 +15,11 @@ sealed interface OrderDetailEffect {
      * @param text friendly text to show
      */
     data class Deleted(val text: String) : OrderDetailEffect
+
+    /**
+     * Open the Google Pay sheet.
+     *
+     * @param requestJson the Google Pay payment request, built from the order total
+     */
+    data class LaunchGooglePay(val requestJson: String) : OrderDetailEffect
 }

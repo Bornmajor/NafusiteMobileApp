@@ -41,7 +41,8 @@ Ideas and removed features to bring back later. Items are roughly in the order w
    - Language (Kiswahili) postponed until texts move to `strings.xml`
 5. Delete order for customers: swipe a finished order card or use Delete on the detail screen; it archives the order
    with `archivedAt` and keeps the record (done, `feat/archive-orders`)
-6. Google Pay in test mode: `PaymentRepository`, pay for a pending order
+6. Google Pay in test mode: pay for a pending order from the order screen (done on the app side, `feat/google-pay-app`; the
+   server is the separate nafusite-google-pay-server project, still on a fake gateway)
 
 Backend (separate Node.js project, later): server-side price checks and charging, stock, admin product and order
 management, Cloudinary upload signing. Until then orders use temporary Firebase-direct code that must not ship to
@@ -57,6 +58,11 @@ real customers.
 
 **Scope:** the Google Pay integration is for testing only. There is no business profile yet, so there is no
 production access. Do not ship it to users until the production items below are done.
+
+**Status:** the app side is built: Pay button on the order screen, Google Pay sheet in the test environment, and a
+call to the payments server (`PaymentRepository`). The server runs a fake gateway. Still to do: choose a gateway and
+replace `GooglePayRequests.GATEWAY` and `GATEWAY_MERCHANT_ID` (they are the "example" test values), deploy the server
+behind https and set `PAYMENTS_BASE_URL` for release in `app/build.gradle.kts`.
 
 **What testing needs**
 - A payment gateway that supports Google Pay and has a sandbox. Pick it first, it decides the integration.

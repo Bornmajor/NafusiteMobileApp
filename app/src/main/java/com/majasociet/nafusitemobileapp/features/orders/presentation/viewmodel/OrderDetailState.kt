@@ -13,7 +13,10 @@ import com.majasociet.nafusitemobileapp.features.orders.domain.model.Order
  * @param showCancelConfirm true while the cancel confirmation is open
  * @param isDeleting true while a delete is running
  * @param showDeleteConfirm true while the delete confirmation is open
- * @param isOnline false while the phone cannot reach the server; cancelling waits until it can
+ * @param isOnline false while the phone cannot reach the server; cancelling and paying wait until it can
+ * @param isGooglePayChecked true once Google Pay has said whether this phone can pay
+ * @param isGooglePayReady true when this phone can pay with Google Pay
+ * @param isPaying true from tapping Pay until the payment has been decided, the Google Pay sheet included
  */
 data class OrderDetailState(
     val isLoading: Boolean = true,
@@ -25,12 +28,27 @@ data class OrderDetailState(
     val isDeleting: Boolean = false,
     val showDeleteConfirm: Boolean = false,
     val isOnline: Boolean = true,
+    val isGooglePayChecked: Boolean = false,
+    val isGooglePayReady: Boolean = false,
+    val isPaying: Boolean = false,
 ) {
     /** True when the Cancel order button should be shown, even if it is disabled. */
     val showCancel: Boolean get() = order?.isCancellableByCustomer == true
 
-    /** True when the Cancel order button can be used now. */
-    val canCancel: Boolean get() = showCancel && !isCancelling && isOnline
+    /** True when the Cancel order button can be used now. Not while a payment is under way. */
+    val canCancel: Boolean get() = showCancel && !isCancelling && isOnline && !isPaying
+
+    /** True when the order waits for payment, so the Pay area should be shown. */
+    val showPay: Boolean get() = order?.isPayableByCustomer == true
+
+    /** True when the Google Pay button should be shown. */
+    val showPayButton: Boolean get() = showPay && isGooglePayReady
+
+    /** True when Google Pay was checked and this phone cannot use it, so a hint is shown instead of the button. */
+    val showPayUnavailable: Boolean get() = showPay && isGooglePayChecked && !isGooglePayReady
+
+    /** True when the Google Pay button can be tapped now. */
+    val canPay: Boolean get() = showPayButton && !isPaying && isOnline && !isCancelling
 
     /** True when the Delete order button should be shown: the order is finished and not deleted yet. */
     val showDelete: Boolean get() = order?.isDeletableByCustomer == true
