@@ -100,52 +100,51 @@ fun OrderDetailScreen(
             )
         },
         bottomAction = {
-            if (state.showPayButton) {
-                if (!state.isOnline) {
+            // A Column, because the scaffold's bottom area stacks its children on top of each other
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)
+            ) {
+                state.offlineNote?.let { note ->
                     Text(
-                        text = "You are offline. Connect to the internet to pay.",
+                        text = note,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
                 }
-                if (state.isPaying) {
-                    Text("Processing your payment...", style = MaterialTheme.typography.bodyMedium)
-                }
-                PayButton(
-                    onClick = viewModel::onPayClicked,
-                    allowedPaymentMethods = GooglePayRequests.allowedPaymentMethodsJson(),
-                    enabled = state.canPay,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            } else if (state.showPayUnavailable) {
-                Text(
-                    text = "Google Pay is not available on this phone, so this order cannot be paid here yet.",
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-            if (state.showCancel) {
-                if (!state.isOnline) {
+                if (state.showPayButton) {
+                    if (state.isPaying) {
+                        Text("Processing your payment...", style = MaterialTheme.typography.bodyMedium)
+                    }
+                    PayButton(
+                        onClick = viewModel::onPayClicked,
+                        allowedPaymentMethods = GooglePayRequests.allowedPaymentMethodsJson(),
+                        enabled = state.canPay,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                } else if (state.showPayUnavailable) {
                     Text(
-                        text = "You're offline. Connect to the internet to cancel this order.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
+                        text = "Google Pay is not available on this phone, so this order cannot be paid here yet.",
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
-                AppButton(
-                    text = "Cancel order",
-                    isOutlined = true,
-                    disabled = !state.canCancel,
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = viewModel::onCancelRequested
-                )
-            } else if (state.showDelete) {
-                AppButton(
-                    text = "Delete order",
-                    isOutlined = true,
-                    disabled = !state.canDelete,
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = viewModel::onDeleteRequested
-                )
+                if (state.showCancel) {
+                    AppButton(
+                        text = "Cancel order",
+                        isOutlined = true,
+                        disabled = !state.canCancel,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = viewModel::onCancelRequested
+                    )
+                } else if (state.showDelete) {
+                    AppButton(
+                        text = "Delete order",
+                        isOutlined = true,
+                        disabled = !state.canDelete,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = viewModel::onDeleteRequested
+                    )
+                }
             }
         }
     )

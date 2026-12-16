@@ -50,6 +50,15 @@ data class OrderDetailState(
     /** True when the Google Pay button can be tapped now. */
     val canPay: Boolean get() = showPayButton && !isPaying && isOnline && !isCancelling
 
+    /** One note for the bottom of the screen while offline, naming what needs a connection, or null when online or nothing does. */
+    val offlineNote: String? get() = when {
+        isOnline -> null
+        showPayButton && showCancel -> "You are offline. Connect to the internet to pay or cancel this order."
+        showPayButton -> "You are offline. Connect to the internet to pay."
+        showCancel -> "You are offline. Connect to the internet to cancel this order."
+        else -> null
+    }
+
     /** True when the Delete order button should be shown: the order is finished and not deleted yet. */
     val showDelete: Boolean get() = order?.isDeletableByCustomer == true
 

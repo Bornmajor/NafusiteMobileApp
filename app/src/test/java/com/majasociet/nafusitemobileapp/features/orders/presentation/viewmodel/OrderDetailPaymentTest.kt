@@ -162,4 +162,18 @@ class OrderDetailPaymentTest {
         coVerify(exactly = 0) { payments.payWithGooglePay(any(), any()) }
         assertTrue(vm.state.value.canPay)
     }
+
+    @Test
+    fun `offline there is one note that names what needs a connection`() {
+        val vm = detail()
+        assertEquals(null, vm.state.value.offlineNote)
+
+        online.value = false
+        assertEquals("You are offline. Connect to the internet to cancel this order.", vm.state.value.offlineNote)
+
+        vm.onGooglePayAvailability(true)
+        assertEquals("You are offline. Connect to the internet to pay or cancel this order.", vm.state.value.offlineNote)
+        online.value = true
+        assertEquals(null, vm.state.value.offlineNote)
+    }
 }

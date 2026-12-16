@@ -79,6 +79,10 @@ fun rememberGooglePay(
     }
 
     return { requestJson ->
-        launcher.launch(client.loadPaymentData(PaymentDataRequest.fromJson(requestJson)))
+        // The launcher accepts the task only once it has finished: it then shows the Google Pay sheet, or reports the
+        // failure. Launching it while the task is still running crashes with "The task has to be executed".
+        client.loadPaymentData(PaymentDataRequest.fromJson(requestJson)).addOnCompleteListener { task ->
+            launcher.launch(task)
+        }
     }
 }
