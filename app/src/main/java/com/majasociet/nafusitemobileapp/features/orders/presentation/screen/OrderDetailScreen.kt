@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import coil3.compose.AsyncImage
+import com.majasociet.nafusitemobileapp.features.orders.domain.model.PaymentStatus
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.progress
 import com.majasociet.nafusitemobileapp.features.orders.presentation.components.OrderProgressTimeline
 import com.majasociet.nafusitemobileapp.features.orders.presentation.components.headline
@@ -259,8 +260,19 @@ fun OrderDetailContent(
                 Text(order.address.location)
                 HorizontalDivider()
 
-                Text("Payment", style = MaterialTheme.typography.titleSmall)
-                Text(order.payment.status.label())
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Payment", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = order.payment.status.label(),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = if (order.payment.status == PaymentStatus.PAID) FontWeight.Bold else FontWeight.Normal,
+                        color = when (order.payment.status) {
+                            PaymentStatus.PAID -> AppTheme.success
+                            PaymentStatus.FAILED -> MaterialTheme.colorScheme.error
+                            PaymentStatus.PENDING -> MaterialTheme.colorScheme.onSurface
+                        }
+                    )
+                }
             }
         }
     }

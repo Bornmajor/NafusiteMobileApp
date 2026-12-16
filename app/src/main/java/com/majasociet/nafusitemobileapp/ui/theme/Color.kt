@@ -11,3 +11,7 @@ val PurpleGrey40 = Color(0xFF625b71)
 val Pink40 = Color(0xFF7D5260)
 
 val Brown = Color(0xFFad7e52)
+
+/** Green for good news such as "Paid": darker on the light theme, lighter on the dark theme so it stays readable. */
+val SuccessLight = Color(0xFF2E7D32)
+val SuccessDark = Color(0xFF81C784)

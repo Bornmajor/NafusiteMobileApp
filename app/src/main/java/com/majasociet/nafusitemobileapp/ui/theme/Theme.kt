@@ -12,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
@@ -47,6 +49,12 @@ object AppTheme {
         @Composable
         @ReadOnlyComposable
         get() = LocalSpacing.current
+
+    /** The colour for success, such as a paid order. It follows the theme: dark green on light, light green on dark. */
+    val success: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) SuccessDark else SuccessLight
 }
 /**
  * Applies the app's Material 3 colours, typography and spacing to its content.
