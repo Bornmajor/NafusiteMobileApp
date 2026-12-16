@@ -56,6 +56,7 @@ import com.majasociet.nafusitemobileapp.shared.components.CollectEffects
 import com.majasociet.nafusitemobileapp.shared.components.ErrorMessage
 import com.majasociet.nafusitemobileapp.shared.utils.ToastUtils
 import com.majasociet.nafusitemobileapp.shared.utils.formatPrice
+import com.majasociet.nafusitemobileapp.features.orders.domain.model.OrderStatus
 import com.majasociet.nafusitemobileapp.ui.theme.AppTheme
 
 /**
@@ -237,7 +238,8 @@ private fun OrderCard(order: Order, onClick: () -> Unit) {
                 Text(formatOrderDate(order.createdAt), style = MaterialTheme.typography.titleSmall)
                 Text(
                     order.status.label(),
-                    color = MaterialTheme.colorScheme.primary,
+                    // Green once the order is paid; the other statuses keep the brand colour
+                    color = if (order.status == OrderStatus.PAID) AppTheme.success else MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.labelLarge
                 )
             }

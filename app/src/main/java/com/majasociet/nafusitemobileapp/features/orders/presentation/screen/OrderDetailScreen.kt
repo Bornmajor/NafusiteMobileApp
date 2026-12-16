@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import coil3.compose.AsyncImage
+import com.majasociet.nafusitemobileapp.features.orders.domain.model.PaymentStatus
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.progress
 import com.majasociet.nafusitemobileapp.features.orders.presentation.components.OrderProgressTimeline
 import com.majasociet.nafusitemobileapp.features.orders.presentation.components.headline
@@ -35,6 +36,10 @@ import com.majasociet.nafusitemobileapp.features.orders.presentation.viewmodel.O
 import com.majasociet.nafusitemobileapp.features.orders.presentation.viewmodel.OrderDetailState
 import com.majasociet.nafusitemobileapp.features.orders.presentation.viewmodel.OrderDetailViewModel
 import com.majasociet.nafusitemobileapp.features.profile.presentation.components.ProfileScaffold
+import com.google.pay.button.PayButton
+import com.majasociet.nafusitemobileapp.features.payments.domain.GooglePayRequests
+import com.majasociet.nafusitemobileapp.features.payments.presentation.GooglePayResult
+import com.majasociet.nafusitemobileapp.features.payments.presentation.rememberGooglePay
 import com.majasociet.nafusitemobileapp.shared.components.AppButton
 import com.majasociet.nafusitemobileapp.shared.components.AppLoaderUI
 import com.majasociet.nafusitemobileapp.shared.components.CollectEffects
@@ -59,9 +64,21 @@ fun OrderDetailScreen(
     val state = viewModel.state.collectAsStateWithLifecycle().value
     val context = LocalContext.current
 
+    val launchGooglePay = rememberGooglePay(
+        onAvailability = viewModel::onGooglePayAvailability,
+        onResult = { result ->
+            when (result) {
+                is GooglePayResult.Approved -> viewModel.onGooglePayResult(result.paymentDataJson)
+                GooglePayResult.Cancelled -> viewModel.onGooglePayCancelled()
+                GooglePayResult.Failed -> viewModel.onGooglePayFailed()
+            }
+        }
+    )
+
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             is OrderDetailEffect.ShowMessage -> ToastUtils.show(context, effect.text)
+            is OrderDetailEffect.LaunchGooglePay -> launchGooglePay(effect.requestJson)
             is OrderDetailEffect.Deleted -> {
                 ToastUtils.show(context, effect.text)
                 navigateBack()
@@ -84,29 +101,51 @@ fun OrderDetailScreen(
             )
         },
         bottomAction = {
-            if (state.showCancel) {
-                if (!state.isOnline) {
+            // A Column, because the scaffold's bottom area stacks its children on top of each other
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)
+            ) {
+                state.offlineNote?.let { note ->
                     Text(
-                        text = "You're offline. Connect to the internet to cancel this order.",
+                        text = note,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
                 }
-                AppButton(
-                    text = "Cancel order",
-                    isOutlined = true,
-                    disabled = !state.canCancel,
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = viewModel::onCancelRequested
-                )
-            } else if (state.showDelete) {
-                AppButton(
-                    text = "Delete order",
-                    isOutlined = true,
-                    disabled = !state.canDelete,
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = viewModel::onDeleteRequested
-                )
+                if (state.showPayButton) {
+                    if (state.isPaying) {
+                        Text("Processing your payment...", style = MaterialTheme.typography.bodyMedium)
+                    }
+                    PayButton(
+                        onClick = viewModel::onPayClicked,
+                        allowedPaymentMethods = GooglePayRequests.allowedPaymentMethodsJson(),
+                        enabled = state.canPay,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                } else if (state.showPayUnavailable) {
+                    Text(
+                        text = "Google Pay is not available on this phone, so this order cannot be paid here yet.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                if (state.showCancel) {
+                    AppButton(
+                        text = "Cancel order",
+                        isOutlined = true,
+                        disabled = !state.canCancel,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = viewModel::onCancelRequested
+                    )
+                } else if (state.showDelete) {
+                    AppButton(
+                        text = "Delete order",
+                        isOutlined = true,
+                        disabled = !state.canDelete,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = viewModel::onDeleteRequested
+                    )
+                }
             }
         }
     )
@@ -221,8 +260,19 @@ fun OrderDetailContent(
                 Text(order.address.location)
                 HorizontalDivider()
 
-                Text("Payment", style = MaterialTheme.typography.titleSmall)
-                Text(order.payment.status.label())
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Payment", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = order.payment.status.label(),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = if (order.payment.status == PaymentStatus.PAID) FontWeight.Bold else FontWeight.Normal,
+                        color = when (order.payment.status) {
+                            PaymentStatus.PAID -> AppTheme.success
+                            PaymentStatus.FAILED -> MaterialTheme.colorScheme.error
+                            PaymentStatus.PENDING -> MaterialTheme.colorScheme.onSurface
+                        }
+                    )
+                }
             }
         }
     }

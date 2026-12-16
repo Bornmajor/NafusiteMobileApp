@@ -4,6 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.majasociet.nafusitemobileapp.features.orders.domain.repository.OrderRepository
+import com.majasociet.nafusitemobileapp.features.orders.domain.usecase.RemoveOrderedItemsFromCart
+import com.majasociet.nafusitemobileapp.features.payments.domain.GooglePayRequests
+import com.majasociet.nafusitemobileapp.features.payments.domain.repository.PaymentRepository
 import com.majasociet.nafusitemobileapp.shared.effects.EffectChannel
 import com.majasociet.nafusitemobileapp.shared.errors.userMessage
 import com.majasociet.nafusitemobileapp.shared.connectivity.ConnectivityRepository
@@ -18,12 +21,14 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Shows one order live, lets the customer cancel it while it is unpaid and delete it once it is finished. Deleting only
+ * Shows one order live, lets the customer pay it with Google Pay, cancel it while it is unpaid and delete it once it is finished. Deleting only
  * hides the order, the shop keeps it. The id comes from the navigation argument "orderId".
  */
 @HiltViewModel
 class OrderDetailViewModel @Inject constructor(
     private val repository: OrderRepository,
+    private val paymentRepository: PaymentRepository,
+    private val removeOrderedItemsFromCart: RemoveOrderedItemsFromCart,
     private val connectivity: ConnectivityRepository,
     savedState: SavedStateHandle,
 ) : ViewModel() {
@@ -49,6 +54,56 @@ class OrderDetailViewModel @Inject constructor(
 
     /** Loads again after a failure. */
     fun retry() = observe()
+
+    /** Google Pay said whether this phone can pay. Hides the button and shows a hint when it cannot. */
+    fun onGooglePayAvailability(available: Boolean) =
+        _state.update { it.copy(isGooglePayChecked = true, isGooglePayReady = available) }
+
+    /** The customer tapped the Google Pay button: asks the screen to open the Google Pay sheet for the order total. */
+    fun onPayClicked() {
+        val current = _state.value
+        val order = current.order
+        if (!current.canPay || order == null) return
+        _state.update { it.copy(isPaying = true) }
+        viewModelScope.launch {
+            _effects.send(OrderDetailEffect.LaunchGooglePay(GooglePayRequests.paymentDataJson(order.total)))
+        }
+    }
+
+    /** The customer closed the Google Pay sheet without paying. */
+    fun onGooglePayCancelled() = _state.update { it.copy(isPaying = false) }
+
+    /** Google Pay failed before a payment was made, for example because the card could not be read. */
+    fun onGooglePayFailed() {
+        _state.update { it.copy(isPaying = false) }
+        viewModelScope.launch { _effects.send(OrderDetailEffect.ShowMessage(PAY_FAILED_MESSAGE)) }
+    }
+
+    /**
+     * Google Pay approved the card: sends the token to the server, which charges it and marks the order paid. The
+     * screen then updates through the live order listener.
+     *
+     * @param paymentDataJson what Google Pay returned
+     */
+    fun onGooglePayResult(paymentDataJson: String) {
+        val token = GooglePayRequests.tokenFrom(paymentDataJson)
+        if (token == null) {
+            onGooglePayFailed()
+            return
+        }
+        val order = _state.value.order
+        viewModelScope.launch {
+            paymentRepository.payWithGooglePay(orderId, token)
+                .onSuccess {
+                    // The cart was left alone until now: take out what was just paid for. A failure here is not shown,
+                    // the payment itself went through.
+                    order?.let { removeOrderedItemsFromCart(it) }
+                    _effects.send(OrderDetailEffect.ShowMessage(PAID_MESSAGE))
+                }
+                .onFailure { _effects.send(OrderDetailEffect.ShowMessage(it.userMessage)) }
+            _state.update { it.copy(isPaying = false) }
+        }
+    }
 
     /** Asks the customer to confirm cancelling. */
     fun onCancelRequested() = _state.update { it.copy(showCancelConfirm = true) }
@@ -98,3 +153,6 @@ class OrderDetailViewModel @Inject constructor(
         }
     }
 }
+
+private const val PAID_MESSAGE = "Payment received. Thank you!"
+private const val PAY_FAILED_MESSAGE = "We couldn't start Google Pay. Please try again."

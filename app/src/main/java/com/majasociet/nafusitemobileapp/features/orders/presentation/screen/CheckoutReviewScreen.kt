@@ -44,11 +44,7 @@ fun CheckoutReviewScreen(
         when (effect) {
             is CheckoutEffect.ShowMessage -> ToastUtils.show(context, effect.text)
             is CheckoutEffect.OrderPlaced -> {
-                ToastUtils.show(
-                    context,
-                    if (effect.cartCleared) "Order placed successfully"
-                    else "Order placed, but we couldn't empty your cart."
-                )
+                ToastUtils.show(context, "Order placed. Pay to complete it.")
                 navigateToOrder(effect.orderId)
             }
         }

@@ -1,7 +1,6 @@
 package com.majasociet.nafusitemobileapp.features.orders.domain.usecase
 
 import com.majasociet.nafusitemobileapp.features.cart.domain.model.CartLine
-import com.majasociet.nafusitemobileapp.features.cart.domain.repository.CartRepository
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.Address
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.Order
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.OrderDraft
@@ -10,16 +9,13 @@ import com.majasociet.nafusitemobileapp.features.products.domain.repository.Prod
 import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
 import javax.inject.Inject
 
-/** An order that was placed, and whether the cart could be emptied afterwards. */
-data class PlacedOrder(val order: Order, val cartCleared: Boolean)
-
 /**
- * Turns the cart into an order: checks the prices are still current, places the order, then empties the cart.
- * The cart is emptied only after the order is saved, and a failure to empty it does not undo the order.
+ * Turns the cart into an order: checks the prices are still current and places the order as pending payment.
+ * The cart is left as it is. Its items are removed only once the order has been paid, see [RemoveOrderedItemsFromCart],
+ * so nothing changes on the cart screen while the customer is still paying.
  */
 class PlaceOrder @Inject constructor(
     private val orders: OrderRepository,
-    private val cart: CartRepository,
     private val products: ProductsRepository,
 ) {
     /**
@@ -34,7 +30,7 @@ class PlaceOrder @Inject constructor(
         address: Address,
         deliveryFee: Int,
         orderId: String,
-    ): Result<PlacedOrder> {
+    ): Result<Order> {
         val draft = OrderDraft.fromCart(lines, address, deliveryFee)
             .getOrElse { return Result.failure(UserFacingException(it.message ?: "We couldn't prepare your order.")) }
 
@@ -45,8 +41,6 @@ class PlaceOrder @Inject constructor(
             }
         }
 
-        val order = orders.placeOrder(draft, orderId).getOrElse { return Result.failure(it) }
-        val cleared = cart.clear().isSuccess
-        return Result.success(PlacedOrder(order, cleared))
+        return orders.placeOrder(draft, orderId)
     }
 }

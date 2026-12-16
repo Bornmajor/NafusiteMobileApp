@@ -13,7 +13,6 @@ sealed interface CheckoutEffect {
      * The order was placed; open its detail screen.
      *
      * @param orderId id of the new order
-     * @param cartCleared false when the order went through but the cart could not be emptied
      */
-    data class OrderPlaced(val orderId: String, val cartCleared: Boolean) : CheckoutEffect
+    data class OrderPlaced(val orderId: String) : CheckoutEffect
 }

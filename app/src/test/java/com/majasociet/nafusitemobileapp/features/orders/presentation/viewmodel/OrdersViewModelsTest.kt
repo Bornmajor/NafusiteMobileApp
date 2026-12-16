@@ -7,6 +7,8 @@ import com.majasociet.nafusitemobileapp.features.orders.domain.model.Order
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.OrderStatus
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.sampleOrder
 import com.majasociet.nafusitemobileapp.features.orders.domain.repository.OrderRepository
+import com.majasociet.nafusitemobileapp.features.orders.domain.usecase.RemoveOrderedItemsFromCart
+import com.majasociet.nafusitemobileapp.features.payments.domain.repository.PaymentRepository
 import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
 import com.majasociet.nafusitemobileapp.shared.firebase.WriteOutcome
 import io.mockk.coEvery
@@ -34,6 +36,8 @@ class OrdersViewModelsTest {
 
     private val repository: OrderRepository = mockk()
     private val connectivity: ConnectivityRepository = mockk()
+    private val payments: PaymentRepository = mockk()
+    private val removeFromCart: RemoveOrderedItemsFromCart = mockk(relaxed = true)
     private val online = MutableStateFlow(true)
 
     @Before
@@ -154,7 +158,7 @@ class OrdersViewModelsTest {
     private fun detail(order: MutableStateFlow<Order?>): OrderDetailViewModel {
         every { repository.observeOrder("o1") } returns order
         every { connectivity.observeIsOnline() } returns online
-        return OrderDetailViewModel(repository, connectivity, SavedStateHandle(mapOf("orderId" to "o1")))
+        return OrderDetailViewModel(repository, payments, removeFromCart, connectivity, SavedStateHandle(mapOf("orderId" to "o1")))
     }
 
     @Test

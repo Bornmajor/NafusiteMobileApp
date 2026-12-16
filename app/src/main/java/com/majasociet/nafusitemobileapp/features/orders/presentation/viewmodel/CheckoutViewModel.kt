@@ -75,7 +75,7 @@ class CheckoutViewModel @Inject constructor(
                 .onSuccess { placed ->
                     attemptOrderId = null
                     _state.update { it.copy(isPlacing = false) }
-                    _effects.send(CheckoutEffect.OrderPlaced(placed.order.id, placed.cartCleared))
+                    _effects.send(CheckoutEffect.OrderPlaced(placed.id))
                 }
                 .onFailure { error ->
                     _state.update { it.copy(isPlacing = false) }
