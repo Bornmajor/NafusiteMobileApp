@@ -18,8 +18,13 @@ com.majasociet.nafusitemobileapp
 │   ├── cart        # per-user cart
 │   ├── profile     # profile and settings
 │   ├── home        # home tab
+│   ├── notifications # inbox of messages from the shop
+│   ├── payments    # Google Pay request and the call to the payments server
+│   ├── settings    # theme and other settings
+│   ├── legal       # terms, privacy, about
+│   ├── support     # help and support
 │   ├── addresses   # saved delivery addresses
-│   └── orders      # order model, checkout, order history and detail
+│   └── orders      # order model, checkout, order history and detail, progress
 │       └── <each feature>   (every folder is optional, but the names are fixed)
 │           ├── presentation
 │           │   ├── navigation  # <Name>Graph.kt, the feature's nav graph
@@ -132,6 +137,44 @@ Two small pieces keep Firebase out of the rest of the code:
   sign-in and sign-out automatically and are empty when signed out.
 - `DatabaseReference.observeSnapshots()` turns a `ValueEventListener` into a cold `Flow`, removing the
   listener when collection stops.
+
+## Payments
+
+Money is handled by a separate Node.js service, [nafusite-google-pay-server](https://github.com/Bornmajor/nafusite-google-pay-server).
+The app only collects a payment token and reads the result.
+
+```text
+Order screen -> Google Pay sheet -> token -> payments server -> gateway
+                                               |-> marks the order PAID in Firebase
+Order screen <- live order listener <----------+-> writes a "Payment received" inbox message
+```
+
+| Step | Where | What happens |
+| --- | --- | --- |
+| 1 | `GooglePayRequests` (domain) | Builds the Google Pay JSON: card networks, the gateway name, and the total shown on the sheet (`"900.00"`, KES, KE) |
+| 2 | `rememberGooglePay` (presentation) | Asks Google Pay if the phone can pay (`isReadyToPay`), opens the sheet, and returns the token. Runs in `ENVIRONMENT_TEST` |
+| 3 | `OrderDetailViewModel` | Pulls the token out and calls `PaymentRepository.payWithGooglePay(orderId, token)` |
+| 4 | `PaymentRepositoryImpl` (data) | Adds the Firebase login token as `Authorization: Bearer ...` and posts `{orderId, token}` to `POST /payments/google-pay` |
+| 5 | Server | Verifies the login, reads the order total from the database, charges the gateway, marks the order `PAID` in a transaction, refunds if the order changed meanwhile |
+| 6 | Order screen | Does nothing special: the live listener on the order sees `PAID` and the screen updates. On success the cart items that were ordered are removed (`RemoveOrderedItemsFromCart`) |
+
+Rules the design keeps:
+
+- **The phone never sends an amount or a user id.** The server uses the stored order total and the user from the verified
+  login token, so the price cannot be changed from the phone.
+- **Only the server marks an order paid.** The database rules do not let the app set `PAID`.
+- **The payments HTTP client is separate from the Cloudinary one** (`@Named("payments")`), because the Cloudinary client adds
+  the Cloudinary key and secret to every request, which must never go to our server. Payment bodies and the login header are
+  not logged.
+- **Errors say what failed.** A server that cannot be reached, a server error and a decline each have their own message;
+  the Pay button is disabled while the phone is offline.
+- **The cart is left alone while paying** and is emptied of the paid items only after success, so the cart screen does not
+  change during checkout.
+- **Debug and release.** Debug builds call `http://localhost:3000/` (reached with `adb reverse tcp:3000 tcp:3000`) and may use
+  plain http to `localhost`; release builds stay https only and need a deployed server address (`PAYMENTS_BASE_URL`).
+
+Going live needs a real gateway (replace `GooglePayRequests.GATEWAY` and `GATEWAY_MERCHANT_ID`, and add its adapter to the
+server), a Google business profile and `ENVIRONMENT_PRODUCTION`. See [TODO.md](TODO.md).
 
 ## Catalog loading and search
 
