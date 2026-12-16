@@ -203,6 +203,9 @@ add one (it shows at once with the "will sync" message), then reconnect and conf
 - **Orders are never deleted.** "Delete order" in the app only sets `archivedAt` on a delivered or cancelled order and
   hides it from that customer. Orders are financial records, needed for refunds, disputes and accounts, and the rules
   allow nothing else to change. Restoring one is done by hand in the console.
+- **The cart is emptied only after payment.** Placing an order leaves the cart alone, so the cart screen does not change while
+  the customer is still paying. When a payment succeeds, `RemoveOrderedItemsFromCart` takes out just what was ordered; extra
+  quantity added meanwhile stays. An unpaid order leaves the cart full, so checking out again makes a second pending order.
 - **Paying goes through our own server.** The app sends only the order id and the Google Pay token, with the Firebase login
   token, to the payments server (`features/payments`). The server reads the total from the stored order, charges it and
   marks the order paid; the app never sets `PAID` itself and the order screen just follows the live order. The payments

@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.majasociet.nafusitemobileapp.features.orders.domain.repository.OrderRepository
+import com.majasociet.nafusitemobileapp.features.orders.domain.usecase.RemoveOrderedItemsFromCart
 import com.majasociet.nafusitemobileapp.features.payments.domain.GooglePayRequests
 import com.majasociet.nafusitemobileapp.features.payments.domain.repository.PaymentRepository
 import com.majasociet.nafusitemobileapp.shared.effects.EffectChannel
@@ -27,6 +28,7 @@ import javax.inject.Inject
 class OrderDetailViewModel @Inject constructor(
     private val repository: OrderRepository,
     private val paymentRepository: PaymentRepository,
+    private val removeOrderedItemsFromCart: RemoveOrderedItemsFromCart,
     private val connectivity: ConnectivityRepository,
     savedState: SavedStateHandle,
 ) : ViewModel() {
@@ -89,9 +91,15 @@ class OrderDetailViewModel @Inject constructor(
             onGooglePayFailed()
             return
         }
+        val order = _state.value.order
         viewModelScope.launch {
             paymentRepository.payWithGooglePay(orderId, token)
-                .onSuccess { _effects.send(OrderDetailEffect.ShowMessage(PAID_MESSAGE)) }
+                .onSuccess {
+                    // The cart was left alone until now: take out what was just paid for. A failure here is not shown,
+                    // the payment itself went through.
+                    order?.let { removeOrderedItemsFromCart(it) }
+                    _effects.send(OrderDetailEffect.ShowMessage(PAID_MESSAGE))
+                }
                 .onFailure { _effects.send(OrderDetailEffect.ShowMessage(it.userMessage)) }
             _state.update { it.copy(isPaying = false) }
         }

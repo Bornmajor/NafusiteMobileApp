@@ -10,7 +10,6 @@ import com.majasociet.nafusitemobileapp.features.orders.domain.model.DeliveryCon
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.sampleOrder
 import com.majasociet.nafusitemobileapp.features.orders.domain.repository.OrderRepository
 import com.majasociet.nafusitemobileapp.features.orders.domain.usecase.PlaceOrder
-import com.majasociet.nafusitemobileapp.features.orders.domain.usecase.PlacedOrder
 import com.majasociet.nafusitemobileapp.features.products.domain.model.Product
 import com.majasociet.nafusitemobileapp.features.products.domain.repository.ProductsRepository
 import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
@@ -136,12 +135,12 @@ class CheckoutViewModelTest {
 
     @Test
     fun `placing the order emits OrderPlaced`() = runTest {
-        coEvery { placeOrder(any(), home, 300, "o1") } returns Result.success(PlacedOrder(sampleOrder(), cartCleared = true))
+        coEvery { placeOrder(any(), home, 300, "o1") } returns Result.success(sampleOrder())
         val vm = viewModel()
 
         vm.effects.test {
             vm.onPlaceOrder()
-            assertEquals(CheckoutEffect.OrderPlaced("o1", true), awaitItem())
+            assertEquals(CheckoutEffect.OrderPlaced("o1"), awaitItem())
         }
         assertFalse(vm.state.value.isPlacing)
     }
@@ -164,7 +163,7 @@ class CheckoutViewModelTest {
     @Test
     fun `a new order id is made after a successful order`() = runTest {
         every { orderRepository.newOrderId() } returnsMany listOf("o1", "o2")
-        coEvery { placeOrder(any(), any(), any(), any()) } returns Result.success(PlacedOrder(sampleOrder(), true))
+        coEvery { placeOrder(any(), any(), any(), any()) } returns Result.success(sampleOrder())
         val vm = viewModel()
 
         vm.onPlaceOrder()

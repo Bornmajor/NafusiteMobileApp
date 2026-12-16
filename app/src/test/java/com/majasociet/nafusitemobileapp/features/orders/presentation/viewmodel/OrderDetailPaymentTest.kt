@@ -7,6 +7,7 @@ import com.majasociet.nafusitemobileapp.features.orders.domain.model.OrderStatus
 import com.majasociet.nafusitemobileapp.features.orders.domain.model.sampleOrder
 import com.majasociet.nafusitemobileapp.features.orders.domain.repository.OrderRepository
 import com.majasociet.nafusitemobileapp.features.payments.domain.model.PaymentReceipt
+import com.majasociet.nafusitemobileapp.features.orders.domain.usecase.RemoveOrderedItemsFromCart
 import com.majasociet.nafusitemobileapp.features.payments.domain.repository.PaymentRepository
 import com.majasociet.nafusitemobileapp.shared.connectivity.ConnectivityRepository
 import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
@@ -33,6 +34,7 @@ class OrderDetailPaymentTest {
 
     private val orders: OrderRepository = mockk()
     private val payments: PaymentRepository = mockk()
+    private val removeFromCart: RemoveOrderedItemsFromCart = mockk(relaxed = true)
     private val connectivity: ConnectivityRepository = mockk()
     private val online = MutableStateFlow(true)
     private val approved = """{"paymentMethodData":{"tokenizationData":{"token":"gp-token"}}}"""
@@ -46,7 +48,7 @@ class OrderDetailPaymentTest {
     private fun detail(order: MutableStateFlow<Order?> = MutableStateFlow(sampleOrder())): OrderDetailViewModel {
         every { orders.observeOrder("o1") } returns order
         every { connectivity.observeIsOnline() } returns online
-        return OrderDetailViewModel(orders, payments, connectivity, SavedStateHandle(mapOf("orderId" to "o1")))
+        return OrderDetailViewModel(orders, payments, removeFromCart, connectivity, SavedStateHandle(mapOf("orderId" to "o1")))
     }
 
     @Test
@@ -175,5 +177,29 @@ class OrderDetailPaymentTest {
         assertEquals("You are offline. Connect to the internet to pay or cancel this order.", vm.state.value.offlineNote)
         online.value = true
         assertEquals(null, vm.state.value.offlineNote)
+    }
+
+    @Test
+    fun `a paid order's items leave the cart only after the payment succeeds`() = runTest {
+        coEvery { payments.payWithGooglePay(any(), any()) } returns Result.success(PaymentReceipt("ref", false))
+        val vm = detail()
+        vm.onGooglePayAvailability(true)
+        vm.onPayClicked()
+
+        vm.onGooglePayResult(approved)
+
+        coVerify(exactly = 1) { removeFromCart(match { it.id == "o1" }) }
+    }
+
+    @Test
+    fun `a failed payment leaves the cart alone`() = runTest {
+        coEvery { payments.payWithGooglePay(any(), any()) } returns Result.failure(UserFacingException("Declined"))
+        val vm = detail()
+        vm.onGooglePayAvailability(true)
+        vm.onPayClicked()
+
+        vm.onGooglePayResult(approved)
+
+        coVerify(exactly = 0) { removeFromCart(any()) }
     }
 }
