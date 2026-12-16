@@ -12,9 +12,12 @@ import com.majasociet.nafusitemobileapp.shared.errors.ErrorKind
 import com.majasociet.nafusitemobileapp.shared.errors.UserFacingException
 import com.majasociet.nafusitemobileapp.shared.errors.safeCall
 import kotlinx.coroutines.tasks.await
+import java.io.IOException
 import javax.inject.Inject
 
 internal const val PAYMENT_FALLBACK_MESSAGE = "We couldn't complete your payment. Please try again."
+internal const val SERVER_UNREACHABLE_MESSAGE = "We couldn't reach the payment server. Please try again in a moment."
+internal const val SERVER_PROBLEM_MESSAGE = "The payment server had a problem. Please try again."
 
 /**
  * Turns an error answer from the payments server into an exception safe to show. The server writes its messages for
@@ -29,7 +32,8 @@ internal fun paymentFailure(code: Int, serverMessage: String?): UserFacingExcept
         404 -> ErrorKind.NotFound
         else -> ErrorKind.Unknown
     }
-    val message = serverMessage?.takeIf { it.isNotBlank() } ?: PAYMENT_FALLBACK_MESSAGE
+    val message = serverMessage?.takeIf { it.isNotBlank() }
+        ?: if (code >= 500) SERVER_PROBLEM_MESSAGE else PAYMENT_FALLBACK_MESSAGE
     return UserFacingException(message, kind)
 }
 
@@ -44,7 +48,13 @@ class PaymentRepositoryImpl @Inject constructor(
             val user = auth.currentUser ?: throw NotSignedInException()
             // A fresh login token proves to the server who is paying. It is sent in a header and never logged.
             val loginToken = user.getIdToken(false).await().token ?: throw NotSignedInException()
-            val response = service.payWithGooglePay("Bearer $loginToken", PayOrderRequest(orderId, googlePayToken))
+            // The Pay button only works while the phone is online, so a connection failure here means our server
+            // cannot be reached (not running, wrong address, down), not that the customer has no internet.
+            val response = try {
+                service.payWithGooglePay("Bearer $loginToken", PayOrderRequest(orderId, googlePayToken))
+            } catch (e: IOException) {
+                throw UserFacingException(SERVER_UNREACHABLE_MESSAGE, ErrorKind.Network, e)
+            }
             val body = response.body()
             if (response.isSuccessful && body?.status == "PAID") {
                 PaymentReceipt(reference = body.reference.orEmpty(), alreadyPaid = body.alreadyPaid == true)

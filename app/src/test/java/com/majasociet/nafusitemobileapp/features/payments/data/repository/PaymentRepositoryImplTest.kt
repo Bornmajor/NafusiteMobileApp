@@ -95,16 +95,17 @@ class PaymentRepositoryImplTest {
 
         val error = repository.payWithGooglePay("o1", "t").exceptionOrNull() as UserFacingException
 
-        assertEquals(PAYMENT_FALLBACK_MESSAGE, error.message)
+        assertEquals(SERVER_PROBLEM_MESSAGE, error.message)
     }
 
     @Test
-    fun `no connection to the server is reported as a network problem`() = runTest {
+    fun `a server that cannot be reached says so instead of blaming the internet`() = runTest {
         coEvery { service.payWithGooglePay(any(), any()) } throws IOException("refused")
 
         val error = repository.payWithGooglePay("o1", "t").exceptionOrNull() as UserFacingException
 
         assertEquals(ErrorKind.Network, error.kind)
+        assertEquals(SERVER_UNREACHABLE_MESSAGE, error.message)
     }
 
     @Test
